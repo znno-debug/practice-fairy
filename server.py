@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-연습요정 (Practice Fairy) 🧚‍♀️ - 예체능 선생님 과외노트 & 학생 연습실 로컬 서버
+레슨요정 (Lesson Fairy) 🧚‍♀️ - 예체능 선생님 과외노트 & 학생 연습실 로컬 서버
 실행: python3 server.py
 """
 
@@ -56,7 +56,7 @@ def run():
         url = f"http://localhost:{PORT}/index.html"
         mobile_url = f"http://{local_ip}:{PORT}/index.html"
         print("=" * 64)
-        print("🧚‍♀️ [연습요정 - 스마트 과외노트 & 연습일지 PWA] 로컬 서버 구동 시작!")
+        print("🧚‍♀️ [레슨요정 - 스마트 과외노트 & 연습일지 PWA] 로컬 서버 구동 시작!")
         print(f"👉 PC 브라우저 주소:     {url}")
         print(f"👉 스마트폰(동일 Wi-Fi): {mobile_url}")
         print(f"👉 학부모 리포트 샘플:   http://localhost:{PORT}/share.html?id=sample_lesson_01")

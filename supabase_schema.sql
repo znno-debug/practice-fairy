@@ -1,5 +1,5 @@
 -- ============================================================================
--- 🧚‍♀️ 연습요정 (Practice Fairy) Supabase 클라우드 DB 초기화 및 멀티유저 RLS SQL
+-- 🧚‍♀️ 레슨요정 (Lesson Fairy) Supabase 클라우드 DB 초기화 및 멀티유저 RLS SQL
 -- 사용법: Supabase Dashboard -> SQL Editor -> New Query 에 전체 복사 후 [Run] 클릭
 -- 특징:
 --   1) 1~7번 선생님 업무 테이블은 user_id 컬럼 및 auth.uid() = user_id RLS 적용

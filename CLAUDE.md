@@ -1,4 +1,4 @@
-# 에이전트 공통 지침 — 연습요정 (Practice Fairy)
+# 에이전트 공통 지침 — 레슨요정 (Lesson Fairy)
 
 > 이 파일은 `CLAUDE.md`(Claude Code)와 `GEMINI.md`(Antigravity IDE)에 **똑같은 내용**으로 들어 있다.
 

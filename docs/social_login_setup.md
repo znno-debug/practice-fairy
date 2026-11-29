@@ -18,7 +18,7 @@
 
 ## ① 카카오 개발자센터 (앱 ID `1659300`)
 
-1. https://developers.kakao.com 로그인 → **내 애플리케이션** → 연습요정 앱(ID 1659300) 선택
+1. https://developers.kakao.com 로그인 → **내 애플리케이션** → 레슨요정 앱(ID 1659300) 선택
 2. **카카오 로그인 켜기**: [제품 설정] > [카카오 로그인] > **활성화 설정 ON**
 3. **Redirect URI 등록**: 카카오 로그인 설정(새 콘솔은 [앱 키] > REST API 키 상세) 화면의 **Redirect URI**에 아래 주소를 추가하고 저장
    `https://zpfcocrqvmrotuiwpkru.supabase.co/auth/v1/callback`
@@ -38,7 +38,7 @@
 
 1. https://console.cloud.google.com 로그인 → 상단에서 프로젝트 선택(없으면 **새 프로젝트** "practice-fairy" 생성)
 2. 메뉴 **Google 인증 플랫폼**(Google Auth Platform, 예전 이름 "OAuth 동의 화면") → **시작하기**
-   - 앱 이름: `연습요정`, 사용자 지원 이메일: 본인 이메일
+   - 앱 이름: `레슨요정`, 사용자 지원 이메일: 본인 이메일
    - 대상(Audience): **외부(External)**
    - 연락처 이메일 입력 → 동의 후 **만들기**
 3. **브랜딩**: 앱 로고(선택), 앱 홈페이지 `https://znno-debug.github.io/practice-fairy/`, 개인정보처리방침 `https://znno-debug.github.io/practice-fairy/privacy.html`, 승인된 도메인에 `znno-debug.github.io` 추가

@@ -1,6 +1,6 @@
 {
-  "name": "연습요정 - 과외노트 & 연습일지",
-  "short_name": "연습요정",
+  "name": "레슨요정 - 과외노트 & 연습일지",
+  "short_name": "레슨요정",
   "description": "예체능 선생님과 학생, 학부모를 위한 스마트 과외노트 & 연습일지",
   "id": "./index.html?source=pwa",
   "start_url": "./index.html",

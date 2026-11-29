@@ -1,5 +1,5 @@
-// 연습요정 (Practice Fairy) Service Worker - v39.0.0 (선생님 프로필을 불러올 때 옛 'default' 행 대신 현재 계정 행 사용)
-const CACHE_NAME = 'fairy-cache-v39';
+// 레슨요정 (Lesson Fairy) Service Worker - v40.0.0 (앱 이름을 연습요정에서 레슨요정으로 변경)
+const CACHE_NAME = 'fairy-cache-v40';
 const STATIC_ASSETS = [
   './',
   './index.html',

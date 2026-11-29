@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>연습요정 🧚‍♀️ | 오늘의 레슨 리포트 & 수업료 안내</title>
+  <title>레슨요정 🧚‍♀️ | 오늘의 레슨 리포트 & 수업료 안내</title>
   <!-- PWA & Mobile Icons -->
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon.png">
@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#be123c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="연습요정">
+  <meta name="apple-mobile-web-app-title" content="레슨요정">
   <meta name="mobile-web-app-capable" content="yes">
 
   <!-- Pretendard Font -->
@@ -65,7 +65,7 @@
       <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 h-12 flex items-center justify-between gap-2">
         <div class="flex items-center space-x-2 min-w-0">
           <span class="w-6 h-6 rounded-lg bg-gradient-to-tr from-brand-500 to-amber-400 text-white text-xs flex items-center justify-center shadow-2xs shrink-0">🧚‍♀️</span>
-          <span class="text-xs font-black text-slate-900 tracking-tight truncate" id="report-banner-badge">연습요정 모바일 레슨 리포트</span>
+          <span class="text-xs font-black text-slate-900 tracking-tight truncate" id="report-banner-badge">레슨요정 모바일 레슨 리포트</span>
         </div>
         <div class="flex items-center shrink-0">
           <span id="report-date" class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">2026.11.06</span>
@@ -245,9 +245,9 @@
         <!-- 8. 스마트폰 홈 화면 추가 안내 카드 -->
         <div class="bg-white rounded-3xl border border-indigo-100 p-4 flex items-center justify-between shadow-2xs">
           <div class="flex items-center space-x-3">
-            <img src="icons/icon-192.png" alt="연습요정" class="w-9 h-9 rounded-xl shadow-2xs flex-shrink-0">
+            <img src="icons/icon-192.png" alt="레슨요정" class="w-9 h-9 rounded-xl shadow-2xs flex-shrink-0">
             <div>
-              <div class="text-xs font-bold text-slate-900">연습요정 홈 화면에 추가</div>
+              <div class="text-xs font-bold text-slate-900">레슨요정 홈 화면에 추가</div>
               <p class="text-[11px] text-slate-500">다음 리포트도 앱처럼 편하게 열람</p>
             </div>
           </div>
@@ -261,7 +261,7 @@
 
     <!-- 하단 푸터 -->
     <footer class="px-6 py-4 text-center text-xs text-slate-400">
-      <div class="font-bold text-slate-500">연습요정 (Practice Fairy) 🧚‍♀️</div>
+      <div class="font-bold text-slate-500">레슨요정 (Lesson Fairy) 🧚‍♀️</div>
       <p class="mt-0.5 text-[11px]">선생님과 수강생이 함께 만들어가는 음악 성장 일지</p>
     </footer>
 
@@ -291,7 +291,7 @@
     <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in duration-150">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div class="flex items-center space-x-2.5">
-          <img src="icons/icon-192.png" alt="연습요정" class="w-9 h-9 rounded-xl shadow-xs">
+          <img src="icons/icon-192.png" alt="레슨요정" class="w-9 h-9 rounded-xl shadow-xs">
           <div>
             <h3 class="font-bold text-slate-900 text-sm">스마트폰 홈 화면에 추가</h3>
             <p class="text-[10px] text-slate-500">앱스토어 설치 없이 바로 추가</p>
@@ -474,7 +474,7 @@
       }
       const badgeEl = document.getElementById('report-banner-badge');
       if (badgeEl) {
-        badgeEl.innerText = isAdult ? '🧚‍♀️ 연습요정 1:1 레슨 리포트' : '🧚‍♀️ 연습요정 레슨 알림장';
+        badgeEl.innerText = isAdult ? '🧚‍♀️ 레슨요정 1:1 레슨 리포트' : '🧚‍♀️ 레슨요정 레슨 알림장';
       }
       const guideLabel = document.getElementById('report-guide-label');
       if (guideLabel) {
@@ -644,11 +644,11 @@
       const refreshBtn = document.getElementById('parent-refresh-btn');
       const bannerBadge = document.getElementById('report-banner-badge');
 
-      if (bannerBadge) bannerBadge.innerText = '연습요정 학부모 링크';
+      if (bannerBadge) bannerBadge.innerText = '레슨요정 학부모 링크';
       if (dateBadge) dateBadge.classList.add('hidden');
       if (refreshBtn) refreshBtn.classList.add('hidden');
       if (bottomBar) bottomBar.classList.add('hidden');
-      document.title = '연습요정 🧚‍♀️ | 열람할 수 없는 링크';
+      document.title = '레슨요정 🧚‍♀️ | 열람할 수 없는 링크';
 
       if (content) {
         content.innerHTML = `
@@ -664,7 +664,7 @@
               </p>
             </div>
             <div class="p-3 bg-slate-50 rounded-2xl border border-slate-100 text-[11px] text-slate-500 leading-relaxed">
-              연습요정은 수강생 정보 보호를 위해 비활성화되거나 교체된 링크의 열람을 즉시 차단합니다.
+              레슨요정은 수강생 정보 보호를 위해 비활성화되거나 교체된 링크의 열람을 즉시 차단합니다.
             </div>
           </div>
         `;
@@ -699,9 +699,9 @@
       const accountNo = String(teacher.accountNumber || '').trim();
       const hasAccount = !!accountNo && accountNo !== '3333-01-2345678';
 
-      document.title = `연습요정 🧚‍♀️ | ${studentName} ${isAdult ? '님' : '학생'} 레슨 현황`;
+      document.title = `레슨요정 🧚‍♀️ | ${studentName} ${isAdult ? '님' : '학생'} 레슨 현황`;
       const bannerBadge = document.getElementById('report-banner-badge');
-      if (bannerBadge) bannerBadge.innerText = isAdult ? '연습요정 실시간 레슨 현황' : '연습요정 학부모 실시간 현황';
+      if (bannerBadge) bannerBadge.innerText = isAdult ? '레슨요정 실시간 레슨 현황' : '레슨요정 학부모 실시간 현황';
 
       const dateBadge = document.getElementById('report-date');
       const refreshBtn = document.getElementById('parent-refresh-btn');
@@ -937,7 +937,7 @@
           <!-- 6. 스마트폰 홈 화면 추가 안내 카드 -->
           <div class="bg-white rounded-3xl border border-indigo-100 p-4 flex items-center justify-between gap-2 shadow-2xs">
             <div class="flex items-center space-x-3 min-w-0">
-              <img src="icons/icon-192.png" alt="연습요정" class="w-9 h-9 rounded-xl shadow-2xs shrink-0">
+              <img src="icons/icon-192.png" alt="레슨요정" class="w-9 h-9 rounded-xl shadow-2xs shrink-0">
               <div class="min-w-0">
                 <div class="text-xs font-bold text-slate-900">홈 화면에 추가해 두기</div>
                 <p class="text-[11px] text-slate-500">언제든 터치 한 번으로 최신 현황 확인</p>
@@ -974,7 +974,7 @@
       const bannerBadge = document.getElementById('report-banner-badge');
 
       if (!isManualRefresh) {
-        if (bannerBadge) bannerBadge.innerText = '연습요정 학부모 실시간 현황';
+        if (bannerBadge) bannerBadge.innerText = '레슨요정 학부모 실시간 현황';
         if (dateBadge) dateBadge.classList.add('hidden');
         if (bottomBar) bottomBar.classList.add('hidden');
         if (content) {

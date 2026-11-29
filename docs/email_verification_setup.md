@@ -19,7 +19,7 @@ Supabase 기본 메일 서버는 **프로젝트 팀원 이메일로만, 시간�
 2. 그 서비스에서 발송용 이메일을 인증하고 **SMTP 정보**(호스트, 포트, 사용자 이름, 비밀번호)를 받습니다
 3. Supabase Dashboard → **Authentication > Emails > SMTP Settings** → **Enable custom SMTP** ON
    - Sender email: 발송용 주소 (예: `noreply@...`)
-   - Sender name: `연습요정`
+   - Sender name: `레슨요정`
    - Host / Port / Username / Password: 2번에서 받은 값 → **Save**
 4. **Authentication > Rate Limits**에서 이메일 발송 한도가 너무 낮지 않은지 확인합니다 (예: 시간당 30통 이상)
 
@@ -29,12 +29,12 @@ Supabase 기본 메일 서버는 **프로젝트 팀원 이메일로만, 시간�
 
 Supabase Dashboard → **Authentication > Emails > Templates** → **Confirm signup**
 
-- **Subject**: `[연습요정] 이메일 인증번호`
+- **Subject**: `[레슨요정] 이메일 인증번호`
 - **Body** (전체를 아래로 바꿈):
 
 ```html
-<h2>연습요정 이메일 인증</h2>
-<p>아래 인증번호를 연습요정 가입 화면에 입력해 주세요.</p>
+<h2>레슨요정 이메일 인증</h2>
+<p>아래 인증번호를 레슨요정 가입 화면에 입력해 주세요.</p>
 <p style="font-size:28px;font-weight:bold;letter-spacing:6px;">{{ .Token }}</p>
 <p>인증번호는 1시간 동안 유효합니다. 본인이 요청하지 않았다면 이 메일을 무시해 주세요.</p>
 ```
