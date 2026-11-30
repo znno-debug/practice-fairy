@@ -111,13 +111,14 @@
 - [ ] **사업자 정보·보호책임자**: 유료화·사업자 등록 시 `privacy.html` 3장 TODO 주석 위치에 상호·대표자·사업자등록번호·연락처 기재.
 - [ ] **Supabase 서버 지역 (2026-11-25 확인: `ap-south-1` 인도 뭄바이, Free 플랜)**: `privacy.html` 표에 반영 완료. 사용자가 한국이라 서울(`ap-northeast-2`)보다 응답이 느림. 지역은 바꿀 수 없어 새 프로젝트를 만들어 옮겨야 하므로, **실사용자가 쌓이기 전에** 이전 여부 결정(옮기면 URL·키·카카오/구글 Redirect·SMTP 설정 모두 다시).
 - [ ] **Supabase 무료 플랜 제약**: 7일간 사용이 없으면 프로젝트가 일시 정지되고 자동 백업이 없음 → 정식 운영 시 Pro 플랜 또는 정기 백업 검토.
-- [ ] **메일 마무리 (2026-12-01)**: ~~기본 템플릿 한국어로~~(12-01 완료, `docs/email_templates.md`), Brevo 링크 클릭 추적 끄기 검토, 몇 주 안정 후 DMARC `p=none` → `p=quarantine` 검토.
+- [ ] **메일 마무리 (2026-12-01)**: ~~기본 템플릿 한국어로~~(12-01 완료, `docs/email_templates.md`), ~~Brevo 링크 클릭 추적 끄기~~(12-01 확인: 무료 플랜 트랜잭션 메일은 끌 수 없음, Supabase SMTP는 헤더 추가 불가 → 받은편지함 도착에 문제 없어 유지. 스팸 문제 재발 시 클릭 추적이 기본 꺼진 Resend 등으로 SMTP 교체 검토), 몇 주 안정 후 DMARC `p=none` → `p=quarantine` 검토.
 - [ ] **발송 한도**: Brevo 무료 하루 300통, Supabase 인증 메일 시간당 30통(Rate Limits) → 가입 몰림 대비 확인.
 
 ## 6. 변경 이력
 
 | 날짜 | 내용 |
 | :--- | :--- |
+| 2026-12-01 | Brevo 트랜잭션 메일 클릭 추적 끄기 시도(어사이드, 열람만): Settings > Transactional emails > Tracking에는 'Anonymous email tracking'(No)만 있고 끄기 스위치 없음. 변경 없음. 유지 결정 |
 | 2026-12-01 | Supabase 인증 메일 템플릿 5종 한국어로 변경(어사이드): 비밀번호 재설정·로그인 링크·이메일 변경·초대·본인 재확인. 기존 변수(`{{ .ConfirmationURL }}`, `{{ .Token }}`, `{{ .NewEmail }}`) 유지, 새로고침 후 반영 확인. 문구 원본은 `docs/email_templates.md` |
 | 2026-12-01 | **메일 도착 테스트 성공**(어사이드): 이메일 가입 계정(네이버)으로 비밀번호 찾기 → 약 8초 만에 **받은메일함** 도착, 보낸사람 `레슨요정 <no-reply@lessonfairy.kr>`, SPF pass(Brevo 반송 주소)·DKIM pass(d=lessonfairy.kr, s=brevo1)·DMARC pass(p=none). 링크는 누르지 않음. 남은 개선: 비밀번호 재설정 등 기본 템플릿이 영어, Brevo 링크 클릭 추적(sendibt3.com) 끄기 검토, 안정화 후 DMARC `p=quarantine` 검토 |
 | 2026-12-01 | 메일 도착 테스트 1차(어사이드): 비밀번호 찾기로 이메일 가입 계정이 없는 Gmail 주소에 요청 → Supabase `/recover` 200이지만 메일 미발송(Brevo 기록 없음, Users에 해당 이메일 없음 = 없는 계정은 조용히 무시하는 정상 동작). 받은편지함 도착은 아직 미확인. 참고: 11-25 Brevo 기록상 예전 발신 주소가 `brevosend.com`으로 바뀌어 나간 것 확인(스팸함 원인 재확인) |
