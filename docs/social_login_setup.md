@@ -8,7 +8,7 @@
 
 | 항목 | 값 |
 | :--- | :--- |
-| Supabase Callback URL (카카오·구글에 등록) | `https://zpfcocrqvmrotuiwpkru.supabase.co/auth/v1/callback` |
+| Supabase Callback URL (카카오·구글에 등록) | `https://hpuodvlkkbfvewzlswpo.supabase.co/auth/v1/callback` |
 | 앱 주소 (Supabase에 등록) | `https://znno-debug.github.io/practice-fairy/` |
 | 앱 도메인 (구글 자바스크립트 원본) | `https://znno-debug.github.io` |
 
@@ -21,7 +21,7 @@
 1. https://developers.kakao.com 로그인 → **내 애플리케이션** → 레슨요정 앱(ID 1659300) 선택
 2. **카카오 로그인 켜기**: [제품 설정] > [카카오 로그인] > **활성화 설정 ON**
 3. **Redirect URI 등록**: 카카오 로그인 설정(새 콘솔은 [앱 키] > REST API 키 상세) 화면의 **Redirect URI**에 아래 주소를 추가하고 저장
-   `https://zpfcocrqvmrotuiwpkru.supabase.co/auth/v1/callback`
+   `https://hpuodvlkkbfvewzlswpo.supabase.co/auth/v1/callback`
    - ⚠️ 앱 주소(github.io)가 아니라 **Supabase 주소**를 넣어야 합니다.
 4. **동의항목 설정**: [카카오 로그인] > [동의항목]
    - 닉네임(`profile_nickname`): **필수 동의**
@@ -47,17 +47,17 @@
 6. **클라이언트** → **클라이언트 만들기**
    - 애플리케이션 유형: **웹 애플리케이션**, 이름: `practice-fairy-web`
    - 승인된 자바스크립트 원본: `https://znno-debug.github.io`
-   - 승인된 리디렉션 URI: `https://zpfcocrqvmrotuiwpkru.supabase.co/auth/v1/callback`
+   - 승인된 리디렉션 URI: `https://hpuodvlkkbfvewzlswpo.supabase.co/auth/v1/callback`
    - **만들기** → 나타나는 **클라이언트 ID**와 **클라이언트 보안 비밀번호**를 복사해 둡니다. 비밀번호는 다시 볼 수 없을 수 있습니다.
 
 ## ③ Supabase Dashboard
 
-1. https://supabase.com/dashboard → 프로젝트(`zpfcocrqvmrotuiwpkru`) 선택
+1. https://supabase.com/dashboard → 프로젝트(`hpuodvlkkbfvewzlswpo`) 선택
 2. **Authentication > Sign In / Providers**(또는 Providers)
    - **Kakao**: Enable ON → **REST API Key**(Client ID 칸) = ①-6 REST API 키, **Client Secret** = ①-6 Client Secret → Save
      - 카카오 이메일을 받을 수 없으면 **Allow users without an email** ON
    - **Google**: Enable ON → **Client ID** / **Client Secret** = ②-6 값 → Save
-   - 각 Provider 화면에 표시되는 Callback URL이 `https://zpfcocrqvmrotuiwpkru.supabase.co/auth/v1/callback`인지 확인
+   - 각 Provider 화면에 표시되는 Callback URL이 `https://hpuodvlkkbfvewzlswpo.supabase.co/auth/v1/callback`인지 확인
 3. **Authentication > URL Configuration**
    - **Site URL**: `https://znno-debug.github.io/practice-fairy/`
    - **Redirect URLs**에 추가:

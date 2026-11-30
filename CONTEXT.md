@@ -1,6 +1,6 @@
 # CONTEXT — 레슨요정 (Lesson Fairy) · 옛 이름 연습요정
 
-> **최종 갱신**: 2026-11-27 · `sw.js` 캐시 `fairy-cache-v40`
+> **최종 갱신**: 2026-12-01 · `sw.js` 캐시 `fairy-cache-v42`
 > **한 줄 요약**: 음악 1:1 레슨 선생님용 출결·수강료·레슨노트 관리 + 수강생 연습일지 PWA. 학부모에게는 카카오톡 카드로 1:1 리포트(`share.html`)를 보냄.
 > **현재 단계**: 기능 시제품 완성, Supabase Auth 연동, GitHub Pages 배포 완료. 지금은 **카카오 공유 마무리와 모바일 다듬기** 단계.
 > 이 문서는 작업 시작 전에 가장 먼저 읽고, 작업이 끝나면 곧바로 갱신한다(→ `CLAUDE.md` / `GEMINI.md`).
@@ -12,7 +12,7 @@
 | 항목 | 값 | 소스 위치 |
 | :--- | :--- | :--- |
 | 배포 (GitHub Pages) | `https://lessonfairy.kr/` (2026-11-30부터, 옛 `https://znno-debug.github.io/practice-fairy/`는 자동 이동, HTTPS 강제) | `index.html` `buildShareReportUrl()`, `sendKakaoReportCard()` |
-| Supabase 프로젝트 | `https://zpfcocrqvmrotuiwpkru.supabase.co` (Auth + PostgreSQL + JS SDK v2) | `index.html:1926` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`) |
+| Supabase 프로젝트 | **운영 중**: 뭄바이 `https://zpfcocrqvmrotuiwpkru.supabase.co` (`practice-fairy`) · **이전 준비 중**: 서울 `https://hpuodvlkkbfvewzlswpo.supabase.co` (`lessonfairy`, 로컬 브랜치 `seoul-migration` 코드가 가리킴, 아직 미배포) (Auth + PostgreSQL + JS SDK v2) | `index.html` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`), `share.html` |
 | Supabase 테이블 (7개 + 공유 2개) | `fairy_teacher_profile_v1`, `fairy_students_v1`, `fairy_lessons_v1`, `fairy_notes_v1`, `fairy_practice_v1`, `fairy_questions_v1`, `fairy_sessions_v1`, `fairy_shared_reports_v1`, `fairy_parent_links_v1` | `supabase_schema.sql`, `index.html:1950~` (LocalStorage 키와 같은 이름) |
 | 카카오 개발자센터 | 앱 ID `1659300`, JS SDK `2.7.2`, `KAKAO_JS_KEY`는 `index.html:1933` | `index.html:25`, `:1933` |
 | PWA | `sw.js` (현재 `fairy-cache-v40`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
@@ -37,6 +37,7 @@
 | `docs/social_login_setup.md` | 카카오·구글 소셜 로그인 웹 콘솔 설정 가이드 (카카오 개발자센터 / Google Cloud / Supabase) | 콘솔 설정이 바뀌면 함께 갱신 |
 | `docs/email_verification_setup.md` | 이메일 6자리 인증번호 켜기 (Supabase SMTP → 메일 문구 → Confirm email) | Supabase 메일 설정이 바뀌면 함께 갱신 |
 | `docs/sql/` | 운영 DB에 따로 실행할 변경 SQL (날짜별). 내용은 `supabase_schema.sql`에도 반영 | 실행했으면 변경 이력에 기록 |
+| `docs/seoul_migration/` | 서울 이전 아침 체크리스트(`README.md`), DB 복사 스크립트(`migrate_db.sh`, 시험 실행 `--dry-run`), 옛 프로젝트 메일 문구 원본(`email_templates_exact.md`) | 이전 끝나면 '완료' 표시 |
 | `docs/prompts/` | 다음 세션에 붙여 넣을 작업 지시문 (`parent_link_phase1.md`: 학부모 연결 0~1단계) | 작업이 끝나면 해당 지시문을 지우거나 '완료' 표시 |
 | `docs/handover_notes.md` | 예전 인수인계 문서 (설문 원본 수치·셀링 포인트·결정 이력) | 보관용. 현재 상태는 이 문서(`CONTEXT.md`)가 기준이며, 이 파일은 갱신하지 않음 |
 
@@ -105,11 +106,15 @@
     - [x] (에이전트) 저장소에 `CNAME` 파일 추가, `index.html`의 고정 주소 4곳(`buildShareReportUrl`, 학부모 링크 주소, 카톡 카드 이미지 2곳)을 새 도메인으로 변경 → GitHub Pages 설정에서 HTTPS 강제 켜기 → 11-30 로컬 준비 완료(`CNAME`, 주소 4곳, 캐시 v41), **카카오 웹 도메인·Supabase Redirect URLs에 새 주소를 먼저 추가한 뒤 푸시** (새 주소에서 카카오 SDK와 소셜 로그인 복귀가 막히지 않게) → **11-30 완료**: 푸시(`0719c0c`), Let's Encrypt 인증서 발급, 어사이드로 Enforce HTTPS 켬. http·www·옛 github.io 주소 모두 `https://lessonfairy.kr`로 이동 확인
     - [x] (사용자) 외부 설정에 새 주소 **추가**(옛 주소는 당분간 유지): 카카오(앱 이름, 웹 도메인), Google(OAuth 동의 화면 앱 이름, JS 원본), Supabase(Site URL, Redirect URLs). 소셜 로그인 Redirect URI는 Supabase 주소라 변경 없음 → 11-30 어사이드: 카카오 웹 도메인·JS SDK 도메인, Supabase Redirect URLs 추가 완료. 같은 날 카카오 앱 이름·Google 브랜딩 앱 이름(프로젝트 `practice-fairy`) 레슨요정으로, Supabase Site URL `https://lessonfairy.kr/`로 변경 완료. **남은 선택 작업**: 카카오 대표 도메인(아직 github.io), ~~Google 브랜딩 인증~~(12-01 완료·게시)
     - [x] (어사이드, 11-30) 메일: Brevo 도메인 인증(DKIM·DMARC DNS 추가), 발신 주소를 `no-reply@lessonfairy.kr`로, 발신자 이름·인증 메일 제목·본문을 '레슨요정'으로(`docs/email_verification_setup.md`). 받는 메일 주소도 만들면 `privacy.html` 보호책임자 연락처로 사용 → Brevo 도메인 인증됨(레코드 4개 일치), 발신자 `레슨요정 <no-reply@lessonfairy.kr>` Verified(기존 Gmail 발신자는 Brevo 기본값으로 남아 있음), Supabase SMTP 발신 주소·이름 변경, Confirm signup 제목·본문 레슨요정으로. 받는 메일함은 아직 없음(보호책임자 연락처용은 별도)
-    - [ ] (함께) 확인: 이메일·카카오·Google 로그인, 카톡 카드 [상세보기], 옛 `github.io` 링크가 새 주소로 넘어가는지, 인증 메일이 받은편지함으로 오는지
+    - [ ] (함께) 확인: 이메일·카카오·Google 로그인, 카톡 카드 [상세보기], 옛 `github.io` 링크가 새 주소로 넘어가는지, 인증 메일이 받은편지함으로 오는지 → 옛 주소 이동(11-30)·인증 메일 받은편지함(12-01)·**새 주소에서 휴대폰 카톡 공유(12-01, 사용자 확인)** 완료. 남은 것: Google 로그인 실기기
     - 참고: 주소가 바뀌면 기기에 저장된 데이터와 설치된 홈 화면 앱은 옛 주소에 남음 → 로그인 사용자는 클라우드에서 다시 불러오면 되지만 홈 화면 앱은 새로 설치해야 함. 실사용자가 적은 지금 바꾸는 것이 유리
 - [x] **개인정보처리방침 문의처**: `privacy.html` 3장이 GitHub 저장소로만 안내됨 → 개인정보 보호책임자 이름·연락 이메일 기재. → 12-01 완료: 보호책임자 '레슨요정 운영자'(직책 표기, 사용자 결정), 문의 `help@lessonfairy.kr`. 수신은 ImprovMX 무료 전달(MX `mx1/mx2.improvmx.com`, SPF `include:spf.improvmx.com`, 별칭 `help`·`*` → 서비스 전용 Gmail). 테스트 메일 전달 성공했으나 받는 Gmail에서 **스팸함**으로 분류됨 → 12-01 받는 Gmail에 필터 `to:(lessonfairy.kr)` → '절대 스팸으로 신고하지 않음' 생성, 테스트 메일 받은편지함으로 이동
 - [ ] **사업자 정보·보호책임자**: 유료화·사업자 등록 시 `privacy.html` 3장 TODO 주석 위치에 상호·대표자·사업자등록번호·연락처 기재.
 - [ ] **Supabase 서버 지역 (2026-11-25 확인: `ap-south-1` 인도 뭄바이, Free 플랜)**: `privacy.html` 표에 반영 완료. 사용자가 한국이라 서울(`ap-northeast-2`)보다 응답이 느림. 지역은 바꿀 수 없어 새 프로젝트를 만들어 옮겨야 하므로, **실사용자가 쌓이기 전에** 이전 여부 결정(옮기면 URL·키·카카오/구글 Redirect·SMTP 설정 모두 다시).
+  - **12-01 밤 진행 중 (사용자 승인, 어사이드)**: 서울 새 프로젝트 `lessonfairy`(`hpuodvlkkbfvewzlswpo`, Free, PG 17) 생성, 비밀 아닌 로그인 설정 복사·확인, 카카오·구글 리다이렉트 URI 추가(옛 주소 유지, 구글 브랜딩 인증 유지), 코드는 로컬 브랜치 `seoul-migration`(미푸시, 캐시 v43, 새 방식 공개 키 `sb_publishable_`). 서울 실측 요청당 약 0.06초. **남은 것(사용자 → 에이전트)**: `docs/seoul_migration/README.md` 1~7번 — 카카오·구글 Client Secret, Brevo SMTP 키 입력, 메일 템플릿 적용(SMTP 있어야 저장됨), DB 비밀번호 재설정, Postgres.app 설치 후 `migrate_db.sh` 시험·실제 실행, 그다음 푸시·실사이트 확인. **DB 복사 전에는 푸시 금지**. 옛 방식 anon 키는 2027년 초 폐지 예정(새 프로젝트 안내문)
+  - 12-01 검토 결과: 이전 권장. 실측(맥, 한국): 뭄바이 DB까지 요청 1번 평소 약 0.2초, 가끔 0.4~0.8초. 서울 AWS까지 왕복은 뭄바이의 약 1/5~1/8 → 이전 후 요청당 약 0.15초 이상 단축 예상(서울 Supabase 실측은 아님). 앱은 불러오기 9개를 동시에 보내(`Promise.all`) 체감 차이는 화면 열 때·저장할 때·학부모 링크 열 때 0.2~0.5초 수준. 비용 0원(무료 플랜은 프로젝트 2개까지라 옛 프로젝트와 잠시 공존 가능)
+  - 방식(권장): **통째 이사** — DB를 스키마+데이터+로그인 계정까지 복사해 계정 ID 유지 → 이미 보낸 학부모 링크(`?p=`)·리포트 링크(`?id=`) 그대로 열림, 비밀번호·카카오/구글 연결 유지. 사용자는 한 번만 다시 로그인. 대안(새로 시작+JSON 백업 복원)은 계정 ID가 바뀌어 보낸 링크가 깨짐
+  - 할 일: ① (사용자) 서울 새 프로젝트 생성 ② DB 복사(맥에 Postgres 도구 설치 필요 — 지금 psql·pg_dump·brew 없음, DB 비밀번호는 사용자가 터미널에서 직접 입력) ③ 대시보드 재설정: Site URL·Redirect URLs 4개, 카카오·Google 공급자(Client Secret 재입력 — Google·Brevo 키는 다시 보기 안 될 수 있어 새로 발급), Allow users without an email, Confirm email, OTP 6자리, Brevo SMTP, 메일 템플릿(`docs/email_templates.md`), Rate Limits ④ 카카오·Google 콘솔 Redirect URI에 새 `https://<새ref>.supabase.co/auth/v1/callback` 추가(옛 주소 유지) ⑤ 코드: `index.html`·`share.html`의 `SUPABASE_URL`·`SUPABASE_ANON_KEY`, `privacy.html` 서버 위치 서울, `docs/social_login_setup.md`, 캐시 +1 ⑥ 확인: 세 가지 로그인·데이터·옛 링크·인증 메일·탈퇴 ⑦ 옛 뭄바이 프로젝트는 2주쯤 두었다가 백업 후 삭제
 - [ ] **Supabase 무료 플랜 제약**: 7일간 사용이 없으면 프로젝트가 일시 정지되고 자동 백업이 없음 → 정식 운영 시 Pro 플랜 또는 정기 백업 검토.
 - [ ] **메일 마무리 (2026-12-01)**: ~~기본 템플릿 한국어로~~(12-01 완료, `docs/email_templates.md`), ~~Brevo 링크 클릭 추적 끄기~~(12-01 확인: 무료 플랜 트랜잭션 메일은 끌 수 없음, Supabase SMTP는 헤더 추가 불가 → 받은편지함 도착에 문제 없어 유지. 스팸 문제 재발 시 클릭 추적이 기본 꺼진 Resend 등으로 SMTP 교체 검토), 몇 주 안정 후 DMARC `p=none` → `p=quarantine` 검토.
 - [ ] **발송 한도**: Brevo 무료 하루 300통, Supabase 인증 메일 시간당 30통(Rate Limits) → 가입 몰림 대비 확인.
@@ -118,6 +123,8 @@
 
 | 날짜 | 내용 |
 | :--- | :--- |
+| 2026-12-01 | **Supabase 서울 이전 준비**(밤, 어사이드, 운영 서비스 변경 없음): ① 옛 프로젝트 로그인 설정 읽기 ② 서울 새 프로젝트 `lessonfairy`(`hpuodvlkkbfvewzlswpo`) 생성(DB 비밀번호 자동 생성·미기록 → 재설정 필요) ③ URL·이메일 인증·OTP 6자리(기본 8에서 변경)·세션·보안·Data API·확장 기능 맞춤. 메일 템플릿은 무료 플랜에서 SMTP 없이는 저장 불가 → 보류 ④ 카카오(새 위치: 플랫폼 키 > REST API 키 > 리다이렉트 URI)·구글 리다이렉트 URI에 새 콜백 추가, 구글 승인 도메인 자동 추가·브랜딩 인증 유지 ⑤ 브랜치 `seoul-migration`: 서버 주소·공개 키(`sb_publishable_`, 두 헤더 방식 모두 동작 확인), `privacy.html` 서버 위치 서울·개정일 12-02, `docs/social_login_setup.md`, 캐시 `v43` ⑥ `docs/seoul_migration/`(체크리스트·DB 복사 스크립트·메일 문구 원본). 비밀 키·DB 비밀번호는 안전 규칙상 사용자가 직접 입력 |
+| 2026-12-01 | 사용자가 휴대폰에서 새 주소(`lessonfairy.kr`) 카톡 공유 확인. **Supabase 서울 이전 검토**: 뭄바이 DB 응답 실측(요청당 평소 약 0.2초), 이전 권장·통째 이사 방식·할 일 7단계 정리(5-1장). 코드 변경 없음 |
 | 2026-12-01 | 서비스 전용 Gmail에 필터 생성(어사이드): `to:(lessonfairy.kr)` → 절대 스팸으로 신고하지 않음(다른 동작 없음). 스팸함의 테스트 문의 메일 1건 스팸 해제 |
 | 2026-12-01 | **Google 브랜딩 인증 완료**(어사이드): 브랜딩에 승인된 도메인 `lessonfairy.kr` 추가, 홈페이지 `https://lessonfairy.kr/`, 개인정보처리방침·서비스 약관 `https://lessonfairy.kr/privacy.html`. [브랜딩 확인] 약 1분 만에 통과(추가 제출 자료 없음) → [브랜딩 게시]. 상태: '브랜딩이 인증되었으며 사용자에게 표시되고 있습니다'. 앱 게시 상태 프로덕션·외부. 로고는 없음. 실제 Google 로그인 화면 표시는 미확인 |
 | 2026-12-01 | **문의 메일·개인정보처리방침·Google 인증 준비**: ImprovMX로 `help@lessonfairy.kr` → 서비스 전용 Gmail 전달 설정(가비아 MX 2·SPF TXT 추가, 테스트 메일 약 9분 지연 후 DELIVERED, 받는 쪽 스팸함). `privacy.html` 3장 보호책임자 '레슨요정 운영자'·문의 이메일 기재, 최종 개정 12-01. 로그인 화면 하단에 서비스 소개·로그인 정보 사용 목적·문의 메일 추가(Google 브랜딩 심사 홈페이지 요건 대비). Google Search Console에서 lessonfairy.kr 도메인 소유권 확인(가비아 TXT `google-site-verification`, 레코드 총 13개). 캐시 `v42` |

@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v42.0.0 (로그인 화면에 서비스 소개·문의 메일 추가)
-const CACHE_NAME = 'fairy-cache-v42';
+// 레슨요정 (Lesson Fairy) Service Worker - v43.0.0 (Supabase 서울 프로젝트로 이전)
+const CACHE_NAME = 'fairy-cache-v43';
 const STATIC_ASSETS = [
   './',
   './index.html',
