@@ -74,7 +74,7 @@
 - [x] **⑤ 카카오 로그인 KOE205 해결** (2026-11-24 완료, 코드 수정 없음): 앱 기본 정보에 아이콘(`icons/icon-192.png`)·대표 도메인(`https://znno-debug.github.io`) 등록 → 카카오비즈니스 통합 약관 동의(필수만) → **개인 개발자 비즈 앱 전환**(목적: 이메일 필수 동의) → 동의항목 이메일 **선택 동의**(목적: 회원 식별 및 계정 안내). 닉네임 필수·사진 선택 유지, Supabase "Allow users without an email" ON 유지. iPhone Safari에서 카카오 로그인 성공 확인. (앱 아이콘 등록으로 ② 작업도 처리됨 — 카톡 공유 카드 표시 확인 필요)
 - [ ] **⑥ 소셜 로그인 남은 실기기 테스트**: 구글 로그인, 로그아웃→다른 계정 로그인 시 데이터 분리, 같은 이메일 계정 합쳐짐 여부(Supabase Users의 Providers 열), 탈퇴 확인창 표시, 뒤로 가기 버튼 복구(v26), 카카오톡 인앱 브라우저.
 - [x] **⑦ 이메일 인증번호 켜기** (2026-11-25 완료): Brevo SMTP(`smtp-relay.brevo.com:587`, 발신자 인증된 Gmail 주소, 이름 `연습요정`) 연결 → Confirm signup 메일을 `{{ .Token }}` 문구로 변경 → Confirm email ON(`mailer_autoconfirm: false`). 실제 가입 테스트(`+test2`)에서 인증 메일 발송 확인.
-- [ ] **⑨ 인증 메일 품질**: 인증번호 길이는 2026-11-25 6자리로 변경 완료(Email OTP Length 6). 남은 문제: 메일이 스팸함으로 감(Gmail 발신 → Brevo가 brevosend.com 주소로 바꿔 보냄). 근본 해결은 자체 도메인 구매 + Brevo 도메인 인증.
+- [x] **⑨ 인증 메일 품질**: 인증번호 길이는 2026-11-25 6자리로 변경 완료(Email OTP Length 6). 남은 문제: 메일이 스팸함으로 감(Gmail 발신 → Brevo가 brevosend.com 주소로 바꿔 보냄). 근본 해결은 자체 도메인 구매 + Brevo 도메인 인증. → **2026-11-30 해결 작업 완료**: 자체 도메인 `lessonfairy.kr` Brevo 인증(DKIM·DMARC), 발신 주소 `no-reply@lessonfairy.kr`. 실제 받은편지함 도착은 확인 필요
 - [x] **⑧ 가입 화면 2차 개선** (2026-11-25 완료, v31): 탭 제거 → 첫 화면은 카카오·Google '시작하기' + 이메일 로그인, 회원가입·비밀번호 찾기·인증은 뒤로 가기가 있는 하위 화면. 새 비밀번호 8자+영문+숫자, 확인 칸, 보기 버튼, 실시간 안내. 최근 로그인 방법 배지(`fairy_last_login_method_v1`).
 - [ ] **⑩ 학부모 연결: 링크 + 앱 이원 운영 (2026-11-27 방향 확정)**: 배경은 워킹맘 교수님 피드백("여러 수업의 남은 횟수·납부 시점을 엄마가 알 수 없고, 선생님도 물어보면 그제서야 셈"). GPS·QR 출석은 1:1 레슨에 맞지 않아 **하지 않기로 결정**(도착 ≠ 차감, 미성년자 위치정보 부담). 학생 가입보다 **학부모 가입**이 우선(보호자가 직접 동의 → 만 14세 미만 문제 해결). 앱스토어 앱 기준. 원칙: **데이터는 하나, 보는 창은 두 개**(링크=가입 없이 이 수업의 현재 상태 / 앱=여러 선생님 수업 한 화면 + 푸시 알림), 링크를 일부러 불편하게 만들지 않음, 링크에서 앱 설치 시 자동 연결.
   - [x] 0단계: 공유 리포트 보안 수정 (4장 6번) — **완료** (2026-11-27, v35)
@@ -95,7 +95,7 @@
 
 > 정식 배포·홍보 전에 아래를 다시 확인한다. 에이전트는 "정식 배포/출시/오픈" 이야기가 나오면 이 목록을 먼저 알린다.
 
-- [ ] **인증 메일 스팸함 문제 (2026-11-25 보류 결정)**: 자체 도메인 구매 → Brevo 도메인 인증(DKIM·DMARC) → Supabase SMTP 발신 주소를 도메인 주소로 변경. 도메인을 바꾸면 앱 주소 변경에 맞춰 카카오(플랫폼 도메인·Redirect), Google(JS 원본), Supabase(Site URL·Redirect URLs)도 함께 갱신.
+- [x] **인증 메일 스팸함 문제 (2026-11-25 보류 결정)** → 2026-11-30 처리: 자체 도메인 구매 → Brevo 도메인 인증(DKIM·DMARC) → Supabase SMTP 발신 주소를 도메인 주소로 변경. 도메인을 바꾸면 앱 주소 변경에 맞춰 카카오(플랫폼 도메인·Redirect), Google(JS 원본), Supabase(Site URL·Redirect URLs)도 함께 갱신.
   - **앱 이름 '레슨요정'으로 확정 (2026-11-27)**. 검토 후보였던 레슨데이와 함께 조회: `.com`은 둘 다 이미 등록됨(lessonfairy.com은 BrandBucket 판매 목록), `lessonfairy.kr`·`.co.kr`·`.app`은 미등록(11-27 조회). 같은 이름 앱 없음. 비슷한 '레슨○○' 앱(레슨북·레슨박스·레슨타임) 있음. 아이콘에는 글자가 없어 다시 만들 필요 없음. 내부 이름(`fairy_` 테이블·저장 키, 캐시 이름)은 바꾸지 않음.
   - **이름·도메인 변경 체크리스트** (순서대로)
     - [x] 키프리스 상표 검색 (11-27, 어사이드): '레슨요정'·'레슨 요정'·'lessonfairy'·'연습요정' 0건, 'lesson fairy' 2건은 무관(루이비통 도형 상표). 9·41·42류에 같은 이름 없음. 참고: 41류에 'OO요정' 다수 등록(국어요정·자세요정 등), 9·42류에 '요정' 단독 출원 중((주)이유있는다이어트, 2026.08) → 출원 전 변리사 확인 권장
@@ -104,7 +104,7 @@
     - [x] (어사이드, 11-30) DNS: 루트 주소 A 레코드 4개(GitHub Pages `185.199.108~111.153`) + `www` CNAME → `znno-debug.github.io`. GitHub 계정에서 도메인 소유 확인(가로채기 방지)
     - [x] (에이전트) 저장소에 `CNAME` 파일 추가, `index.html`의 고정 주소 4곳(`buildShareReportUrl`, 학부모 링크 주소, 카톡 카드 이미지 2곳)을 새 도메인으로 변경 → GitHub Pages 설정에서 HTTPS 강제 켜기 → 11-30 로컬 준비 완료(`CNAME`, 주소 4곳, 캐시 v41), **카카오 웹 도메인·Supabase Redirect URLs에 새 주소를 먼저 추가한 뒤 푸시** (새 주소에서 카카오 SDK와 소셜 로그인 복귀가 막히지 않게) → **11-30 완료**: 푸시(`0719c0c`), Let's Encrypt 인증서 발급, 어사이드로 Enforce HTTPS 켬. http·www·옛 github.io 주소 모두 `https://lessonfairy.kr`로 이동 확인
     - [x] (사용자) 외부 설정에 새 주소 **추가**(옛 주소는 당분간 유지): 카카오(앱 이름, 웹 도메인), Google(OAuth 동의 화면 앱 이름, JS 원본), Supabase(Site URL, Redirect URLs). 소셜 로그인 Redirect URI는 Supabase 주소라 변경 없음 → 11-30 어사이드: 카카오 웹 도메인·JS SDK 도메인, Supabase Redirect URLs 추가 완료. 같은 날 카카오 앱 이름·Google 브랜딩 앱 이름(프로젝트 `practice-fairy`) 레슨요정으로, Supabase Site URL `https://lessonfairy.kr/`로 변경 완료. **남은 선택 작업**: 카카오 대표 도메인(아직 github.io), Google 브랜딩 인증(미인증이라 로그인 화면에 앱 이름 대신 supabase.co 주소가 보일 수 있음 → 승인된 도메인에 lessonfairy.kr 추가, 홈페이지·개인정보처리방침 링크를 새 주소로 바꾼 뒤 브랜딩 확인 제출)
-    - [ ] (사용자) 메일: Brevo 도메인 인증(DKIM·DMARC DNS 추가), 발신 주소를 `no-reply@lessonfairy.kr`로, 발신자 이름·인증 메일 제목·본문을 '레슨요정'으로(`docs/email_verification_setup.md`). 받는 메일 주소도 만들면 `privacy.html` 보호책임자 연락처로 사용
+    - [x] (어사이드, 11-30) 메일: Brevo 도메인 인증(DKIM·DMARC DNS 추가), 발신 주소를 `no-reply@lessonfairy.kr`로, 발신자 이름·인증 메일 제목·본문을 '레슨요정'으로(`docs/email_verification_setup.md`). 받는 메일 주소도 만들면 `privacy.html` 보호책임자 연락처로 사용 → Brevo 도메인 인증됨(레코드 4개 일치), 발신자 `레슨요정 <no-reply@lessonfairy.kr>` Verified(기존 Gmail 발신자는 Brevo 기본값으로 남아 있음), Supabase SMTP 발신 주소·이름 변경, Confirm signup 제목·본문 레슨요정으로. 받는 메일함은 아직 없음(보호책임자 연락처용은 별도)
     - [ ] (함께) 확인: 이메일·카카오·Google 로그인, 카톡 카드 [상세보기], 옛 `github.io` 링크가 새 주소로 넘어가는지, 인증 메일이 받은편지함으로 오는지
     - 참고: 주소가 바뀌면 기기에 저장된 데이터와 설치된 홈 화면 앱은 옛 주소에 남음 → 로그인 사용자는 클라우드에서 다시 불러오면 되지만 홈 화면 앱은 새로 설치해야 함. 실사용자가 적은 지금 바꾸는 것이 유리
 - [ ] **개인정보처리방침 문의처**: `privacy.html` 3장이 GitHub 저장소로만 안내됨 → 개인정보 보호책임자 이름·연락 이메일 기재.
@@ -117,6 +117,7 @@
 
 | 날짜 | 내용 |
 | :--- | :--- |
+| 2026-11-30 | **인증 메일 자체 도메인 전환**(어사이드): Brevo에 `lessonfairy.kr` 도메인 추가·인증(가비아 DNS에 brevo-code TXT, DKIM CNAME 2개, DMARC TXT 추가, 공개 DNS 조회 확인), 발신자 `레슨요정 <no-reply@lessonfairy.kr>` 추가(Verified). Supabase SMTP 발신 주소 인증된 Gmail 주소 → `no-reply@lessonfairy.kr`, 이름 연습요정 → 레슨요정(호스트·비밀번호 유지), Confirm signup 템플릿의 연습요정 3곳 → 레슨요정. 나머지 템플릿은 기본 영어 문구라 그대로. 받은편지함 도착 테스트는 아직 |
 | 2026-11-30 | 어사이드로 외부 이름·주소 정리: 카카오 앱 이름·Google 브랜딩 앱 이름(프로젝트 `practice-fairy`) 연습요정→레슨요정, Supabase Site URL → `https://lessonfairy.kr/`(Redirect URLs 4개 유지). 새로고침 후 반영 확인. Google 브랜딩은 미인증 상태라 로그인 화면 표시 이름은 미확인 |
 | 2026-11-30 | **lessonfairy.kr 전환 완료**: 푸시 `0719c0c`(캐시 v41) → GitHub Pages가 CNAME 인식, 인증서 발급(Let's Encrypt, 2027-02-28 만료·자동 갱신), 어사이드로 Enforce HTTPS 켬(DNS check 성공). 확인: http·www·옛 github.io 링크(경로·쿼리 유지) 모두 https://lessonfairy.kr로 301 이동, share·카톡 카드 이미지 200, 새 주소에서 Kakao SDK 초기화 성공·콘솔 오류 없음 |
 | 2026-11-30 | 어사이드로 카카오 앱 1659300에 새 주소 추가: 제품 링크 관리 > 웹 도메인, 플랫폼 키 > Default JS Key > JavaScript SDK 도메인 두 곳 모두 `https://lessonfairy.kr`, `https://www.lessonfairy.kr` (기존 `znno-debug.github.io` 유지). 이어서 도메인 전환 푸시 |

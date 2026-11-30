@@ -6,6 +6,8 @@
 
 설정 순서: **① 메일 발송 서버(SMTP) → ② 메일 문구 → ③ Confirm email 켜기** (순서를 지켜야 가입이 막히지 않습니다)
 
+> **현재 운영 설정 (2026-11-30)**: Brevo SMTP + 자체 도메인 `lessonfairy.kr` 인증 완료(가비아 DNS에 `brevo-code` TXT, DKIM CNAME `brevo1._domainkey`·`brevo2._domainkey`, DMARC TXT `_dmarc` = `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com`). Supabase 발신 주소 `no-reply@lessonfairy.kr`, 발신자 이름 `레슨요정`. 아래 1번의 "도메인 없음" 설명은 도메인 구매 전 기록이다.
+
 ---
 
 ## ① 메일 발송 서버(SMTP) 연결 — 꼭 먼저
