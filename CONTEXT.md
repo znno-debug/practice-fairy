@@ -11,7 +11,7 @@
 
 | 항목 | 값 | 소스 위치 |
 | :--- | :--- | :--- |
-| 배포 (GitHub Pages) | `https://znno-debug.github.io/practice-fairy/` | `index.html` `buildShareReportUrl()`, `sendKakaoReportCard()` |
+| 배포 (GitHub Pages) | `https://lessonfairy.kr/` (2026-11-30부터, 옛 `https://znno-debug.github.io/practice-fairy/`는 자동 이동, HTTPS 강제) | `index.html` `buildShareReportUrl()`, `sendKakaoReportCard()` |
 | Supabase 프로젝트 | `https://zpfcocrqvmrotuiwpkru.supabase.co` (Auth + PostgreSQL + JS SDK v2) | `index.html:1926` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`) |
 | Supabase 테이블 (7개 + 공유 2개) | `fairy_teacher_profile_v1`, `fairy_students_v1`, `fairy_lessons_v1`, `fairy_notes_v1`, `fairy_practice_v1`, `fairy_questions_v1`, `fairy_sessions_v1`, `fairy_shared_reports_v1`, `fairy_parent_links_v1` | `supabase_schema.sql`, `index.html:1950~` (LocalStorage 키와 같은 이름) |
 | 카카오 개발자센터 | 앱 ID `1659300`, JS SDK `2.7.2`, `KAKAO_JS_KEY`는 `index.html:1933` | `index.html:25`, `:1933` |
@@ -102,8 +102,8 @@
     - [x] (사용자) 도메인 구매: `lessonfairy.kr`, 가비아, 2026-11-30 등록 (whois 확인. 이날 네임서버는 아직 비어 있음)
     - [x] (에이전트) 화면에 보이는 이름 변경 (11-27, v40): `manifest.json`, `index.html`, `share.html`, `privacy.html`, `server.py`, `sw.js` 주석, 카톡 카드 이미지 `kakao-card.png` 새로 생성(카카오 이미지 캐시를 피하려고 주소에 `?v=2`), 레슨비 안내 문구, 백업 파일명, `CLAUDE.md`·`GEMINI.md`·README·docs. 마이 연습실 캐릭터 문구 중 '연습요정의 매일 응원'만 사용자 요청으로 유지('연습요정 Lv.4'는 '레슨요정 Lv.4'로 변경). 백업 파일 내부 표시값 `app: 'practice-fairy'`, 저장소 주소, `fairy_` 내부 이름은 그대로. **카카오·Google 콘솔의 앱 이름은 아직 연습요정**(아래 외부 설정 단계에서 변경)
     - [x] (어사이드, 11-30) DNS: 루트 주소 A 레코드 4개(GitHub Pages `185.199.108~111.153`) + `www` CNAME → `znno-debug.github.io`. GitHub 계정에서 도메인 소유 확인(가로채기 방지)
-    - [ ] (에이전트) 저장소에 `CNAME` 파일 추가, `index.html`의 고정 주소 4곳(`buildShareReportUrl`, 학부모 링크 주소, 카톡 카드 이미지 2곳)을 새 도메인으로 변경 → GitHub Pages 설정에서 HTTPS 강제 켜기 → 11-30 로컬 준비 완료(`CNAME`, 주소 4곳, 캐시 v41), **카카오 웹 도메인·Supabase Redirect URLs에 새 주소를 먼저 추가한 뒤 푸시** (새 주소에서 카카오 SDK와 소셜 로그인 복귀가 막히지 않게)
-    - [ ] (사용자) 외부 설정에 새 주소 **추가**(옛 주소는 당분간 유지): 카카오(앱 이름, 웹 도메인), Google(OAuth 동의 화면 앱 이름, JS 원본), Supabase(Site URL, Redirect URLs). 소셜 로그인 Redirect URI는 Supabase 주소라 변경 없음
+    - [x] (에이전트) 저장소에 `CNAME` 파일 추가, `index.html`의 고정 주소 4곳(`buildShareReportUrl`, 학부모 링크 주소, 카톡 카드 이미지 2곳)을 새 도메인으로 변경 → GitHub Pages 설정에서 HTTPS 강제 켜기 → 11-30 로컬 준비 완료(`CNAME`, 주소 4곳, 캐시 v41), **카카오 웹 도메인·Supabase Redirect URLs에 새 주소를 먼저 추가한 뒤 푸시** (새 주소에서 카카오 SDK와 소셜 로그인 복귀가 막히지 않게) → **11-30 완료**: 푸시(`0719c0c`), Let's Encrypt 인증서 발급, 어사이드로 Enforce HTTPS 켬. http·www·옛 github.io 주소 모두 `https://lessonfairy.kr`로 이동 확인
+    - [ ] (사용자) 외부 설정에 새 주소 **추가**(옛 주소는 당분간 유지): 카카오(앱 이름, 웹 도메인), Google(OAuth 동의 화면 앱 이름, JS 원본), Supabase(Site URL, Redirect URLs). 소셜 로그인 Redirect URI는 Supabase 주소라 변경 없음 → 11-30 어사이드: 카카오 웹 도메인·JS SDK 도메인, Supabase Redirect URLs 추가 완료. **남은 것**: 카카오 앱 이름, Google OAuth 동의 화면 앱 이름(아직 연습요정), Supabase Site URL을 `https://lessonfairy.kr/`로 변경
     - [ ] (사용자) 메일: Brevo 도메인 인증(DKIM·DMARC DNS 추가), 발신 주소를 `no-reply@lessonfairy.kr`로, 발신자 이름·인증 메일 제목·본문을 '레슨요정'으로(`docs/email_verification_setup.md`). 받는 메일 주소도 만들면 `privacy.html` 보호책임자 연락처로 사용
     - [ ] (함께) 확인: 이메일·카카오·Google 로그인, 카톡 카드 [상세보기], 옛 `github.io` 링크가 새 주소로 넘어가는지, 인증 메일이 받은편지함으로 오는지
     - 참고: 주소가 바뀌면 기기에 저장된 데이터와 설치된 홈 화면 앱은 옛 주소에 남음 → 로그인 사용자는 클라우드에서 다시 불러오면 되지만 홈 화면 앱은 새로 설치해야 함. 실사용자가 적은 지금 바꾸는 것이 유리
@@ -117,6 +117,7 @@
 
 | 날짜 | 내용 |
 | :--- | :--- |
+| 2026-11-30 | **lessonfairy.kr 전환 완료**: 푸시 `0719c0c`(캐시 v41) → GitHub Pages가 CNAME 인식, 인증서 발급(Let's Encrypt, 2027-02-28 만료·자동 갱신), 어사이드로 Enforce HTTPS 켬(DNS check 성공). 확인: http·www·옛 github.io 링크(경로·쿼리 유지) 모두 https://lessonfairy.kr로 301 이동, share·카톡 카드 이미지 200, 새 주소에서 Kakao SDK 초기화 성공·콘솔 오류 없음 |
 | 2026-11-30 | 어사이드로 카카오 앱 1659300에 새 주소 추가: 제품 링크 관리 > 웹 도메인, 플랫폼 키 > Default JS Key > JavaScript SDK 도메인 두 곳 모두 `https://lessonfairy.kr`, `https://www.lessonfairy.kr` (기존 `znno-debug.github.io` 유지). 이어서 도메인 전환 푸시 |
 | 2026-11-30 | 어사이드로 Supabase Redirect URLs에 `https://lessonfairy.kr/**`, `https://www.lessonfairy.kr/**` 추가(Site URL 그대로, 새로고침 후 4개 확인). 카카오 웹 도메인 추가는 카카오 로그인 필요로 중단(변경 없음) |
 | 2026-11-30 | 어사이드로 가비아 DNS 설정(A 4개 + www CNAME, 조회 확인). 도메인 전환 코드 로컬 준비(`CNAME`, `index.html` 고정 주소 4곳 → `https://lessonfairy.kr/`, 캐시 `v41`), 아직 푸시 안 함 |
