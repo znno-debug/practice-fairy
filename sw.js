@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v41.0.0 (공유 링크·카톡 카드 이미지 주소를 lessonfairy.kr로 변경)
-const CACHE_NAME = 'fairy-cache-v41';
+// 레슨요정 (Lesson Fairy) Service Worker - v42.0.0 (로그인 화면에 서비스 소개·문의 메일 추가)
+const CACHE_NAME = 'fairy-cache-v42';
 const STATIC_ASSETS = [
   './',
   './index.html',
