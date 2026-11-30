@@ -117,6 +117,7 @@
 
 | 날짜 | 내용 |
 | :--- | :--- |
+| 2026-12-01 | 메일 도착 테스트 1차(어사이드): 비밀번호 찾기로 이메일 가입 계정이 없는 Gmail 주소에 요청 → Supabase `/recover` 200이지만 메일 미발송(Brevo 기록 없음, Users에 해당 이메일 없음 = 없는 계정은 조용히 무시하는 정상 동작). 받은편지함 도착은 아직 미확인. 참고: 11-25 Brevo 기록상 예전 발신 주소가 `brevosend.com`으로 바뀌어 나간 것 확인(스팸함 원인 재확인) |
 | 2026-11-30 | **인증 메일 자체 도메인 전환**(어사이드): Brevo에 `lessonfairy.kr` 도메인 추가·인증(가비아 DNS에 brevo-code TXT, DKIM CNAME 2개, DMARC TXT 추가, 공개 DNS 조회 확인), 발신자 `레슨요정 <no-reply@lessonfairy.kr>` 추가(Verified). Supabase SMTP 발신 주소 인증된 Gmail 주소 → `no-reply@lessonfairy.kr`, 이름 연습요정 → 레슨요정(호스트·비밀번호 유지), Confirm signup 템플릿의 연습요정 3곳 → 레슨요정. 나머지 템플릿은 기본 영어 문구라 그대로. 받은편지함 도착 테스트는 아직 |
 | 2026-11-30 | 어사이드로 외부 이름·주소 정리: 카카오 앱 이름·Google 브랜딩 앱 이름(프로젝트 `practice-fairy`) 연습요정→레슨요정, Supabase Site URL → `https://lessonfairy.kr/`(Redirect URLs 4개 유지). 새로고침 후 반영 확인. Google 브랜딩은 미인증 상태라 로그인 화면 표시 이름은 미확인 |
 | 2026-11-30 | **lessonfairy.kr 전환 완료**: 푸시 `0719c0c`(캐시 v41) → GitHub Pages가 CNAME 인식, 인증서 발급(Let's Encrypt, 2027-02-28 만료·자동 갱신), 어사이드로 Enforce HTTPS 켬(DNS check 성공). 확인: http·www·옛 github.io 링크(경로·쿼리 유지) 모두 https://lessonfairy.kr로 301 이동, share·카톡 카드 이미지 200, 새 주소에서 Kakao SDK 초기화 성공·콘솔 오류 없음 |
