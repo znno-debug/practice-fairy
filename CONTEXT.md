@@ -107,7 +107,7 @@
     - [x] (어사이드, 11-30) 메일: Brevo 도메인 인증(DKIM·DMARC DNS 추가), 발신 주소를 `no-reply@lessonfairy.kr`로, 발신자 이름·인증 메일 제목·본문을 '레슨요정'으로(`docs/email_verification_setup.md`). 받는 메일 주소도 만들면 `privacy.html` 보호책임자 연락처로 사용 → Brevo 도메인 인증됨(레코드 4개 일치), 발신자 `레슨요정 <no-reply@lessonfairy.kr>` Verified(기존 Gmail 발신자는 Brevo 기본값으로 남아 있음), Supabase SMTP 발신 주소·이름 변경, Confirm signup 제목·본문 레슨요정으로. 받는 메일함은 아직 없음(보호책임자 연락처용은 별도)
     - [ ] (함께) 확인: 이메일·카카오·Google 로그인, 카톡 카드 [상세보기], 옛 `github.io` 링크가 새 주소로 넘어가는지, 인증 메일이 받은편지함으로 오는지
     - 참고: 주소가 바뀌면 기기에 저장된 데이터와 설치된 홈 화면 앱은 옛 주소에 남음 → 로그인 사용자는 클라우드에서 다시 불러오면 되지만 홈 화면 앱은 새로 설치해야 함. 실사용자가 적은 지금 바꾸는 것이 유리
-- [x] **개인정보처리방침 문의처**: `privacy.html` 3장이 GitHub 저장소로만 안내됨 → 개인정보 보호책임자 이름·연락 이메일 기재. → 12-01 완료: 보호책임자 '레슨요정 운영자'(직책 표기, 사용자 결정), 문의 `help@lessonfairy.kr`. 수신은 ImprovMX 무료 전달(MX `mx1/mx2.improvmx.com`, SPF `include:spf.improvmx.com`, 별칭 `help`·`*` → 서비스 전용 Gmail). 테스트 메일 전달 성공했으나 받는 Gmail에서 **스팸함**으로 분류됨 → 받는 Gmail에 '스팸으로 보내지 않음' 필터 필요
+- [x] **개인정보처리방침 문의처**: `privacy.html` 3장이 GitHub 저장소로만 안내됨 → 개인정보 보호책임자 이름·연락 이메일 기재. → 12-01 완료: 보호책임자 '레슨요정 운영자'(직책 표기, 사용자 결정), 문의 `help@lessonfairy.kr`. 수신은 ImprovMX 무료 전달(MX `mx1/mx2.improvmx.com`, SPF `include:spf.improvmx.com`, 별칭 `help`·`*` → 서비스 전용 Gmail). 테스트 메일 전달 성공했으나 받는 Gmail에서 **스팸함**으로 분류됨 → 12-01 받는 Gmail에 필터 `to:(lessonfairy.kr)` → '절대 스팸으로 신고하지 않음' 생성, 테스트 메일 받은편지함으로 이동
 - [ ] **사업자 정보·보호책임자**: 유료화·사업자 등록 시 `privacy.html` 3장 TODO 주석 위치에 상호·대표자·사업자등록번호·연락처 기재.
 - [ ] **Supabase 서버 지역 (2026-11-25 확인: `ap-south-1` 인도 뭄바이, Free 플랜)**: `privacy.html` 표에 반영 완료. 사용자가 한국이라 서울(`ap-northeast-2`)보다 응답이 느림. 지역은 바꿀 수 없어 새 프로젝트를 만들어 옮겨야 하므로, **실사용자가 쌓이기 전에** 이전 여부 결정(옮기면 URL·키·카카오/구글 Redirect·SMTP 설정 모두 다시).
 - [ ] **Supabase 무료 플랜 제약**: 7일간 사용이 없으면 프로젝트가 일시 정지되고 자동 백업이 없음 → 정식 운영 시 Pro 플랜 또는 정기 백업 검토.
@@ -118,6 +118,7 @@
 
 | 날짜 | 내용 |
 | :--- | :--- |
+| 2026-12-01 | 서비스 전용 Gmail에 필터 생성(어사이드): `to:(lessonfairy.kr)` → 절대 스팸으로 신고하지 않음(다른 동작 없음). 스팸함의 테스트 문의 메일 1건 스팸 해제 |
 | 2026-12-01 | **Google 브랜딩 인증 완료**(어사이드): 브랜딩에 승인된 도메인 `lessonfairy.kr` 추가, 홈페이지 `https://lessonfairy.kr/`, 개인정보처리방침·서비스 약관 `https://lessonfairy.kr/privacy.html`. [브랜딩 확인] 약 1분 만에 통과(추가 제출 자료 없음) → [브랜딩 게시]. 상태: '브랜딩이 인증되었으며 사용자에게 표시되고 있습니다'. 앱 게시 상태 프로덕션·외부. 로고는 없음. 실제 Google 로그인 화면 표시는 미확인 |
 | 2026-12-01 | **문의 메일·개인정보처리방침·Google 인증 준비**: ImprovMX로 `help@lessonfairy.kr` → 서비스 전용 Gmail 전달 설정(가비아 MX 2·SPF TXT 추가, 테스트 메일 약 9분 지연 후 DELIVERED, 받는 쪽 스팸함). `privacy.html` 3장 보호책임자 '레슨요정 운영자'·문의 이메일 기재, 최종 개정 12-01. 로그인 화면 하단에 서비스 소개·로그인 정보 사용 목적·문의 메일 추가(Google 브랜딩 심사 홈페이지 요건 대비). Google Search Console에서 lessonfairy.kr 도메인 소유권 확인(가비아 TXT `google-site-verification`, 레코드 총 13개). 캐시 `v42` |
 | 2026-12-01 | Brevo 트랜잭션 메일 클릭 추적 끄기 시도(어사이드, 열람만): Settings > Transactional emails > Tracking에는 'Anonymous email tracking'(No)만 있고 끄기 스위치 없음. 변경 없음. 유지 결정 |
