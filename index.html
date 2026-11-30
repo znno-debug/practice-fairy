@@ -5633,7 +5633,7 @@
 
     function buildShareReportUrl(noteId) {
       const { shareId } = resolveShareNoteContext(noteId);
-      return `https://znno-debug.github.io/practice-fairy/share.html?id=${encodeURIComponent(shareId)}`;
+      return `https://lessonfairy.kr/share.html?id=${encodeURIComponent(shareId)}`;
     }
 
     function prepareReportCardMeta(noteId) {
@@ -5694,7 +5694,7 @@
         content: {
           title: meta.title || '🧚‍♀️ 레슨요정 레슨 리포트',
           description: meta.text || '오늘의 레슨 내용과 선생님의 코칭 피드백을 확인해 보세요!',
-          imageUrl: 'https://znno-debug.github.io/practice-fairy/kakao-card.png?v=2', // 800×400 공유 카드 전용 (원본: docs/assets/kakao_card.html)
+          imageUrl: 'https://lessonfairy.kr/kakao-card.png?v=2', // 800×400 공유 카드 전용 (원본: docs/assets/kakao_card.html)
           imageWidth: 800,
           imageHeight: 400,
           link: unifiedLink
@@ -5863,7 +5863,7 @@
         if (!dirPath.endsWith('/')) dirPath += '/';
         return `${window.location.origin}${dirPath}share.html?p=${encoded}`;
       }
-      return `https://znno-debug.github.io/practice-fairy/share.html?p=${encoded}`;
+      return `https://lessonfairy.kr/share.html?p=${encoded}`;
     }
 
     async function fetchParentLinksFromSupabase() {
@@ -6192,7 +6192,7 @@
             ? `🧚‍♀️ ${student.name}님 • 실시간 레슨 현황`
             : `🧚‍♀️ ${student.name} 학생 • 실시간 레슨 현황`,
           description: `[${student.subject || '음악'}] 남은 횟수 ${remainPass}/${totalPass}회\n언제든 열면 최신 출결·다음 수업·납부 안내가 바로 보여요.`,
-          imageUrl: 'https://znno-debug.github.io/practice-fairy/kakao-card.png?v=2',
+          imageUrl: 'https://lessonfairy.kr/kakao-card.png?v=2',
           imageWidth: 800,
           imageHeight: 400,
           link: unifiedLink

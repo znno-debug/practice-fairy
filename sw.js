@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v40.0.0 (앱 이름을 연습요정에서 레슨요정으로 변경)
-const CACHE_NAME = 'fairy-cache-v40';
+// 레슨요정 (Lesson Fairy) Service Worker - v41.0.0 (공유 링크·카톡 카드 이미지 주소를 lessonfairy.kr로 변경)
+const CACHE_NAME = 'fairy-cache-v41';
 const STATIC_ASSETS = [
   './',
   './index.html',

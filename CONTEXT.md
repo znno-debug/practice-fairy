@@ -99,10 +99,10 @@
   - **앱 이름 '레슨요정'으로 확정 (2026-11-27)**. 검토 후보였던 레슨데이와 함께 조회: `.com`은 둘 다 이미 등록됨(lessonfairy.com은 BrandBucket 판매 목록), `lessonfairy.kr`·`.co.kr`·`.app`은 미등록(11-27 조회). 같은 이름 앱 없음. 비슷한 '레슨○○' 앱(레슨북·레슨박스·레슨타임) 있음. 아이콘에는 글자가 없어 다시 만들 필요 없음. 내부 이름(`fairy_` 테이블·저장 키, 캐시 이름)은 바꾸지 않음.
   - **이름·도메인 변경 체크리스트** (순서대로)
     - [x] 키프리스 상표 검색 (11-27, 어사이드): '레슨요정'·'레슨 요정'·'lessonfairy'·'연습요정' 0건, 'lesson fairy' 2건은 무관(루이비통 도형 상표). 9·41·42류에 같은 이름 없음. 참고: 41류에 'OO요정' 다수 등록(국어요정·자세요정 등), 9·42류에 '요정' 단독 출원 중((주)이유있는다이어트, 2026.08) → 출원 전 변리사 확인 권장
-    - [ ] (사용자) 도메인 구매: 주소 `lessonfairy.kr`(국내 등록업체), 선택으로 `.app`도 함께
+    - [x] (사용자) 도메인 구매: `lessonfairy.kr`, 가비아, 2026-11-30 등록 (whois 확인. 이날 네임서버는 아직 비어 있음)
     - [x] (에이전트) 화면에 보이는 이름 변경 (11-27, v40): `manifest.json`, `index.html`, `share.html`, `privacy.html`, `server.py`, `sw.js` 주석, 카톡 카드 이미지 `kakao-card.png` 새로 생성(카카오 이미지 캐시를 피하려고 주소에 `?v=2`), 레슨비 안내 문구, 백업 파일명, `CLAUDE.md`·`GEMINI.md`·README·docs. 마이 연습실 캐릭터 문구 중 '연습요정의 매일 응원'만 사용자 요청으로 유지('연습요정 Lv.4'는 '레슨요정 Lv.4'로 변경). 백업 파일 내부 표시값 `app: 'practice-fairy'`, 저장소 주소, `fairy_` 내부 이름은 그대로. **카카오·Google 콘솔의 앱 이름은 아직 연습요정**(아래 외부 설정 단계에서 변경)
-    - [ ] (사용자) DNS: 루트 주소 A 레코드 4개(GitHub Pages `185.199.108~111.153`) + `www` CNAME → `znno-debug.github.io`. GitHub 계정에서 도메인 소유 확인(가로채기 방지)
-    - [ ] (에이전트) 저장소에 `CNAME` 파일 추가, `index.html`의 고정 주소 4곳(`buildShareReportUrl`, 학부모 링크 주소, 카톡 카드 이미지 2곳)을 새 도메인으로 변경 → GitHub Pages 설정에서 HTTPS 강제 켜기
+    - [x] (어사이드, 11-30) DNS: 루트 주소 A 레코드 4개(GitHub Pages `185.199.108~111.153`) + `www` CNAME → `znno-debug.github.io`. GitHub 계정에서 도메인 소유 확인(가로채기 방지)
+    - [ ] (에이전트) 저장소에 `CNAME` 파일 추가, `index.html`의 고정 주소 4곳(`buildShareReportUrl`, 학부모 링크 주소, 카톡 카드 이미지 2곳)을 새 도메인으로 변경 → GitHub Pages 설정에서 HTTPS 강제 켜기 → 11-30 로컬 준비 완료(`CNAME`, 주소 4곳, 캐시 v41), **카카오 웹 도메인·Supabase Redirect URLs에 새 주소를 먼저 추가한 뒤 푸시** (새 주소에서 카카오 SDK와 소셜 로그인 복귀가 막히지 않게)
     - [ ] (사용자) 외부 설정에 새 주소 **추가**(옛 주소는 당분간 유지): 카카오(앱 이름, 웹 도메인), Google(OAuth 동의 화면 앱 이름, JS 원본), Supabase(Site URL, Redirect URLs). 소셜 로그인 Redirect URI는 Supabase 주소라 변경 없음
     - [ ] (사용자) 메일: Brevo 도메인 인증(DKIM·DMARC DNS 추가), 발신 주소를 `no-reply@lessonfairy.kr`로, 발신자 이름·인증 메일 제목·본문을 '레슨요정'으로(`docs/email_verification_setup.md`). 받는 메일 주소도 만들면 `privacy.html` 보호책임자 연락처로 사용
     - [ ] (함께) 확인: 이메일·카카오·Google 로그인, 카톡 카드 [상세보기], 옛 `github.io` 링크가 새 주소로 넘어가는지, 인증 메일이 받은편지함으로 오는지
@@ -117,6 +117,10 @@
 
 | 날짜 | 내용 |
 | :--- | :--- |
+| 2026-11-30 | 어사이드로 카카오 앱 1659300에 새 주소 추가: 제품 링크 관리 > 웹 도메인, 플랫폼 키 > Default JS Key > JavaScript SDK 도메인 두 곳 모두 `https://lessonfairy.kr`, `https://www.lessonfairy.kr` (기존 `znno-debug.github.io` 유지). 이어서 도메인 전환 푸시 |
+| 2026-11-30 | 어사이드로 Supabase Redirect URLs에 `https://lessonfairy.kr/**`, `https://www.lessonfairy.kr/**` 추가(Site URL 그대로, 새로고침 후 4개 확인). 카카오 웹 도메인 추가는 카카오 로그인 필요로 중단(변경 없음) |
+| 2026-11-30 | 어사이드로 가비아 DNS 설정(A 4개 + www CNAME, 조회 확인). 도메인 전환 코드 로컬 준비(`CNAME`, `index.html` 고정 주소 4곳 → `https://lessonfairy.kr/`, 캐시 `v41`), 아직 푸시 안 함 |
+| 2026-11-30 | 도메인 `lessonfairy.kr` 가비아에서 구매(whois 등록일 11-30 확인). 네임서버·DNS 레코드는 아직 없음 → 가비아 DNS 설정 값 안내 |
 | 2026-11-27 | **화면에 보이는 앱 이름을 레슨요정으로 변경**: index·share·privacy·manifest·server·문서 전체('연습요정의 매일 응원'만 유지), 카톡 카드 이미지 다시 생성(`docs/assets/kakao_card.html` → Chrome headless 800×400, `imageUrl`에 `?v=2`). 로컬 확인: 로그인 화면·학부모 링크 차단 화면·개인정보처리방침 제목과 본문에 옛 이름 없음, manifest 정상. 내장 브라우저에서는 서비스 워커 등록이 원래 안 됨(코드는 캐시 이름만 바뀜). 캐시 `v40`. 11-29 푸시(`e66e4a8`) 후 실사이트에서 새 이름·v40·새 카드 이미지 확인 |
 | 2026-11-27 | **앱 이름 '레슨요정'으로 확정**(연습요정은 학생 연습 앱처럼 보이고 로마자 도메인이 길어서). 도메인·같은 이름 앱 조회 결과와 이름·도메인 변경 체크리스트를 5장에 기록. 코드 변경 없음 |
 | 2026-11-27 | **'오늘' 날짜를 실제 한국 날짜로 변경**: 예전 시연용 고정값(`todayStr = '2026-11-06'`, `new Date(2026, 10, 6)`)을 `getKoreaTodayStr()`(Asia/Seoul 기준, `toISOString()` UTC 밀림 방지, 옛 브라우저는 기기 시간)로 교체. 캘린더 첫 화면·[오늘] 버튼·대시보드 '오늘 예정 레슨'/'이번 달 수업'·새 노트 기본 날짜·연습 기록 날짜가 실제 오늘 기준. 앱을 켜 둔 채 자정이 지나면 화면 복귀 시 '오늘'을 새로 맞춤(`refreshTodayIfDateChanged`, `visibilitychange`). 질문 시각·노트 작성 시각도 UTC → 한국 시간(`getKoreaNowStamp`). 예시(시드) 데이터는 `DEMO_SEED_DATE = '2026-11-06'`으로 고정해 그대로 유지(기기·가입일마다 예시 날짜가 달라져 동기화 충돌이 나지 않게). 날짜가 6일로 고정돼 숨어 있던 월 이동 버그(31일에서 다음 달 누르면 한 달 건너뜀) 수정. 로컬 확인: 캘린더 11/27로 열림·[오늘] 버튼·월 이동(1/31→2월, 3/31→2월)·주간 보기·자정 경과 흉내 모두 정상, LA 시간대 기기에서도 한국 날짜 계산 확인. 캐시 `v38` |
