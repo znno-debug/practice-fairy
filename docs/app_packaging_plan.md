@@ -30,7 +30,7 @@ Capacitor는 웹 코드를 iOS·Android 프로젝트 안의 앱 자산으로 복
 
 현재 앱은 루트의 `index.html` 한 파일이 중심이다. 포장 작업에서는 이 파일과 함께 필요한 `share.html`, CSS, 아이콘, 이미지, 폰트 등 실제로 불러오는 정적 파일을 하나의 앱 자산 폴더(예: `www/`)로 모은다. 네이티브 iOS·Android 프로젝트는 같은 자산 묶음을 사용한다. Supabase 데이터와 Kakao 공유처럼 서버·외부 앱이 필요한 기능은 계속 인터넷 연결이 필요하다.
 
-현재 HTML은 Supabase JS와 Kakao JavaScript SDK를 CDN에서 가져온다(`index.html` 23·25행). 앱 시작에 필요한 SDK도 외부 CDN에만 의존하면 네트워크나 CDN 장애 때 화면이 멈출 수 있으므로, 버전을 고정하고 앱 자산에 포함할지 구현자가 결정한다. 이는 현재 상태를 보고 제안한 운영 권고이며, 현재 두 SDK를 앱 자산에 넣을 수 있는 정확한 구성은 구현 단계에서 확인한다.
+현재 HTML은 Pretendard 글꼴 CSS, Supabase JS, Kakao JavaScript SDK를 CDN에서 가져온다(`index.html` 21·23·25행). Supabase JS 주소의 `@supabase/supabase-js@2`는 정확한 패치 버전을 고정하지 않고 v2 메이저 계열을 지정하므로, 앱 자산에 넣거나 CDN 사용을 유지한다면 실제 버전을 정해 고정해야 한다. 외부 CDN 의존은 네트워크나 CDN 장애 때 화면이 멈출 수 있으므로, 필요한 자산을 앱 안에 넣고 버전을 고정하는 방안을 권한다. 이는 현재 상태를 보고 제안한 운영 권고이며, 세 CDN 자산을 어떤 방식으로 포함할지는 구현 단계에서 확인한다.
 
 ### 새 버전 배포 방식
 
@@ -77,8 +77,9 @@ Capacitor는 HTML·CSS·JS만으로 되는 업데이트를 실시간 배포하�
 
 별도 확인 항목:
 
-- `index.html` 2046행의 시작 URL 정리 코드도 `window.location.origin`을 사용한다. 공유 링크가 앱으로 들어왔을 때 로컬 `share.html` 화면으로 안전하게 넘기도록 앱 URL 수신 경로와 함께 점검한다. 이 코드는 위 로그인 5곳에는 포함하지 않았다.
-- `buildParentLinkUrl(token, forLocalPreview)`는 5854행에 있고, localhost·사설망 주소면 미리보기 링크를 만드는 분기가 있다(5855–5860행). Capacitor 앱도 `localhost`라는 hostname을 사용할 수 있으므로, 이 분기를 “로컬 웹 미리보기”에만 적용하도록 Capacitor 네이티브 여부를 함께 검사한다. 실제 학부모에게 복사·공유하는 URL은 계속 `https://lessonfairy.kr/share.html?p=...`여야 한다.
+- 현재 main에는 `window.location.origin` 사용처가 총 7곳(2046, 2623, 2756, 2925, 2953, 2994, 5859행) 있다. 로그인용 5곳은 위 표에 적었고, 아래 두 곳은 별도로 처리한다.
+- `index.html` 2046행의 시작 URL 정리 코드도 `window.location.origin`을 사용한다. 공유 링크가 앱으로 들어왔을 때 로컬 `share.html` 화면으로 안전하게 넘기도록 앱 URL 수신 경로와 함께 점검한다. 이 코드는 로그인용 5곳에는 포함하지 않았다.
+- `buildParentLinkUrl(token, forLocalPreview)`는 5854행에 있고, localhost·사설망 주소면 미리보기 링크를 만드는 분기가 있다(5855–5860행). 이 분기 안의 `window.location.origin`(5859행)도 전체 7곳 가운데 하나다. `forLocalPreview`가 참이고 앱의 hostname이 localhost로 판정되면 링크가 `https://lessonfairy.kr`이 아니라 Capacitor 로컬 주소(예: iOS의 `capacitor://localhost`)로 만들어질 수 있다. 이 분기는 “로컬 웹 미리보기”에서만 실행되도록 Capacitor 네이티브 여부도 검사하고, 학부모에게 복사·공유하는 URL은 계속 `https://lessonfairy.kr/share.html?p=...`로 둔다.
 - Apple 로그인을 넣을 위치는 `OAUTH_PROVIDERS`(2637행), 로그인 버튼 구성 코드(2710행 부근), `handleOAuthLogin(provider)`(2732행)다. 새 콜백 수신 함수는 아직 없으므로 이 문서에서 미리 행 번호를 만들지 않는다.
 
 ## Apple 로그인
@@ -156,11 +157,11 @@ Apple 4.2는 기능·콘텐츠·UI가 웹사이트를 감싼 수준을 넘어야
 
 | 단계 | 작업 | 주 담당 제안 | 완료 기준 |
 | --- | --- | --- | --- |
-| 0. 웹 선행 | 위 “포장 전에 웹에서 먼저” 4개 미완료 항목, 데모 계정, web-only PWA 정상 동작 | Claude: 코드 항목 정리·수정 / 사용자: 업무 규칙·데모 데이터 결정 | 웹 실기기 체크리스트 통과 |
+| 0. 웹 선행 | 위 “포장 전에 웹에서 먼저” 4개 미완료 항목, 데모 계정, web-only PWA 정상 동작 | Codex: 코드 구현(1회차 작업 진행 중) / Claude: 결정·리뷰·병합·콘솔 안내 / 사용자: 업무 규칙·데모 데이터 결정 | 웹 실기기 체크리스트 통과 |
 | 1. 앱 골격 | 패키지 구조·`webDir`·Capacitor iOS/Android 프로젝트, 고정 Bundle ID, 자산·앱 아이콘/스플래시 복사 | Codex: Capacitor·네이티브 프로젝트 / Antigravity: 아이콘·화면 시각 점검 / 사용자: ID·이름·계정 선택 | 새 설치에서 앱 내장 화면이 뜨고 Supabase에 연결 |
-| 2. 인증 | 시스템 브라우저, Supabase URL allow-list, 딥링크 콜백, Apple 로그인, 이메일 링크 복귀 | Claude: `index.html` 인증 흐름 / Codex: Capacitor 플러그인·링크 설정 / 사용자: Apple·Google·Supabase 콘솔 권한 | Kakao·Google·Apple·이메일별 로그인/로그아웃/재설정 실기기 확인 |
+| 2. 인증 | 시스템 브라우저, Supabase URL allow-list, 딥링크 콜백, Apple 로그인, 이메일 링크 복귀 | Codex: `index.html` 인증 흐름·Capacitor 플러그인·링크 설정 / Claude: 결정·리뷰·병합·콘솔 안내 / 사용자: Apple·Google·Supabase 콘솔 권한 | Kakao·Google·Apple·이메일별 로그인/로그아웃/재설정 실기기 확인 |
 | 3. 공유·플랫폼 | AASA, `assetlinks.json`, `.nojekyll` 게시, Kakao iOS/Android 등록, 부모 링크 라우팅, PWA UI·SW 끄기 | Codex: 앱 링크·네이티브 설정 / Antigravity: iOS·Android 화면 및 공유 UX 점검 / 사용자: 콘솔 등록·도메인 게시 | 앱 설치 여부에 따라 동일 링크가 앱 또는 웹을 열고 카카오 공유 카드가 연결됨 |
-| 4. 심사 대응 | 부모가 쓸 최소 기능 + 푸시 한 종류, 개인정보/권한 문구, 계정 삭제와 데모 데이터, 4.2 사용자 경험 점검 | Antigravity: 앱 사용성 검토 / Claude·Codex: 범위 기능 구현 / 사용자: 알림 내용·개인정보 정책 승인 | 앱 핵심 효용을 보여주는 테스트 시나리오와 리뷰 계정 준비 |
+| 4. 심사 대응 | 부모가 쓸 최소 기능 + 푸시 한 종류, 개인정보/권한 문구, 계정 삭제와 데모 데이터, 4.2 사용자 경험 점검 | Codex: 범위 기능 구현 / Antigravity: 앱 사용성 검토 / Claude: 리뷰·결정 정리 / 사용자: 알림 내용·개인정보 정책 승인 | 앱 핵심 효용을 보여주는 테스트 시나리오와 리뷰 계정 준비 |
 | 5. 배포 준비 | iOS TestFlight, Android 비공개 테스트 12명/14일(해당 계정이면), 목록·스크린샷·정책 답변, 스토어 제출 | Codex: 빌드와 배포 체크리스트 / 사용자: 개발자 계정·테스터·최종 제출 승인 | 양쪽 실기기 테스트 통과, 앱 심사 제출 자료 완성 |
 
 푸시를 첫 앱에 넣으면 인증·부모 연결 기능과 함께 검증해야 하므로, 푸시 범위 결정을 0단계에서 끝낸다. 사용자에게 제공하는 실제 스토어 제출은 준비와 검토를 마친 뒤 별도 승인받는 단계로 둔다.
