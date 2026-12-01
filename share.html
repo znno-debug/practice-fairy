@@ -17,27 +17,6 @@
 
   <!-- Pretendard Font -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Pretendard', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#fdf4f5',
-              100: '#fbe8eb',
-              500: '#e11d48',
-              600: '#be123c',
-            }
-          }
-        }
-      }
-    }
-  </script>
   <style>
     body {
       font-family: 'Pretendard', sans-serif;
@@ -53,6 +32,8 @@
     /* 접근성: 흰 배경 위 연회색 글자 대비 보강 (slate-400 → slate-500, 대비 4.5:1 이상) */
     body .text-slate-400 { color: #64748b; }
   </style>
+  <!-- Tailwind CSS: 미리 만든 파일 (원본 tailwind.input.css + tailwind.config.js → npm run build:css). 직접 만든 <style>보다 뒤에 둬서 예전 CDN과 같은 우선순위 -->
+  <link rel="stylesheet" href="tailwind.css?v=1">
 </head>
 <body class="min-h-screen text-slate-900 pb-28 flex justify-center">
 

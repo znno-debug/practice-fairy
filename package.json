@@ -1,0 +1,12 @@
+{
+  "name": "lessonfairy",
+  "private": true,
+  "description": "레슨요정 — 화면 스타일(Tailwind) 빌드 도구. 앱 자체는 빌드 없이 HTML 그대로 배포된다.",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i tailwind.input.css -o tailwind.css --minify",
+    "watch:css": "tailwindcss -c tailwind.config.js -i tailwind.input.css -o tailwind.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.19"
+  }
+}

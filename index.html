@@ -23,32 +23,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Kakao JavaScript SDK v2.7.2 -->
   <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" crossorigin="anonymous"></script>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Pretendard', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#fdf4f5',
-              100: '#fbe8eb',
-              500: '#e11d48', // Elegant rose red (음악/예체능에 세련된 컬러)
-              600: '#be123c',
-              700: '#9f1239',
-            },
-            accent: {
-              500: '#6366f1', // Indigo for student pass/tech
-              600: '#4f46e5',
-            }
-          }
-        }
-      }
-    }
-  </script>
   <style>
     body {
       font-family: 'Pretendard', sans-serif;
@@ -70,6 +44,8 @@
     /* 접근성: 흰 배경 위 연회색 글자 대비 보강 (slate-400 → slate-500, 대비 4.5:1 이상) */
     body .text-slate-400 { color: #64748b; }
   </style>
+  <!-- Tailwind CSS: 미리 만든 파일 (원본 tailwind.input.css + tailwind.config.js → npm run build:css). 직접 만든 <style>보다 뒤에 둬서 예전 CDN과 같은 우선순위 -->
+  <link rel="stylesheet" href="tailwind.css?v=1">
 </head>
 
 <body class="bg-slate-50 text-slate-900 min-h-screen pb-32 md:pb-12">

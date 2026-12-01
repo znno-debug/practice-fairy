@@ -1,0 +1,4 @@
+/* Tailwind 빌드 입력 파일. 결과물은 tailwind.css (npm run build:css) */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

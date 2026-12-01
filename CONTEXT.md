@@ -1,6 +1,6 @@
 # CONTEXT — 레슨요정 (Lesson Fairy) · 옛 이름 연습요정
 
-> **최종 갱신**: 2026-12-02 · `sw.js` 캐시 `fairy-cache-v44`
+> **최종 갱신**: 2026-12-02 · `sw.js` 캐시 `fairy-cache-v45`
 > **한 줄 요약**: 음악 1:1 레슨 선생님용 출결·수강료·레슨노트 관리 + 수강생 연습일지 PWA. 학부모에게는 카카오톡 카드로 1:1 리포트(`share.html`)를 보냄.
 > **현재 단계**: 기능 시제품 완성, Supabase Auth 연동, GitHub Pages 배포 완료. 지금은 **카카오 공유 마무리와 모바일 다듬기** 단계.
 > 이 문서는 작업 시작 전에 가장 먼저 읽고, 작업이 끝나면 곧바로 갱신한다(→ `CLAUDE.md` / `GEMINI.md`).
@@ -15,9 +15,9 @@
 | Supabase 프로젝트 | **서울** `https://hpuodvlkkbfvewzlswpo.supabase.co` (`lessonfairy`, `ap-northeast-2`, Free, 12-02 전환). 옛 뭄바이 `zpfcocrqvmrotuiwpkru`(`practice-fairy`)는 2주 보관 후 삭제 예정 (Auth + PostgreSQL + JS SDK v2, 공개 키 `sb_publishable_`) | `index.html` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`), `share.html` |
 | Supabase 테이블 (7개 + 공유 2개) | `fairy_teacher_profile_v1`, `fairy_students_v1`, `fairy_lessons_v1`, `fairy_notes_v1`, `fairy_practice_v1`, `fairy_questions_v1`, `fairy_sessions_v1`, `fairy_shared_reports_v1`, `fairy_parent_links_v1` | `supabase_schema.sql`, `index.html:1950~` (LocalStorage 키와 같은 이름) |
 | 카카오 개발자센터 | 앱 ID `1659300`, JS SDK `2.7.2`, `KAKAO_JS_KEY`는 `index.html:1933` | `index.html:25`, `:1933` |
-| PWA | `sw.js` (현재 `fairy-cache-v40`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
+| PWA | `sw.js` (현재 `fairy-cache-v45`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
 | 로컬 테스트 서버 | `python3 server.py` → `http://localhost:8080` (같은 Wi-Fi 기기용 IP 자동 표시) | `server.py` |
-| 기술 스택 | HTML5 + Vanilla JS + Tailwind CSS(CDN) + Supabase + Web Audio API(체크 효과음만) + Service Worker + LocalStorage | |
+| 기술 스택 | HTML5 + Vanilla JS + Tailwind CSS(v3.4.19, 미리 만든 `tailwind.css`) + Supabase + Web Audio API(체크 효과음만) + Service Worker + LocalStorage | |
 
 ## 2. 파일 구성
 
@@ -28,6 +28,7 @@
 | `privacy.html` | 개인정보처리방침 및 서비스 이용약관 페이지 | 로그인 화면(`#auth-overlay`) 및 선생님 프로필 모달에서 연결 (스토어 심사 필수) |
 | `sw.js` | 서비스 워커. HTML은 네트워크 우선, `/icons/`는 캐시 우선 | **HTML 수정 시 버전 +1 필수** |
 | `manifest.json` | PWA 매니페스트 (상대 경로) | |
+| `tailwind.css` + `tailwind.config.js` + `tailwind.input.css` + `package.json` | 화면 스타일. HTML 3개가 `tailwind.css?v=1`을 읽음(예전 CDN 대체, 12-01) | **HTML에서 클래스를 바꾸면 `npm run build:css`로 다시 만들기**(처음 한 번 `npm install`, `node_modules/`는 커밋 안 함) |
 | `supabase_schema.sql` | 7개 테이블 + RLS 정책 SQL | **핵심 자산, 삭제 금지**. ⚠️ 4장 참고 |
 | `build_icons.py` + `icons/` | PWA·파비콘 아이콘 생성 스크립트와 결과물 | **핵심 자산, 삭제 금지** |
 | `icon-512.png` (루트) | 예전 카카오 카드 썸네일 (지금은 미사용, 예전 카드 표시용으로 보관) | 512×512 |
@@ -81,6 +82,9 @@
   - [x] 0단계: 공유 리포트 보안 수정 (4장 6번) — **완료** (2026-11-27, v35)
   - [x] 1단계: 학생별 고정 학부모 링크 — **완료**(11-27, 선생님이 카톡 공유로 실제 확인). 코드·SQL 구현 완료 (2026-11-27, v36, `docs/sql/2026-11-27_parent_links.sql`). 2026-11-27 운영 DB에 SQL 실행 완료(Success), 배포 완료. **실계정 테스트(11-27) 결과: 링크가 열리지 않음** — 원인은 기존 동기화 버그. 클라우드 학생·수업·노트에 옛 ID(`s1`)와 새 ID(`<uid8>_s1`)가 함께 있어, 저장 때 같은 ID가 한 번에 두 번 올라가 upsert가 매번 실패(21000 `ON CONFLICT DO UPDATE command cannot affect row a second time`). 그래서 새 학생이 클라우드에 없고 RPC는 null. (1)(2) 코드 수정 완료(v37): `dedupeCloudRowsByLocalId`(불러올 때 같은 항목은 최신 저장본 1개만), `dedupeRowsByKey`(업로드 직전 같은 ID 1개만), 링크 생성 전 동기화 실패 시 링크를 만들지 않고 안내. (4) 어사이드 재테스트 통과(11-27, 0~9단계 전부 성공). (3) 클라우드 옛 ID 중복 줄 정리 완료(11-27, 6개 테이블 24줄, `fairy_backup` 스키마에 백업). 선생님 프로필 옛 `default` 행도 백업(`fairy_backup.teacher_profile_legacy_20261127`) 후 삭제 완료(11-27, 남은 행 1개). 선생님 프로필 재입력 완료·어사이드 확인(11-27: 앱 헤더와 클라우드 행 일치, 계정 행 1개).
   - [ ] 2단계: 앱 포장(Capacitor 등 기존 HTML/JS 재사용) + Apple 로그인 + 유니버설 링크(앱 있으면 앱, 없으면 웹)
+    - **포장 전에 웹에서 먼저 (12-01 점검)**: ~~① Tailwind CDN을 정적 CSS로 바꾸기~~(12-01 완료, v45) ② ⑪ 날짜 결정 2개(새 계정 이번 달 캘린더가 비어 보임 → 심사자 첫인상, 연습 타임라인 전체 날짜 합산) ③ ⑥ 남은 실기기 테스트(Google 로그인·계정 전환 데이터 분리·카톡 인앱) ④ 4장 6번 테스트용 옛 형식 리포트 링크 3건 삭제 ⑤ 심사용 데모 계정(이메일 로그인, 데이터 채움)
+    - **포장 단계에서 바뀌는 것**: 로그인 복귀 주소가 `window.location.origin` 기준(`index.html` 2647·2780·2949·2977·3018행) → 앱에서는 `capacitor://localhost`라 못 돌아옴. Google은 앱 내부 웹뷰 로그인을 막으므로 시스템 브라우저 + 딥링크로 복귀, Supabase Redirect URLs 추가. Apple 로그인 필수(카카오·구글이 있어서, 심사 규정 4.8). 웹사이트를 감싸기만 하면 반려 위험(4.2) → 푸시 알림(4단계) 일부 앞당기기 검토. 파일은 앱 안에 담는 방식 권장(사이트를 불러오는 방식은 반려 위험). 앱 안에서는 서비스 워커·설치 배너 끄기. `buildParentLinkUrl`의 localhost 미리보기 분기가 앱(`localhost`)에서 잘못 걸리지 않게 확인. 유니버설 링크용 `.well-known/apple-app-site-association`·`assetlinks.json`(GitHub Pages는 점으로 시작하는 폴더를 빼므로 `.nojekyll` 등 필요). 카카오 콘솔에 iOS·Android 플랫폼(번들 ID) 등록
+    - **준비물(사용자)**: Xcode 설치 필요(지금 맥은 Command Line Tools만, Android Studio·Node 있음). Apple Developer 연 $99(개인 등록 시 스토어 판매자명이 본명), Google Play $25 1회(2023-11 이후 만든 개인 계정은 테스터 12명이 14일 연속 비공개 테스트해야 정식 출시). 번들 ID(예: `kr.lessonfairy.app`)는 나중에 못 바꾸니 먼저 확정
   - [ ] 3단계: 학부모 계정·아이 프로필·여러 선생님 수업 연결(읽기 전용 권한, 선생님이 공개 항목 선택)
   - [ ] 4단계: 푸시 알림(수업 완료·납부 미리 알림·보강), 선생님 카톡 공유와 중복 방지, 연결 해제
 - [ ] (iOS 출시 시) Apple 로그인: `OAUTH_PROVIDERS`의 `apple` 줄 주석 해제 + Apple Developer/Supabase 설정.
@@ -116,7 +120,7 @@
   - 12-01 검토 결과: 이전 권장. 실측(맥, 한국): 뭄바이 DB까지 요청 1번 평소 약 0.2초, 가끔 0.4~0.8초. 서울 AWS까지 왕복은 뭄바이의 약 1/5~1/8 → 이전 후 요청당 약 0.15초 이상 단축 예상(서울 Supabase 실측은 아님). 앱은 불러오기 9개를 동시에 보내(`Promise.all`) 체감 차이는 화면 열 때·저장할 때·학부모 링크 열 때 0.2~0.5초 수준. 비용 0원(무료 플랜은 프로젝트 2개까지라 옛 프로젝트와 잠시 공존 가능)
   - 방식(권장): **통째 이사** — DB를 스키마+데이터+로그인 계정까지 복사해 계정 ID 유지 → 이미 보낸 학부모 링크(`?p=`)·리포트 링크(`?id=`) 그대로 열림, 비밀번호·카카오/구글 연결 유지. 사용자는 한 번만 다시 로그인. 대안(새로 시작+JSON 백업 복원)은 계정 ID가 바뀌어 보낸 링크가 깨짐
   - 할 일: ① (사용자) 서울 새 프로젝트 생성 ② DB 복사(맥에 Postgres 도구 설치 필요 — 지금 psql·pg_dump·brew 없음, DB 비밀번호는 사용자가 터미널에서 직접 입력) ③ 대시보드 재설정: Site URL·Redirect URLs 4개, 카카오·Google 공급자(Client Secret 재입력 — Google·Brevo 키는 다시 보기 안 될 수 있어 새로 발급), Allow users without an email, Confirm email, OTP 6자리, Brevo SMTP, 메일 템플릿(`docs/email_templates.md`), Rate Limits ④ 카카오·Google 콘솔 Redirect URI에 새 `https://<새ref>.supabase.co/auth/v1/callback` 추가(옛 주소 유지) ⑤ 코드: `index.html`·`share.html`의 `SUPABASE_URL`·`SUPABASE_ANON_KEY`, `privacy.html` 서버 위치 서울, `docs/social_login_setup.md`, 캐시 +1 ⑥ 확인: 세 가지 로그인·데이터·옛 링크·인증 메일·탈퇴 ⑦ 옛 뭄바이 프로젝트는 2주쯤 두었다가 백업 후 삭제
-- [ ] **Supabase 무료 플랜 제약**: 7일간 사용이 없으면 프로젝트가 일시 정지되고 자동 백업이 없음 → 정식 운영 시 Pro 플랜 또는 정기 백업 검토.
+- [ ] **Supabase 무료 플랜 제약**: 7일간 사용이 없으면 프로젝트가 일시 정지되고 자동 백업이 없음 → **12-01 결정: 수익화 전까지 무료 플랜 유지 + 정기 백업**(Pro 안 씀). 남은 것: 백업 방법 만들기(Postgres.app 설치됨, `pg_dump`는 PATH에 없음 → 스크립트에서 경로 지정), 주기 정하기. 참고: 백업은 일시 정지를 막지 못함 → 사용이 뜸한 기간(예: 앱 심사 대기)에 정지되면 대시보드에서 다시 켜기(데이터는 유지)
 - [ ] **메일 마무리 (2026-12-01)**: ~~기본 템플릿 한국어로~~(12-01 완료, `docs/email_templates.md`), ~~Brevo 링크 클릭 추적 끄기~~(12-01 확인: 무료 플랜 트랜잭션 메일은 끌 수 없음, Supabase SMTP는 헤더 추가 불가 → 받은편지함 도착에 문제 없어 유지. 스팸 문제 재발 시 클릭 추적이 기본 꺼진 Resend 등으로 SMTP 교체 검토), 몇 주 안정 후 DMARC `p=none` → `p=quarantine` 검토.
 - [ ] **발송 한도**: Brevo 무료 하루 300통, Supabase 인증 메일 시간당 30통(Rate Limits) → 가입 몰림 대비 확인.
 
@@ -124,6 +128,8 @@
 
 | 날짜 | 내용 |
 | :--- | :--- |
+| 2026-12-01 | **Tailwind CDN → 미리 만든 `tailwind.css`**(앱 포장 준비, 앱 안에서 인터넷 없이도 화면 유지): `index.html`·`share.html`의 `tailwind.config`를 `tailwind.config.js` 하나로 옮김(privacy도 같은 파일 사용), `npm run build:css`(Tailwind v3.4.19, 압축 약 51KB). 직접 만든 `<style>`보다 뒤에 두어 예전 CDN과 같은 우선순위. `sw.js`가 `tailwind.css?v=1`도 미리 저장. 검증: 세 페이지의 모든 요소(index 1,376·share 143·privacy 134개) 스타일 값 55종을 바꾸기 전후로 비교 → 차이는 색 반올림(138↔139) 5건과 깜빡임 애니메이션 순간값 1건뿐, 콘솔 오류 없음. 로그인 뒤 화면은 로그인 없이 볼 수 없어 직접 클릭 확인은 안 함(숨은 요소까지 비교에 포함). 에이전트 규칙 3-1 추가(`CLAUDE.md`·`GEMINI.md`). 캐시 `v45` |
+| 2026-12-01 | **운영 결정·앱 포장 사전 점검**: 수익화 전까지 Supabase 무료 플랜 + 정기 백업으로 가기로 함(Pro 안 씀). 남은 마무리는 오르카에서 이어서 진행 예정. 앱스토어 포장 전 웹에서 먼저 할 일·포장 때 바뀌는 것·준비물을 ⑩ 2단계 아래에 정리. 코드 변경 없음 |
 | 2026-12-02 | 카카오 앱 대표 도메인 `https://znno-debug.github.io` → `https://lessonfairy.kr`(어사이드, 로그인 불필요). 웹 도메인 3개·JS SDK 도메인 3개·리다이렉트 URI는 그대로. 이어서 웹 도메인 '기본'도 `https://lessonfairy.kr`로 변경(목록 3개 유지, 대표 도메인 그대로) |
 | 2026-12-02 | **'최근 로그인' 배지 수정**: ① 버튼이 페이지를 열 때만 그려져 로그아웃 뒤 이전 방법(예: 구글로 로그인했는데 카카오)에 배지가 남던 문제 → `resetAuthScreen()`에서 다시 그림 ② 계정의 첫 가입 방법(`app_metadata.provider`) 대신 실제 누른 방법을 로그인 직전 `sessionStorage`(`fairy_pending_login_method_v1`)에 적어 두고 로그인 성공 때 저장(같은 이메일로 합쳐진 계정 대비). 저장된 로그인 상태로 다시 열릴 때는 기록 유지. 로컬 시뮬레이션 확인(카카오→구글 로그인→로그아웃 시 구글 배지, 이메일 로그인 시 이메일 배지). 실제 로그인 확인은 배포 후. 캐시 `v44` |
 | 2026-12-02 | **Supabase 서울 전환**: 사용자 비밀 키·DB 복사 후 어사이드로 메일 템플릿 6개 적용, 개수 비교(계정 3, 학생 11, 수업 17, 노트 8, 리포트 4, 학부모 링크 1 등 모두 일치), main 푸시(`df7a539`, v43, 배포 약 45초). 실사이트 확인 통과: 요청이 모두 서울로 감, 카카오·Google 로그인(비밀번호 입력 없이)·동기화 오류 없음, 기존 `?id=`·`?p=` 링크 실데이터 표시, 탈퇴 화면(확인 안 누름). **실패**: 비밀번호 찾기 메일 — Brevo SMTP 인증 실패(535), 사용자 재입력 필요. 참고: 기존 브라우저는 서비스 워커 v41이 잠시 남을 수 있음(새로고침 몇 번 후 v43). 작은 버그: Google 로그인 뒤 '최근 로그인' 배지가 카카오 버튼에 붙음 |

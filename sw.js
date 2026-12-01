@@ -1,10 +1,11 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v44.0.0 ('최근 로그인' 배지 수정)
-const CACHE_NAME = 'fairy-cache-v44';
+// 레슨요정 (Lesson Fairy) Service Worker - v45.0.0 (Tailwind CDN → 미리 만든 tailwind.css)
+const CACHE_NAME = 'fairy-cache-v45';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './share.html',
   './privacy.html',
+  './tailwind.css?v=1',
   './manifest.json',
   './icon-512.png',
   './icons/icon-192.png',
@@ -45,7 +46,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
-  // Ignore non-GET requests and external URLs like youtube or tailwind cdn
+  // Ignore non-GET requests and external URLs like youtube or font cdn
   if (req.method !== 'GET' || !url.origin.includes(self.location.origin)) {
     return;
   }
