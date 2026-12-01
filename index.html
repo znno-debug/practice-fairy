@@ -2674,9 +2674,19 @@
     function getLastLoginMethod() {
       try { return localStorage.getItem(STORAGE_KEY_LAST_LOGIN_METHOD) || ''; } catch (e) { return ''; }
     }
-    function rememberLoginMethod(user) {
-      const method = user?.app_metadata?.provider;
-      if (!method) return;
+    // 사용자가 실제로 누른 방법을 로그인 직전에 적어 둔다(카카오·구글은 페이지를 떠났다 돌아오므로 sessionStorage).
+    // 계정의 첫 가입 방법(app_metadata.provider)은 같은 이메일로 계정이 합쳐지면 실제 누른 버튼과 다를 수 있어 쓰지 않는다.
+    const STORAGE_KEY_PENDING_LOGIN_METHOD = 'fairy_pending_login_method_v1';
+    function markPendingLoginMethod(method) {
+      try { sessionStorage.setItem(STORAGE_KEY_PENDING_LOGIN_METHOD, method); } catch (e) { /* 저장 불가 환경 무시 */ }
+    }
+    function rememberLoginMethod() {
+      let method = '';
+      try {
+        method = sessionStorage.getItem(STORAGE_KEY_PENDING_LOGIN_METHOD) || '';
+        sessionStorage.removeItem(STORAGE_KEY_PENDING_LOGIN_METHOD);
+      } catch (e) { /* 저장 불가 환경 무시 */ }
+      if (!method) return; // 저장된 로그인 상태로 다시 열린 경우: 새 로그인이 아니므로 기존 기록 유지
       try { localStorage.setItem(STORAGE_KEY_LAST_LOGIN_METHOD, method); } catch (e) { /* 저장 불가 환경 무시 */ }
     }
 
@@ -2744,6 +2754,7 @@
     });
 
     async function handleOAuthLogin(provider) {
+      markPendingLoginMethod(provider);
       const config = OAUTH_PROVIDERS.find(p => p.id === provider);
       const providerName = getOAuthProviderLabel(provider);
       const alertBox = document.getElementById('auth-alert-box');
@@ -2980,6 +2991,7 @@
           }
         } else if (currentAuthMode === 'verify_email') {
           const targetEmail = pendingSignup?.email || email;
+          markPendingLoginMethod('email');
           let result = await supabaseClient.auth.verifyOtp({ email: targetEmail, token: otp, type: 'email' });
           if (result.error) {
             const retry = await supabaseClient.auth.verifyOtp({ email: targetEmail, token: otp, type: 'signup' });
@@ -2993,6 +3005,7 @@
           if (!(await onAuthSessionEstablished(result.data.session, signupName))) return;
           showToast('이메일 인증과 회원가입이 완료되었습니다! 환영합니다 🎉');
         } else {
+          markPendingLoginMethod('email');
           const { data, error } = await supabaseClient.auth.signInWithPassword({
             email,
             password
@@ -3051,7 +3064,7 @@
         return false;
       }
       currentAuthUser = consentedUser;
-      rememberLoginMethod(consentedUser);
+      rememberLoginMethod();
       updateAuthHeaderUI(currentAuthUser);
 
       const overlay = document.getElementById('auth-overlay');
@@ -3094,6 +3107,7 @@
       pendingSignup = null;
       clearInterval(otpCooldownTimer);
       switchAuthMode('login');
+      renderSocialLoginButtons(); // 로그아웃·탈퇴 뒤 '최근 로그인' 배지를 방금 쓴 방법으로 다시 표시
       const overlay = document.getElementById('auth-overlay');
       if (overlay) {
         overlay.classList.remove('hidden');
