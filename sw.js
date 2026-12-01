@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v45.0.0 (Tailwind CDN → 미리 만든 tailwind.css)
-const CACHE_NAME = 'fairy-cache-v45';
+// 레슨요정 (Lesson Fairy) Service Worker - v46.0.0 (한국 날짜 기준 연습 타임라인·예시 데이터 날짜)
+const CACHE_NAME = 'fairy-cache-v46';
 const STATIC_ASSETS = [
   './',
   './index.html',
