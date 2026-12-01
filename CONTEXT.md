@@ -1,6 +1,6 @@
 # CONTEXT — 레슨요정 (Lesson Fairy) · 옛 이름 연습요정
 
-> **최종 갱신**: 2026-12-02 · `sw.js` 캐시 `fairy-cache-v45`
+> **최종 갱신**: 2026-12-01 (Orca 1회차) · `sw.js` 캐시 `fairy-cache-v46`
 > **한 줄 요약**: 음악 1:1 레슨 선생님용 출결·수강료·레슨노트 관리 + 수강생 연습일지 PWA. 학부모에게는 카카오톡 카드로 1:1 리포트(`share.html`)를 보냄.
 > **현재 단계**: 기능 시제품 완성, Supabase Auth 연동, GitHub Pages 배포 완료. 지금은 **카카오 공유 마무리와 모바일 다듬기** 단계.
 > 이 문서는 작업 시작 전에 가장 먼저 읽고, 작업이 끝나면 곧바로 갱신한다(→ `CLAUDE.md` / `GEMINI.md` / `AGENTS.md`, 세 파일 같은 내용).
@@ -15,7 +15,7 @@
 | Supabase 프로젝트 | **서울** `https://hpuodvlkkbfvewzlswpo.supabase.co` (`lessonfairy`, `ap-northeast-2`, Free, 12-02 전환). 옛 뭄바이 `zpfcocrqvmrotuiwpkru`(`practice-fairy`)는 2주 보관 후 삭제 예정 (Auth + PostgreSQL + JS SDK v2, 공개 키 `sb_publishable_`) | `index.html` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`), `share.html` |
 | Supabase 테이블 (7개 + 공유 2개) | `fairy_teacher_profile_v1`, `fairy_students_v1`, `fairy_lessons_v1`, `fairy_notes_v1`, `fairy_practice_v1`, `fairy_questions_v1`, `fairy_sessions_v1`, `fairy_shared_reports_v1`, `fairy_parent_links_v1` | `supabase_schema.sql`, `index.html:1950~` (LocalStorage 키와 같은 이름) |
 | 카카오 개발자센터 | 앱 ID `1659300`, JS SDK `2.7.2`, `KAKAO_JS_KEY`는 `index.html:1933` | `index.html:25`, `:1933` |
-| PWA | `sw.js` (현재 `fairy-cache-v45`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
+| PWA | `sw.js` (현재 `fairy-cache-v46`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
 | 로컬 테스트 서버 | `python3 server.py` → `http://localhost:8080` (같은 Wi-Fi 기기용 IP 자동 표시) | `server.py` |
 | 기술 스택 | HTML5 + Vanilla JS + Tailwind CSS(v3.4.19, 미리 만든 `tailwind.css`) + Supabase + Web Audio API(체크 효과음만) + Service Worker + LocalStorage | |
 
@@ -41,6 +41,8 @@
 | `docs/backup/` | DB 정기 백업 스크립트(`backup_db.sh`)와 설명·복원 메모(`README.md`). 백업 파일 자체는 `~/레슨요정-DB백업/`(개인정보라 저장소 밖) | 운영 DB 주소가 바뀌면 스크립트 HOST·USER도 갱신 |
 | `docs/seoul_migration/` | 서울 이전 아침 체크리스트(`README.md`), DB 복사 스크립트(`migrate_db.sh`, 시험 실행 `--dry-run`), 옛 프로젝트 메일 문구 원본(`email_templates_exact.md`) | 이전 끝나면 '완료' 표시 |
 | `docs/prompts/` | 다음 세션에 붙여 넣을 작업 지시문 (`parent_link_phase1.md`: 학부모 연결 0~1단계(완료), **`orca_batch1_prelaunch.md`: Orca 1회차 — Claude 코디네이터·Codex 구현·안티그래비티 QA로 출시 전 웹 마무리**) | 작업이 끝나면 해당 지시문을 지우거나 '완료' 표시 |
+| `docs/app_packaging_plan.md` | 2회차 앱 포장(Capacitor) 설계도: 로그인 복귀 재설계, Apple 로그인, 유니버설 링크, 카카오 플랫폼, 4.2 대비, 사용자 결정 목록, 바꿀 위치(main 행 번호) | Codex 작성·Claude 리뷰(12-01). 2회차 지시문의 바탕 |
+| `docs/qa/` | 안티그래비티 QA 보고서(`YYYY-MM-DD_*.md`)와 스크린샷(`img/`) | 코드 수정 없이 보고만 |
 | `docs/handover_notes.md` | 예전 인수인계 문서 (설문 원본 수치·셀링 포인트·결정 이력) | 보관용. 현재 상태는 이 문서(`CONTEXT.md`)가 기준이며, 이 파일은 갱신하지 않음 |
 
 ## 3. 핵심 결정 사항 (요약)
@@ -63,7 +65,7 @@
 3. 카카오 피드 카드는 `imageWidth: 800, imageHeight: 400`으로 선언했지만 실제 `icon-512.png`는 512×512입니다. 카드에서 이미지가 잘리거나 늘어나 보이면 800×400 썸네일을 따로 만드는 것을 검토하세요.
 4. 수강료 골든타임 공유(`executeShareKakaoTuition`)는 Kakao SDK가 아니라 `navigator.share`(텍스트 공유)를 씁니다. 의도된 방식이며 통합 대상이 아닙니다.
 5. `docs/handover_notes.md`에 적힌 내용 중 예전 정보: 캐시 버전(v3/v9 → 실제 v15), 작업 폴더 경로(`클로드작업/practice-fairy` → 실제 `test_1104`), 다음 할 일 중 "호스팅 배포"(이미 GitHub Pages로 완료).
-6. **공유 리포트 전체 조회 문제 — 해결 완료 (2026-11-27)**: `fairy_shared_reports_v1` 읽기 정책이 `USING (true)`라 anon 키로 모든 리포트(학생 이름·노트·입금 계좌)를 목록 조회할 수 있었음(3건 조회 확인). 조치: anon 직접 조회 차단 + id가 정확히 일치하는 1건만 주는 `get_shared_report(p_id)` RPC(운영 DB 실행 완료, `docs/sql/2026-11-27_shared_report_lockdown.sql`), `share.html`은 RPC로만 조회, 새 링크 id는 `r_` + SHA-256(선생님 계정 전체 ID + 노트 id) 32자리(`toShareReportId`). 검증: anon 목록 조회 → `401 permission denied`, 기존 링크 2건 RPC로 열림, 없는 id는 `null`. 남은 참고: 예전 형식 링크 3건(`3752f7d5_n1`, `3752f7d5_n2`, `8dc4777d_n1`, 모두 테스트 데이터)은 앞 8자리를 아는 사람이 번호를 바꿔 볼 수 있는 형식이라, 정식 출시 전 지우는 것을 권장.
+6. **공유 리포트 전체 조회 문제 — 해결 완료 (2026-11-27)**: `fairy_shared_reports_v1` 읽기 정책이 `USING (true)`라 anon 키로 모든 리포트(학생 이름·노트·입금 계좌)를 목록 조회할 수 있었음(3건 조회 확인). 조치: anon 직접 조회 차단 + id가 정확히 일치하는 1건만 주는 `get_shared_report(p_id)` RPC(운영 DB 실행 완료, `docs/sql/2026-11-27_shared_report_lockdown.sql`), `share.html`은 RPC로만 조회, 새 링크 id는 `r_` + SHA-256(선생님 계정 전체 ID + 노트 id) 32자리(`toShareReportId`). 검증: anon 목록 조회 → `401 permission denied`, 기존 링크 2건 RPC로 열림, 없는 id는 `null`. 남은 참고: 예전 형식 링크 3건(`3752f7d5_n1`, `3752f7d5_n2`, `8dc4777d_n1`, 모두 테스트 데이터)은 앞 8자리를 아는 사람이 번호를 바꿔 볼 수 있는 형식이라, 정식 출시 전 지우는 것을 권장. → **12-01 삭제 완료**(사용자 승인, 백업 `2026-12-01_1953` 후 `docs/sql/2026-12-01_delete_legacy_report_links.sql` 실행, 3줄 삭제·남은 리포트는 새 형식 1건).
 
 ## 5. 남은 마무리 작업
 
@@ -83,17 +85,18 @@
   - [x] 0단계: 공유 리포트 보안 수정 (4장 6번) — **완료** (2026-11-27, v35)
   - [x] 1단계: 학생별 고정 학부모 링크 — **완료**(11-27, 선생님이 카톡 공유로 실제 확인). 코드·SQL 구현 완료 (2026-11-27, v36, `docs/sql/2026-11-27_parent_links.sql`). 2026-11-27 운영 DB에 SQL 실행 완료(Success), 배포 완료. **실계정 테스트(11-27) 결과: 링크가 열리지 않음** — 원인은 기존 동기화 버그. 클라우드 학생·수업·노트에 옛 ID(`s1`)와 새 ID(`<uid8>_s1`)가 함께 있어, 저장 때 같은 ID가 한 번에 두 번 올라가 upsert가 매번 실패(21000 `ON CONFLICT DO UPDATE command cannot affect row a second time`). 그래서 새 학생이 클라우드에 없고 RPC는 null. (1)(2) 코드 수정 완료(v37): `dedupeCloudRowsByLocalId`(불러올 때 같은 항목은 최신 저장본 1개만), `dedupeRowsByKey`(업로드 직전 같은 ID 1개만), 링크 생성 전 동기화 실패 시 링크를 만들지 않고 안내. (4) 어사이드 재테스트 통과(11-27, 0~9단계 전부 성공). (3) 클라우드 옛 ID 중복 줄 정리 완료(11-27, 6개 테이블 24줄, `fairy_backup` 스키마에 백업). 선생님 프로필 옛 `default` 행도 백업(`fairy_backup.teacher_profile_legacy_20261127`) 후 삭제 완료(11-27, 남은 행 1개). 선생님 프로필 재입력 완료·어사이드 확인(11-27: 앱 헤더와 클라우드 행 일치, 계정 행 1개).
   - [ ] 2단계: 앱 포장(Capacitor 등 기존 HTML/JS 재사용) + Apple 로그인 + 유니버설 링크(앱 있으면 앱, 없으면 웹)
-    - **포장 전에 웹에서 먼저 (12-01 점검)**: ~~① Tailwind CDN을 정적 CSS로 바꾸기~~(12-01 완료, v45) ② ⑪ 날짜 결정 2개(새 계정 이번 달 캘린더가 비어 보임 → 심사자 첫인상, 연습 타임라인 전체 날짜 합산) ③ ⑥ 남은 실기기 테스트(Google 로그인·계정 전환 데이터 분리·카톡 인앱) ④ 4장 6번 테스트용 옛 형식 리포트 링크 3건 삭제 ⑤ 심사용 데모 계정(이메일 로그인, 데이터 채움)
+    - **포장 전에 웹에서 먼저 (12-01 점검)**: ~~① Tailwind CDN을 정적 CSS로 바꾸기~~(12-01 완료, v45) ~~② ⑪ 날짜 결정 2개~~(12-01 구현, v46) ③ ⑥ 남은 실기기 테스트(Google 로그인·계정 전환 데이터 분리·카톡 인앱) ~~④ 4장 6번 옛 형식 리포트 링크 3건 삭제~~(12-01 완료) ⑤ 심사용 데모 계정(이메일 로그인, 데이터 채움 — **사용자가 v46 배포 뒤 직접 가입**, 로그인 정보는 비밀번호 관리자에 보관). 설계도: `docs/app_packaging_plan.md`
     - **포장 단계에서 바뀌는 것**: 로그인 복귀 주소가 `window.location.origin` 기준(`index.html` 2647·2780·2949·2977·3018행) → 앱에서는 `capacitor://localhost`라 못 돌아옴. Google은 앱 내부 웹뷰 로그인을 막으므로 시스템 브라우저 + 딥링크로 복귀, Supabase Redirect URLs 추가. Apple 로그인 필수(카카오·구글이 있어서, 심사 규정 4.8). 웹사이트를 감싸기만 하면 반려 위험(4.2) → 푸시 알림(4단계) 일부 앞당기기 검토. 파일은 앱 안에 담는 방식 권장(사이트를 불러오는 방식은 반려 위험). 앱 안에서는 서비스 워커·설치 배너 끄기. `buildParentLinkUrl`의 localhost 미리보기 분기가 앱(`localhost`)에서 잘못 걸리지 않게 확인. 유니버설 링크용 `.well-known/apple-app-site-association`·`assetlinks.json`(GitHub Pages는 점으로 시작하는 폴더를 빼므로 `.nojekyll` 등 필요). 카카오 콘솔에 iOS·Android 플랫폼(번들 ID) 등록
     - **준비물(사용자)**: Xcode 설치 필요(지금 맥은 Command Line Tools만, Android Studio·Node 있음). Apple Developer 연 $99(개인 등록 시 스토어 판매자명이 본명), Google Play $25 1회(2023-11 이후 만든 개인 계정은 테스터 12명이 14일 연속 비공개 테스트해야 정식 출시). 번들 ID(예: `kr.lessonfairy.app`)는 나중에 못 바꾸니 먼저 확정
   - [ ] 3단계: 학부모 계정·아이 프로필·여러 선생님 수업 연결(읽기 전용 권한, 선생님이 공개 항목 선택)
   - [ ] 4단계: 푸시 알림(수업 완료·납부 미리 알림·보강), 선생님 카톡 공유와 중복 방지, 연결 해제
 - [ ] (iOS 출시 시) Apple 로그인: `OAUTH_PROVIDERS`의 `apple` 줄 주석 해제 + Apple Developer/Supabase 설정.
-- [ ] **⑪ '오늘'을 실제 날짜로 바꾼 뒤 남은 날짜 관련 결정 (2026-11-27, v38)**:
-  - [ ] 학생 마이 연습실 '오늘 총 누적 연습량'·타임라인이 날짜 구분 없이 **모든 날의 연습 기록을 합침**(`renderPracticeSessionsTimeline`). 예전엔 모든 기록이 11/06이라 티가 안 났음. 오늘 것만 보일지, 날짜별로 묶어 보일지 기획 결정 필요.
-  - [ ] 학부모 화면 '다음 수업'(`get_parent_student_status` RPC)은 날짜와 상관없이 상태가 `예정`인 가장 이른 수업을 고름 → 지난 날짜에 처리 안 한 `예정` 수업이 '다음 수업'으로 보일 수 있음(SQL 수정 시 운영 DB 실행 필요).
-  - [ ] 예시 데이터는 2026-11-06 장면으로 고정(`DEMO_SEED_DATE`). 12월 이후 가입한 새 계정은 캘린더 첫 화면(이번 달)과 '오늘 예정 레슨'에 예시 수업이 안 보이고, 지난달로 넘겨야 보임. 첫인상이 아쉬우면 가입일 기준으로 예시 날짜를 옮기는 방안 검토.
-  - [ ] v38 이전에 남긴 질문 시각·노트 작성 시각(`createdAt`)은 UTC로 저장돼 9시간 이르게 보임(새로 남기는 것부터 한국 시간). 필요하면 기존 값 보정.
+- [x] **⑪ '오늘'을 실제 날짜로 바꾼 뒤 남은 날짜 관련 결정 (2026-11-27, v38)**:
+  - **12-01 사용자 결정(Orca 1회차, 모두 추천안)**: ① '오늘 총 누적'은 오늘(한국 날짜) 기록만, 타임라인은 날짜별로 묶어 최근 7일 ② 예시 데이터는 처음 만드는 순간의 한국 날짜로 옮김(기존 계정 데이터는 그대로) ③ 학부모 '다음 수업'은 한국 날짜 오늘 이후 '예정'만(운영 DB SQL 실행 필요, 승인 후) ④ 옛 시각 보정 안 함 → **12-01 구현·운영 DB 반영 완료(v46)**
+  - [x] 학생 마이 연습실 '오늘 총 누적 연습량'·타임라인이 날짜 구분 없이 **모든 날의 연습 기록을 합침**(`renderPracticeSessionsTimeline`). 예전엔 모든 기록이 11/06이라 티가 안 났음. 오늘 것만 보일지, 날짜별로 묶어 보일지 기획 결정 필요.
+  - [x] 학부모 화면 '다음 수업'(`get_parent_student_status` RPC)은 날짜와 상관없이 상태가 `예정`인 가장 이른 수업을 고름 → 지난 날짜에 처리 안 한 `예정` 수업이 '다음 수업'으로 보일 수 있음(SQL 수정 시 운영 DB 실행 필요).
+  - [x] 예시 데이터는 2026-11-06 장면으로 고정(`DEMO_SEED_DATE`). 12월 이후 가입한 새 계정은 캘린더 첫 화면(이번 달)과 '오늘 예정 레슨'에 예시 수업이 안 보이고, 지난달로 넘겨야 보임. 첫인상이 아쉬우면 가입일 기준으로 예시 날짜를 옮기는 방안 검토.
+  - [x] (보정 안 함으로 결정) v38 이전에 남긴 질문 시각·노트 작성 시각(`createdAt`)은 UTC로 저장돼 9시간 이르게 보임(새로 남기는 것부터 한국 시간). 필요하면 기존 값 보정.
 
 - [x] **앱스토어 심사 대비 회원 탈퇴(`delete_my_account`) & 개인정보처리방침(`privacy.html`) 추가**: `supabase_schema.sql`에 `delete_my_account()` RPC 추가, `index.html` 로그인/프로필 모달 연결, 캐시 `v22`. (2026-11-25 실사이트 탈퇴 테스트로 RPC 동작 확인)
 
@@ -135,6 +138,7 @@
 | 2026-12-01 | **DB 정기 백업 스크립트**(`docs/backup/backup_db.sh`, 운영 DB는 읽기만): `db.dump`(public·fairy_backup 구조+데이터, pg_dump 사용자 지정 형식), `auth.sql`(로그인 계정), `counts.txt`(표별 줄 수)를 `~/레슨요정-DB백업/<날짜_시각>/`에 나만 읽기 권한으로 저장, 파일 점검 후 최근 12개만 보관, 비밀번호는 입력 또는 맥 키체인(선택). 검증: 이 맥의 임시 시험 DB로 틀린 비밀번호(폴더 안 생김)·정상 백업·오래된 백업 정리(13→12, 다른 폴더 유지)·새 DB로 복원(계정 2·표 10개) 확인 후 시험 DB 삭제. 운영 DB로는 아직 안 돌림(비밀번호는 사용자 입력). **오르카 정리**: 기존 프로젝트 '작업'(폴더 없음)·'Orca'(빈 저장소, 작업 공간 '기본작업' 비어 있음) 삭제, 바탕화면 빈 `Orca` 폴더는 휴지통으로. 이 폴더를 오르카 프로젝트 **'레슨요정'**으로 새로 등록(main 작업 공간) |
 | 2026-12-01 | **Tailwind CDN → 미리 만든 `tailwind.css`**(앱 포장 준비, 앱 안에서 인터넷 없이도 화면 유지): `index.html`·`share.html`의 `tailwind.config`를 `tailwind.config.js` 하나로 옮김(privacy도 같은 파일 사용), `npm run build:css`(Tailwind v3.4.19, 압축 약 51KB). 직접 만든 `<style>`보다 뒤에 두어 예전 CDN과 같은 우선순위. `sw.js`가 `tailwind.css?v=1`도 미리 저장. 검증: 세 페이지의 모든 요소(index 1,376·share 143·privacy 134개) 스타일 값 55종을 바꾸기 전후로 비교 → 차이는 색 반올림(138↔139) 5건과 깜빡임 애니메이션 순간값 1건뿐, 콘솔 오류 없음. 로그인 뒤 화면은 로그인 없이 볼 수 없어 직접 클릭 확인은 안 함(숨은 요소까지 비교에 포함). 에이전트 규칙 3-1 추가(`CLAUDE.md`·`GEMINI.md`). 캐시 `v45`. 푸시(`c03b513`) 후 실사이트 확인: `sw.js` v45, `tailwind.css` 200, 페이지에 CDN 없음, 로그인 화면 정상(브랜드 색·글꼴)·콘솔 오류 없음 |
 | 2026-12-01 | **운영 결정·앱 포장 사전 점검**: 수익화 전까지 Supabase 무료 플랜 + 정기 백업으로 가기로 함(Pro 안 씀). 남은 마무리는 오르카(프로젝트 '레슨요정')에서 이어서 진행. 앱스토어 포장 전 웹에서 먼저 할 일·포장 때 바뀌는 것·준비물을 ⑩ 2단계 아래에 정리. 코드 변경 없음 |
+| 2026-12-01 | **Orca 1회차 (출시 전 웹 마무리)** — 역할: Claude 코디네이터(결정·리뷰·병합·DB), Codex 구현·조사, 안티그래비티 QA. 사용자 결정 4개 모두 추천안(⑪). **T1 날짜 수정**(Codex `date-fixes` `db4d041`, Claude 리뷰 후 병합): `renderPracticeSessionsTimeline`은 '오늘 총 누적'을 한국 날짜 오늘 기록만 합산('(오늘 N개 세션)'), 타임라인은 최근 7일을 날짜 머리글('오늘'·'어제'·'11월 28일 (토)')로 묶어 최신순, 7일 안에 없으면 빈 상태 문구. 예시 데이터 `DEMO_SEED_DATE`는 고정값 대신 처음 만드는 날의 한국 날짜, 로그인 직후 `rebaseFreshDemoSeedForAccount()`가 이 기기 저장소가 비어 있던 경우에만 **계정 생성일(한국 날짜)** 기준으로 옮김 → 여러 기기에서 처음 동기화해도 날짜가 같음, 기존 저장 데이터는 그대로(`shiftKoreaDateStr`·`getKoreaDateStrFromTimestamp` 추가). `get_parent_student_status`는 한국 날짜 오늘 이후 '예정'만 다음 수업으로(`supabase_schema.sql`, `docs/sql/2026-12-01_parent_next_lesson.sql`, 두 함수 정의 일치 확인). Codex 브라우저 확인(로컬 8081): 새 계정 12월 캘린더·오늘 수업 4개, 옛 11-06 데이터 보존, 오늘 60분(25+35), 8일 전 제외·빈 상태, 콘솔 오류 없음. Tailwind 클래스 변경 없음. **T5 앱 포장 계획서**(Codex `packaging-plan` `3ac9688`+`d375e45`): `docs/app_packaging_plan.md`, Claude가 행 번호 16곳을 main과 대조(모두 일치)·수정 3건 요청 후 병합. **T3 운영 DB**(사용자 승인, Claude 실행, 백업 `~/레슨요정-DB백업/2026-12-01_1953` 먼저): 옛 형식 리포트 링크 3건 삭제(남은 리포트 1건 `r_…`), 다음 수업 함수 교체(anon·authenticated 실행 권한 유지, 기존 학부모 링크 RPC 응답 정상, 그 학생은 오늘 이후 예정 수업이 없어 다음 수업 `null`). 캐시 `v46`. **푸시 전**: 안티그래비티 로컬 QA(T4) 대기 |
 | 2026-12-02 | 카카오 앱 대표 도메인 `https://znno-debug.github.io` → `https://lessonfairy.kr`(어사이드, 로그인 불필요). 웹 도메인 3개·JS SDK 도메인 3개·리다이렉트 URI는 그대로. 이어서 웹 도메인 '기본'도 `https://lessonfairy.kr`로 변경(목록 3개 유지, 대표 도메인 그대로) |
 | 2026-12-02 | **'최근 로그인' 배지 수정**: ① 버튼이 페이지를 열 때만 그려져 로그아웃 뒤 이전 방법(예: 구글로 로그인했는데 카카오)에 배지가 남던 문제 → `resetAuthScreen()`에서 다시 그림 ② 계정의 첫 가입 방법(`app_metadata.provider`) 대신 실제 누른 방법을 로그인 직전 `sessionStorage`(`fairy_pending_login_method_v1`)에 적어 두고 로그인 성공 때 저장(같은 이메일로 합쳐진 계정 대비). 저장된 로그인 상태로 다시 열릴 때는 기록 유지. 로컬 시뮬레이션 확인(카카오→구글 로그인→로그아웃 시 구글 배지, 이메일 로그인 시 이메일 배지). 실제 로그인 확인은 배포 후. 캐시 `v44` |
 | 2026-12-02 | **Supabase 서울 전환**: 사용자 비밀 키·DB 복사 후 어사이드로 메일 템플릿 6개 적용, 개수 비교(계정 3, 학생 11, 수업 17, 노트 8, 리포트 4, 학부모 링크 1 등 모두 일치), main 푸시(`df7a539`, v43, 배포 약 45초). 실사이트 확인 통과: 요청이 모두 서울로 감, 카카오·Google 로그인(비밀번호 입력 없이)·동기화 오류 없음, 기존 `?id=`·`?p=` 링크 실데이터 표시, 탈퇴 화면(확인 안 누름). **실패**: 비밀번호 찾기 메일 — Brevo SMTP 인증 실패(535), 사용자 재입력 필요. 참고: 기존 브라우저는 서비스 워커 v41이 잠시 남을 수 있음(새로고침 몇 번 후 v43). 작은 버그: Google 로그인 뒤 '최근 로그인' 배지가 카카오 버튼에 붙음 |
