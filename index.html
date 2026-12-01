@@ -2110,6 +2110,26 @@
       const p = getKoreaNowParts();
       return `${p.y}-${p.m}-${p.d}`;
     }
+    function shiftKoreaDateStr(dateStr, dayOffset) {
+      const [year, month, day] = String(dateStr).split('-').map(Number);
+      const shifted = new Date(year, month - 1, day);
+      shifted.setDate(shifted.getDate() + dayOffset);
+      const pad = n => String(n).padStart(2, '0');
+      return `${shifted.getFullYear()}-${pad(shifted.getMonth() + 1)}-${pad(shifted.getDate())}`;
+    }
+    function getKoreaDateStrFromTimestamp(timestamp) {
+      const date = new Date(timestamp);
+      if (Number.isNaN(date.getTime())) return getKoreaTodayStr();
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+        }).formatToParts(date);
+        const get = type => (parts.find(p => p.type === type) || {}).value;
+        const y = get('year'), m = get('month'), d = get('day');
+        if (y && m && d) return `${y}-${m}-${d}`;
+      } catch (e) { /* 시간대 기능이 없는 옛 브라우저는 한국 날짜 기준값으로 대체 */ }
+      return getKoreaTodayStr();
+    }
     // 질문·노트 작성 시각 표기용 'YYYY-MM-DD HH:mm' (한국 시간)
     function getKoreaNowStamp() {
       const p = getKoreaNowParts();
@@ -2124,9 +2144,12 @@
     // 실제 오늘 날짜. 앱을 켜 둔 채 날짜가 바뀌면 refreshTodayIfDateChanged()가 새로 맞춘다.
     let todayStr = getKoreaTodayStr();
 
-    // 예시(시드) 데이터의 기준일. 새 계정에 들어가는 예시 수업·노트·연습 기록은
-    // 실제 오늘과 상관없이 늘 이 날짜의 한 장면으로 고정한다(기기마다 날짜가 달라지지 않게).
-    const DEMO_SEED_DATE = '2026-11-06';
+    // 새 예시 데이터는 처음 만드는 날의 한국 날짜를 기준으로 한다.
+    // 로그인한 계정의 초기 데이터를 올릴 때는 계정 생성일(기기 공통)을 기준으로 맞춰
+    // 여러 기기에서 동시에 첫 동기화해도 날짜가 다르게 생성되지 않게 한다.
+    let DEMO_SEED_DATE = getKoreaTodayStr();
+    let localDemoSeedStatusKnown = false;
+    let localDemoSeedIsFresh = false;
 
     // 기본 선생님 프로필
     const defaultTeacherProfile = {
@@ -2162,10 +2185,10 @@
 
     // 학생 질문 보관함 더미
     const defaultQuestions = [
-      { id: 'q1', studentId: 's1', text: '28마디 왼손 아르페지오 4번 손가락 누를 때 손목에 힘이 너무 들어가서 소리가 굳어요 ㅠㅠ', category: '운지번호', date: '2026-11-06 17:10', answered: false },
-      { id: 'q2', studentId: 's1', text: '페달을 2마디마다 바꾸는 게 맞나요? 아니면 화음 바뀔 때마다 밟아야 하나요?', category: '페달링', date: '2026-11-04 18:20', answered: true },
-      { id: 'q3', studentId: 's2', text: '16분 음표 빠른 구간에서 메트로놈 소리가 잘 안 들려요.', category: '박자/템포', date: '2026-11-05 19:00', answered: false },
-      { id: 'q4', studentId: 's4', text: '달빛 27마디 템포 루바토 부분에서 페달을 하프페달로 밟아야 웅웅거림이 덜할까요?', category: '페달링', date: '2026-11-05 21:10', answered: false }
+      { id: 'q1', studentId: 's1', text: '28마디 왼손 아르페지오 4번 손가락 누를 때 손목에 힘이 너무 들어가서 소리가 굳어요 ㅠㅠ', category: '운지번호', date: `${DEMO_SEED_DATE} 17:10`, answered: false },
+      { id: 'q2', studentId: 's1', text: '페달을 2마디마다 바꾸는 게 맞나요? 아니면 화음 바뀔 때마다 밟아야 하나요?', category: '페달링', date: `${shiftKoreaDateStr(DEMO_SEED_DATE, -2)} 18:20`, answered: true },
+      { id: 'q3', studentId: 's2', text: '16분 음표 빠른 구간에서 메트로놈 소리가 잘 안 들려요.', category: '박자/템포', date: `${shiftKoreaDateStr(DEMO_SEED_DATE, -1)} 19:00`, answered: false },
+      { id: 'q4', studentId: 's4', text: '달빛 27마디 템포 루바토 부분에서 페달을 하프페달로 밟아야 웅웅거림이 덜할까요?', category: '페달링', date: `${shiftKoreaDateStr(DEMO_SEED_DATE, -1)} 21:10`, answered: false }
     ];
 
     // 학생 연습 세션 타임라인 더미
@@ -2236,8 +2259,8 @@
       { id: 'l2', studentId: 's2', date: DEMO_SEED_DATE, time: '16:30', type: '정규', status: '결석', sessionNum: 7 },
       { id: 'l3', studentId: 's3', date: DEMO_SEED_DATE, time: '17:30', type: '보강', status: '보강', sessionNum: 3 },
       { id: 'l4', studentId: 's4', date: DEMO_SEED_DATE, time: '18:30', type: '정규', status: '기타: 회사 야근', sessionNum: 2 },
-      { id: 'l5', studentId: 's1', date: '2026-11-04', time: '15:30', type: '정규', status: '출석', sessionNum: 4 },
-      { id: 'l6', studentId: 's2', date: '2026-11-02', time: '16:30', type: '정규', status: '스킵', sessionNum: 6 },
+      { id: 'l5', studentId: 's1', date: shiftKoreaDateStr(DEMO_SEED_DATE, -2), time: '15:30', type: '정규', status: '출석', sessionNum: 4 },
+      { id: 'l6', studentId: 's2', date: shiftKoreaDateStr(DEMO_SEED_DATE, -4), time: '16:30', type: '정규', status: '스킵', sessionNum: 6 },
     ];
 
     const defaultNotes = [
@@ -2257,7 +2280,7 @@
         homework: '메트로놈 ♩=84로 20~32마디 전조되는 부분 3번씩 반복 연습하기',
         parentMsg: '어머님, 지우가 오늘 집중력이 정말 대단했습니다! 특히 소리의 균형을 스스로 들어가며 연주하는 모습에 큰 칭찬을 해주었습니다 :)',
         youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', // 샘플 영상
-        createdAt: '2026-11-06 16:40'
+        createdAt: `${DEMO_SEED_DATE} 16:40`
       },
       {
         id: 'n2',
@@ -2265,7 +2288,7 @@
         studentId: 's1',
         studentName: '이지우',
         subject: '피아노',
-        date: '2026-11-04',
+        date: shiftKoreaDateStr(DEMO_SEED_DATE, -2),
         sessionNum: 4,
         totalPass: 8,
         piece: '모차르트 소나타 K.545 1악장 (16마디까지)',
@@ -2275,7 +2298,7 @@
         homework: '17마디부터 계단식 악상(crescendo) 표현 신경 쓰며 연습하기',
         parentMsg: '손가락 힘 기르기 연습을 집에서도 꾸준히 해준 덕분에 타건이 훨씬 야무져졌습니다.',
         youtubeUrl: '',
-        createdAt: '2026-11-04 16:35'
+        createdAt: `${shiftKoreaDateStr(DEMO_SEED_DATE, -2)} 16:35`
       },
       {
         id: 'n3',
@@ -2283,7 +2306,7 @@
         studentId: 's4',
         studentName: '최하은',
         subject: '피아노',
-        date: '2026-11-01',
+        date: shiftKoreaDateStr(DEMO_SEED_DATE, -5),
         sessionNum: 2,
         totalPass: 4,
         piece: '드뷔시 달빛 (Clair de lune)',
@@ -2293,7 +2316,7 @@
         homework: '4박자 서스테인 구간에서 왼손 손목 힘 빼고 다음 타건으로 부드럽게 이동하기',
         parentMsg: '하은님, 오늘 오른손 멜로디의 아고긱(agogic) 표현이 정말 감동적이었어요! 이번 주도 퇴근길에 15분씩 힐링 루틴 즐겨보세요 :)',
         youtubeUrl: '',
-        createdAt: '2026-11-01 19:30'
+        createdAt: `${shiftKoreaDateStr(DEMO_SEED_DATE, -5)} 19:30`
       }
     ];
 
@@ -2303,6 +2326,49 @@
     let currentAuthMode = 'login'; // 'login' | 'signup' | 'reset' | 'update_password' | 'verify_email'
     let pendingSignup = null; // 인증번호 입력 대기 중인 가입 정보 { email, teacherName }
     let otpCooldownTimer = null;
+
+    function shiftDemoSeedDates(value, dayOffset) {
+      if (Array.isArray(value)) {
+        value.forEach(item => shiftDemoSeedDates(item, dayOffset));
+        return;
+      }
+      if (!value || typeof value !== 'object') return;
+      Object.keys(value).forEach(key => {
+        const fieldValue = value[key];
+        if ((key === 'date' || key === 'createdAt') && typeof fieldValue === 'string') {
+          const match = /^(\d{4}-\d{2}-\d{2})(.*)$/.exec(fieldValue);
+          if (match) value[key] = `${shiftKoreaDateStr(match[1], dayOffset)}${match[2]}`;
+        } else if (fieldValue && typeof fieldValue === 'object') {
+          shiftDemoSeedDates(fieldValue, dayOffset);
+        }
+      });
+    }
+
+    function rebaseFreshDemoSeedForAccount() {
+      if (!localDemoSeedIsFresh || !currentAuthUser?.created_at) return;
+      const accountSeedDate = getKoreaDateStrFromTimestamp(currentAuthUser.created_at);
+      if (accountSeedDate === DEMO_SEED_DATE) {
+        localDemoSeedIsFresh = false;
+        return;
+      }
+
+      let cursor = DEMO_SEED_DATE;
+      let dayOffset = 0;
+      while (cursor !== accountSeedDate && Math.abs(dayOffset) < 20000) {
+        const step = cursor < accountSeedDate ? 1 : -1;
+        cursor = shiftKoreaDateStr(cursor, step);
+        dayOffset += step;
+      }
+      if (cursor !== accountSeedDate) return;
+
+      [defaultQuestions, defaultSessions, defaultLessons, defaultNotes].forEach(data => shiftDemoSeedDates(data, dayOffset));
+      DEMO_SEED_DATE = accountSeedDate;
+      localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(defaultQuestions));
+      localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(defaultSessions));
+      localStorage.setItem(STORAGE_KEY_LESSONS, JSON.stringify(defaultLessons));
+      localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(defaultNotes));
+      localDemoSeedIsFresh = false;
+    }
 
     function resetLocalDataToDefault(customTeacherName = '') {
       const prof = { ...defaultTeacherProfile };
@@ -2318,9 +2384,17 @@
       localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(defaultQuestions));
       localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(defaultSessions));
       localStorage.removeItem(STORAGE_KEY_PARENT_LINKS);
+      localDemoSeedStatusKnown = true;
+      localDemoSeedIsFresh = true;
     }
 
     function initData() {
+      if (!localDemoSeedStatusKnown) {
+        const dataKeys = [STORAGE_KEY_TEACHER, STORAGE_KEY_STUDENTS, STORAGE_KEY_LESSONS, STORAGE_KEY_NOTES,
+          STORAGE_KEY_PRACTICE, STORAGE_KEY_QUESTIONS, STORAGE_KEY_SESSIONS];
+        localDemoSeedIsFresh = dataKeys.every(key => localStorage.getItem(key) === null);
+        localDemoSeedStatusKnown = true;
+      }
       if (!localStorage.getItem(STORAGE_KEY_TEACHER)) {
         localStorage.setItem(STORAGE_KEY_TEACHER, JSON.stringify(defaultTeacherProfile));
       }
@@ -3065,6 +3139,7 @@
       }
       // 카카오/구글 프로필 이름·사진을 기본 프로필에 반영 (클라우드에 프로필이 있으면 아래 pull에서 덮어씀)
       applyAuthMetadataToProfile(currentAuthUser);
+      rebaseFreshDemoSeedForAccount();
       localStorage.setItem(STORAGE_KEY_LAST_UID, currentAuthUser.id);
 
       rerenderAllViews();
@@ -6449,10 +6524,18 @@
 
       timelineContainer.innerHTML = '';
 
-      // 총 누적 연습 시간 계산
-      const totalMinutes = studentSessions.reduce((acc, cur) => acc + (cur.durationMinutes || 0), 0);
+      const todayDateStr = getKoreaTodayStr();
+      const firstVisibleDateStr = shiftKoreaDateStr(todayDateStr, -6);
+      const todaySessions = studentSessions.filter(sess => sess.date === todayDateStr);
+      const visibleSessions = studentSessions.filter(sess =>
+        /^\d{4}-\d{2}-\d{2}$/.test(sess.date || '') &&
+        sess.date >= firstVisibleDateStr && sess.date <= todayDateStr
+      );
+
+      // 요약 카드는 한국 날짜 기준 오늘의 기록만 계산한다.
+      const totalMinutes = todaySessions.reduce((acc, cur) => acc + (Number(cur.durationMinutes) || 0), 0);
       document.getElementById('timeline-total-minutes').innerText = totalMinutes;
-      document.getElementById('timeline-session-count').innerText = `(총 ${studentSessions.length}개 세션)`;
+      document.getElementById('timeline-session-count').innerText = `(오늘 ${todaySessions.length}개 세션)`;
 
       // 목표 60분 달성 여부 뱃지
       const goalBadge = document.getElementById('timeline-goal-badge');
@@ -6464,21 +6547,42 @@
         goalBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900';
       }
 
-      if (studentSessions.length === 0) {
+      if (visibleSessions.length === 0) {
         timelineContainer.innerHTML = `
           <div class="py-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200 ml-7">
-            <p class="text-xs">오늘 아직 기록된 연습 세션이 없습니다.</p>
+            <p class="text-xs">최근 7일 동안 기록된 연습 세션이 없습니다.</p>
             <p class="text-[11px] text-slate-400 mt-0.5">상단의 '타이머 시작' 또는 '수동 기록'을 눌러보세요!</p>
           </div>
         `;
         return;
       }
 
-      studentSessions.forEach((sess, idx) => {
-        const itemEl = document.createElement('div');
-        itemEl.className = 'relative flex items-start space-x-3 group';
+      const sessionsByDate = {};
+      visibleSessions.forEach(sess => {
+        (sessionsByDate[sess.date] ||= []).push(sess);
+      });
+      const yesterdayStr = shiftKoreaDateStr(todayDateStr, -1);
+      Object.keys(sessionsByDate).sort((a, b) => b.localeCompare(a)).forEach(dateStr => {
+        const dateHeading = document.createElement('div');
+        dateHeading.className = 'text-xs font-bold text-slate-600 px-1 py-1';
+        if (dateStr === todayDateStr) {
+          dateHeading.innerText = '오늘';
+        } else if (dateStr === yesterdayStr) {
+          dateHeading.innerText = '어제';
+        } else {
+          const [, month, day] = dateStr.split('-').map(Number);
+          const weekday = new Intl.DateTimeFormat('ko-KR', { weekday: 'short' }).format(dateFromYmd(dateStr));
+          dateHeading.innerText = `${month}월 ${day}일 (${weekday})`;
+        }
+        timelineContainer.appendChild(dateHeading);
 
-        itemEl.innerHTML = `
+        sessionsByDate[dateStr].sort((a, b) =>
+          String(b.startTime || '').localeCompare(String(a.startTime || ''))
+        ).forEach((sess, idx) => {
+          const itemEl = document.createElement('div');
+          itemEl.className = 'relative flex items-start space-x-3 group';
+
+          itemEl.innerHTML = `
           <!-- 타임라인 불릿 점 -->
           <div class="w-7 h-7 rounded-full bg-purple-100 border-2 border-purple-500 text-purple-700 flex items-center justify-center font-bold text-xs shrink-0 z-10 mt-1 shadow-2xs">
             ${idx + 1}
@@ -6499,7 +6603,8 @@
             ${sess.notes ? `<p class="text-[11px] text-slate-600 leading-relaxed break-keep bg-white/70 p-2 rounded-lg border border-slate-100">${sess.notes}</p>` : ''}
           </div>
         `;
-        timelineContainer.appendChild(itemEl);
+          timelineContainer.appendChild(itemEl);
+        });
       });
     }
 

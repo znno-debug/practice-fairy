@@ -362,6 +362,7 @@ BEGIN
    WHERE user_id = v_link.user_id
      AND "studentId" IN (v_local_sid, v_cloud_sid)
      AND coalesce(status, '예정') = '예정'
+     AND coalesce(date, '') >= to_char(now() AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD')
    ORDER BY date ASC, time ASC
    LIMIT 1;
 
