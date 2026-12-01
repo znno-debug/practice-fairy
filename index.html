@@ -52,9 +52,9 @@
 
   <!-- ================= 🔐 선생님 로그인 / 회원가입 전용 화면 (비로그인 시 노출) ================= -->
   <div id="auth-overlay"
-    class="fixed inset-0 z-[60] bg-gradient-to-br from-rose-50 via-white to-indigo-50 flex items-center justify-center p-4 overflow-y-auto">
+    class="fixed inset-0 z-[60] bg-gradient-to-br from-rose-50 via-white to-indigo-50 flex items-start justify-center p-4 overflow-y-auto">
     <div
-      class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden p-6 sm:p-8 space-y-6">
+      class="w-full max-w-md my-auto bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden p-6 sm:p-8 space-y-6">
       <!-- 브랜드 로고 & 소개 -->
       <div class="text-center space-y-2">
         <div
@@ -454,7 +454,7 @@
               <div class="flex items-center space-x-2">
                 <h2 class="text-base font-bold text-slate-900" id="calendar-month-title">2026년 11월</h2>
                 <span id="calendar-view-badge"
-                  class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-600 border border-brand-100">월간</span>
+                  class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-600 border border-brand-100 shrink-0 whitespace-nowrap">월간</span>
               </div>
               <p class="text-xs text-slate-500 mt-0.5" id="calendar-sub-desc">원하는 날짜를 클릭하면 해당 일자의 수업과 출결을 관리합니다.</p>
             </div>
@@ -783,18 +783,18 @@
             <!-- 새 질문 작성 폼 -->
             <form onsubmit="handleAddQuestion(event)"
               class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-700">새 질문 남기기</span>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-700 shrink-0 whitespace-nowrap">새 질문 남기기</span>
                 <!-- 카테고리 칩 -->
-                <div class="flex items-center space-x-1" id="question-category-selector">
+                <div class="flex flex-wrap items-center gap-1" id="question-category-selector">
                   <button type="button" onclick="selectQuestionCategory('운지번호')"
-                    class="q-cat-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-purple-600 text-white">운지번호</button>
+                    class="q-cat-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-purple-600 text-white whitespace-nowrap shrink-0">운지번호</button>
                   <button type="button" onclick="selectQuestionCategory('박자/템포')"
-                    class="q-cat-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-white text-slate-600 border border-slate-200">박자/템포</button>
+                    class="q-cat-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap shrink-0">박자/템포</button>
                   <button type="button" onclick="selectQuestionCategory('페달링')"
-                    class="q-cat-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-white text-slate-600 border border-slate-200">페달링</button>
+                    class="q-cat-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap shrink-0">페달링</button>
                   <button type="button" onclick="selectQuestionCategory('표현법')"
-                    class="q-cat-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-white text-slate-600 border border-slate-200">표현법</button>
+                    class="q-cat-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap shrink-0">표현법</button>
                 </div>
               </div>
               <div class="flex items-center space-x-2">
@@ -1646,14 +1646,14 @@
 
       <!-- 요약 안내 카드 -->
       <div class="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/80 rounded-2xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center space-x-2">
-            <span class="font-extrabold text-sm text-slate-900" id="gold-student-name">이지우</span>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-white text-slate-700 font-semibold border border-amber-200"
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center space-x-2 shrink-0">
+            <span class="font-extrabold text-sm text-slate-900 whitespace-nowrap" id="gold-student-name">이지우</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-white text-slate-700 font-semibold border border-amber-200 whitespace-nowrap"
               id="gold-student-subject">피아노</span>
           </div>
           <span
-            class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200 shadow-2xs"
+            class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200 shadow-2xs whitespace-nowrap"
             id="gold-pass-badge">잔여 0회 (전체 소진)</span>
         </div>
         <div class="text-xs text-slate-600 flex justify-between pt-1 border-t border-amber-200/60">
@@ -2322,6 +2322,7 @@
 
     // LocalStorage 초기화
     const STORAGE_KEY_LAST_UID = 'fairy_last_auth_uid_v1';
+    const STORAGE_KEY_FRESH_SEED = 'fairy_fresh_demo_seed_v1';
     let currentAuthUser = null;
     let currentAuthMode = 'login'; // 'login' | 'signup' | 'reset' | 'update_password' | 'verify_email'
     let pendingSignup = null; // 인증번호 입력 대기 중인 가입 정보 { email, teacherName }
@@ -2347,26 +2348,24 @@
     function rebaseFreshDemoSeedForAccount() {
       if (!localDemoSeedIsFresh || !currentAuthUser?.created_at) return;
       const accountSeedDate = getKoreaDateStrFromTimestamp(currentAuthUser.created_at);
-      if (accountSeedDate === DEMO_SEED_DATE) {
-        localDemoSeedIsFresh = false;
-        return;
+      if (accountSeedDate !== DEMO_SEED_DATE) {
+        let cursor = DEMO_SEED_DATE;
+        let dayOffset = 0;
+        while (cursor !== accountSeedDate && Math.abs(dayOffset) < 20000) {
+          const step = cursor < accountSeedDate ? 1 : -1;
+          cursor = shiftKoreaDateStr(cursor, step);
+          dayOffset += step;
+        }
+        if (cursor !== accountSeedDate) return;
+        [defaultQuestions, defaultSessions, defaultLessons, defaultNotes].forEach(data => shiftDemoSeedDates(data, dayOffset));
+        DEMO_SEED_DATE = accountSeedDate;
       }
 
-      let cursor = DEMO_SEED_DATE;
-      let dayOffset = 0;
-      while (cursor !== accountSeedDate && Math.abs(dayOffset) < 20000) {
-        const step = cursor < accountSeedDate ? 1 : -1;
-        cursor = shiftKoreaDateStr(cursor, step);
-        dayOffset += step;
-      }
-      if (cursor !== accountSeedDate) return;
-
-      [defaultQuestions, defaultSessions, defaultLessons, defaultNotes].forEach(data => shiftDemoSeedDates(data, dayOffset));
-      DEMO_SEED_DATE = accountSeedDate;
       localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(defaultQuestions));
       localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(defaultSessions));
       localStorage.setItem(STORAGE_KEY_LESSONS, JSON.stringify(defaultLessons));
       localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(defaultNotes));
+      localStorage.removeItem(STORAGE_KEY_FRESH_SEED);
       localDemoSeedIsFresh = false;
     }
 
@@ -2384,6 +2383,7 @@
       localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(defaultQuestions));
       localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(defaultSessions));
       localStorage.removeItem(STORAGE_KEY_PARENT_LINKS);
+      localStorage.setItem(STORAGE_KEY_FRESH_SEED, '1');
       localDemoSeedStatusKnown = true;
       localDemoSeedIsFresh = true;
     }
@@ -2392,7 +2392,15 @@
       if (!localDemoSeedStatusKnown) {
         const dataKeys = [STORAGE_KEY_TEACHER, STORAGE_KEY_STUDENTS, STORAGE_KEY_LESSONS, STORAGE_KEY_NOTES,
           STORAGE_KEY_PRACTICE, STORAGE_KEY_QUESTIONS, STORAGE_KEY_SESSIONS];
-        localDemoSeedIsFresh = dataKeys.every(key => localStorage.getItem(key) === null);
+        const allEmpty = dataKeys.every(key => localStorage.getItem(key) === null);
+        if (allEmpty) {
+          localDemoSeedIsFresh = true;
+          try { localStorage.setItem(STORAGE_KEY_FRESH_SEED, '1'); } catch (e) { }
+        } else if (!localStorage.getItem(STORAGE_KEY_LAST_UID) && localStorage.getItem(STORAGE_KEY_FRESH_SEED) === '1') {
+          localDemoSeedIsFresh = true;
+        } else {
+          localDemoSeedIsFresh = false;
+        }
         localDemoSeedStatusKnown = true;
       }
       if (!localStorage.getItem(STORAGE_KEY_TEACHER)) {
@@ -3613,10 +3621,12 @@
           (!resTeacher.data || resTeacher.data.length === 0);
 
         if (isCloudEmpty) {
+          markDemoSeedModified();
           await pushAllLocalToSupabase();
           if (isManual) showToast('선생님 계정의 초기 데이터가 클라우드 DB에 저장되었습니다! ☁️');
           return;
         }
+        markDemoSeedModified();
 
         if (resTeacher.data && resTeacher.data.length > 0) {
           // 예전 'default' 행이 함께 남아 있을 수 있으므로, 이 계정 ID로 저장된 행을 먼저 쓰고 없으면 가장 최근 행을 쓴다.
@@ -4332,7 +4342,13 @@
         return s;
       });
     }
+    function markDemoSeedModified() {
+      localDemoSeedIsFresh = false;
+      try { localStorage.removeItem(STORAGE_KEY_FRESH_SEED); } catch (e) { }
+    }
+
     function saveStudents(data) {
+      markDemoSeedModified();
       localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(data));
       syncTableToSupabase(STORAGE_KEY_STUDENTS, data);
     }
@@ -4340,6 +4356,7 @@
       return JSON.parse(localStorage.getItem(STORAGE_KEY_LESSONS) || '[]');
     }
     function saveLessons(data) {
+      markDemoSeedModified();
       localStorage.setItem(STORAGE_KEY_LESSONS, JSON.stringify(data));
       syncTableToSupabase(STORAGE_KEY_LESSONS, data);
     }
@@ -4358,6 +4375,7 @@
       return notes;
     }
     function saveNotes(data) {
+      markDemoSeedModified();
       localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(data));
       syncTableToSupabase(STORAGE_KEY_NOTES, data);
       if (Array.isArray(data) && data.length > 0 && data[0] && data[0].id) {
@@ -4964,7 +4982,7 @@
             <!-- 과제 -->
             ${note.homework ? `
             <div class="mt-2.5 text-xs text-indigo-700 bg-indigo-50/70 p-2 rounded-lg border border-indigo-100 flex items-start space-x-1.5">
-              <span class="font-bold">${isAdult ? '루틴:' : '연습:'}</span>
+              <span class="font-bold shrink-0 whitespace-nowrap">${isAdult ? '루틴:' : '연습:'}</span>
               <span class="line-clamp-1">${note.homework}</span>
             </div>` : ''}
           </div>
@@ -6334,6 +6352,7 @@
       return data;
     }
     function saveQuestions(data) {
+      markDemoSeedModified();
       localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(data));
       syncTableToSupabase(STORAGE_KEY_QUESTIONS, data);
     }
@@ -6512,6 +6531,7 @@
       return data;
     }
     function savePracticeSessions(data) {
+      markDemoSeedModified();
       localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(data));
       syncTableToSupabase(STORAGE_KEY_SESSIONS, data);
     }
@@ -6821,9 +6841,9 @@
       const btns = document.querySelectorAll('.q-cat-btn');
       btns.forEach(b => {
         if (b.innerText === cat) {
-          b.className = 'q-cat-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-purple-600 text-white';
+          b.className = 'q-cat-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-purple-600 text-white whitespace-nowrap shrink-0';
         } else {
-          b.className = 'q-cat-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-white text-slate-600 border border-slate-200';
+          b.className = 'q-cat-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap shrink-0';
         }
       });
     }

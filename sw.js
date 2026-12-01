@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v46.0.0 (한국 날짜 기준 연습 타임라인·예시 데이터 날짜)
-const CACHE_NAME = 'fairy-cache-v46';
+// 레슨요정 (Lesson Fairy) Service Worker - v47.0.0 (QA 7건 수정: 회원가입 상단 잘림·모바일 배지 줄바꿈·약관 여백·시드 플래그 보완)
+const CACHE_NAME = 'fairy-cache-v47';
 const STATIC_ASSETS = [
   './',
   './index.html',

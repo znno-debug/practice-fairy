@@ -1,6 +1,6 @@
 # CONTEXT — 레슨요정 (Lesson Fairy) · 옛 이름 연습요정
 
-> **최종 갱신**: 2026-12-01 (Orca 1회차) · `sw.js` 캐시 `fairy-cache-v46`
+> **최종 갱신**: 2026-12-01 (Orca 1회차 QA 반영) · `sw.js` 캐시 `fairy-cache-v47`
 > **한 줄 요약**: 음악 1:1 레슨 선생님용 출결·수강료·레슨노트 관리 + 수강생 연습일지 PWA. 학부모에게는 카카오톡 카드로 1:1 리포트(`share.html`)를 보냄.
 > **현재 단계**: 기능 시제품 완성, Supabase Auth 연동, GitHub Pages 배포 완료. 지금은 **카카오 공유 마무리와 모바일 다듬기** 단계.
 > 이 문서는 작업 시작 전에 가장 먼저 읽고, 작업이 끝나면 곧바로 갱신한다(→ `CLAUDE.md` / `GEMINI.md` / `AGENTS.md`, 세 파일 같은 내용).
@@ -15,7 +15,7 @@
 | Supabase 프로젝트 | **서울** `https://hpuodvlkkbfvewzlswpo.supabase.co` (`lessonfairy`, `ap-northeast-2`, Free, 12-02 전환). 옛 뭄바이 `zpfcocrqvmrotuiwpkru`(`practice-fairy`)는 2주 보관 후 삭제 예정 (Auth + PostgreSQL + JS SDK v2, 공개 키 `sb_publishable_`) | `index.html` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`), `share.html` |
 | Supabase 테이블 (7개 + 공유 2개) | `fairy_teacher_profile_v1`, `fairy_students_v1`, `fairy_lessons_v1`, `fairy_notes_v1`, `fairy_practice_v1`, `fairy_questions_v1`, `fairy_sessions_v1`, `fairy_shared_reports_v1`, `fairy_parent_links_v1` | `supabase_schema.sql`, `index.html:1950~` (LocalStorage 키와 같은 이름) |
 | 카카오 개발자센터 | 앱 ID `1659300`, JS SDK `2.7.2`, `KAKAO_JS_KEY`는 `index.html:1933` | `index.html:25`, `:1933` |
-| PWA | `sw.js` (현재 `fairy-cache-v46`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
+| PWA | `sw.js` (현재 `fairy-cache-v47`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
 | 로컬 테스트 서버 | `python3 server.py` → `http://localhost:8080` (같은 Wi-Fi 기기용 IP 자동 표시) | `server.py` |
 | 기술 스택 | HTML5 + Vanilla JS + Tailwind CSS(v3.4.19, 미리 만든 `tailwind.css`) + Supabase + Web Audio API(체크 효과음만) + Service Worker + LocalStorage | |
 
@@ -132,6 +132,7 @@
 
 | 날짜 | 내용 |
 | :--- | :--- |
+| 2026-12-01 | **T4 로컬 브라우저 QA 및 발견 사항 7건 수정(안티그래비티)**: `http://localhost:8080`에서 휴대폰(`375×812`)·데스크톱(`1280×800`) 17개 화면(로그인/하위 화면, 4개 탭, 6종 모달, `privacy.html`, 실제 학부모 고정 링크 `share.html?p=...`) 점검 → 보고서 `docs/qa/2026-12-01_batch1_qa.md`(막힘 0·불편 1·사소 6, 콘솔/네트워크 오류 0, 기존 계정 11월 예시 데이터 보존 정상). 이어서 사용자 요청으로 7건 모두 수정: ① 회원가입 하위 화면 상단 로고·배지 잘림(`#auth-overlay` `items-start` + 카드 `my-auto`) ②~⑤ 375px 줄바꿈 4건(`#calendar-view-badge`, 노트 과제 `연습:/루틴:`, 마이 연습실 질문 카테고리 칩·`selectQuestionCategory`, 수강료 골든타임 모달 학생 이름·과목 배지에 `shrink-0`/`whitespace-nowrap`/`flex-wrap` 보강) ⑥ `privacy.html` `#privacy`·`#terms` 고정 헤더 여백(`scroll-mt-20`) 및 외부 스크립트 안내에서 로컬 전환된 `Tailwind CSS` 문구 정리 ⑦ 첫 방문 후 새로고침·OAuth 복귀 시에도 새 계정 시드 리베이스가 유지되도록 `fairy_fresh_demo_seed_v1` 플래그 보완(`markDemoSeedModified`). `npm run build:css`로 `tailwind.css` 재빌드, 캐시 `v47` |
 | 2026-12-01 | **Codex를 OpenAI API 키 로그인으로 전환**(사용자가 직접 `codex login --with-api-key` 실행, 학교에서 받은 $80 크레딧, 12-04 금요일 발표 전까지 사용 예정). 확인: `codex login status` API key, Orca 계정 화면도 api-key, 짧은 실제 요청 응답 OK(가장 짧은 요청도 약 1.5만 토큰). 사용자가 `~/.npm` 권한 복구(`sudo chown`), Orca 레슨요정 설정 스크립트 `npm install` 저장(새 작업 공간마다 실행). 1회차 지시문 역할 재분배: Codex가 T1 날짜 수정 + T5 앱 포장 계획서(부록 C)를 동시에, Claude는 결정·리뷰·T3 SQL·병합 |
 | 2026-12-01 | **Orca 3에이전트 협업 준비**: Codex용 `AGENTS.md` 추가(CLAUDE·GEMINI와 같은 내용), 규칙 5를 세 파일 동기화로, 규칙 6(여러 에이전트 작업: `index.html` 한 번에 한 명, `CONTEXT.md`·`sw.js`·병합·푸시는 코디네이터만, 운영 DB·푸시는 사용자 승인 + 사전 백업, 비밀번호는 사용자) 추가. 1회차 지시문 `docs/prompts/orca_batch1_prelaunch.md`: 사용자 결정 4개(⑪) → Codex T1 날짜 수정(작업 공간 `date-fixes`) → Claude 리뷰·병합 → 안티그래비티 T4 로컬 QA → 마무리·푸시 승인. Claude는 그사이 T3 옛 링크 삭제 SQL(T5 계획서는 이후 Codex로 이동). 참고: 이 맥에 `agy`(안티그래비티 CLI)가 PATH에 없어 Orca 워커가 안 열리면 안티그래비티 앱에 부록 B를 붙여 넣는 방식. Codex는 무료 플랜 |
 | 2026-12-01 | **첫 실제 DB 백업**(사용자가 터미널에서 비밀번호 입력, 키체인 저장): `~/레슨요정-DB백업/2026-12-01_1847`, 68KB. 계정 3·학생 11·수업 17·노트 8·연습 12·질문 11·연습기록 8·리포트 4·학부모 링크 1·선생님 프로필 3, `fairy_backup` 7개 표 포함(서울 이전 때 개수와 일치). 파일은 나만 읽기 권한, RPC 함수·보안 규칙 24개 포함 확인 |
