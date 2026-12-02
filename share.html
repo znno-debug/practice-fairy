@@ -182,9 +182,9 @@
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200" id="bill-session-badge">다음 8회 기준</span>
           </div>
 
-          <div class="p-3 bg-white rounded-2xl border border-slate-200/80 flex items-center justify-between">
+          <div class="p-3 bg-white rounded-2xl border border-slate-200/80 flex items-center justify-between" id="bill-amount-row">
             <span class="text-xs font-semibold text-slate-600">수강료</span>
-            <span class="text-base font-black text-brand-600" id="bill-amount">350,000원</span>
+            <span class="text-base font-black text-brand-600" id="bill-amount">-</span>
           </div>
 
           <div class="p-3 bg-white rounded-2xl border border-slate-200/80 space-y-1.5">
@@ -367,7 +367,7 @@
               totalPass: parsed[4] || 8,
               usedPass: parsed[3] || 1,
               type: parsed[13] || 'child',
-              fee: parsed[14] || 350000
+              fee: Number(parsed[14]) || 0
             },
             teacher: {
               name: parsed[15] || '김민주',
@@ -443,7 +443,7 @@
       document.getElementById('report-teacher-name').innerText = `${teacher.name} 선생님`;
 
       // 수강권 및 수강생 정보 매칭
-      const student = (embedded && embedded.student) || students.find(s => s.id === note.studentId) || { totalPass: 8, usedPass: note.sessionNum, fee: 350000 };
+      const student = (embedded && embedded.student) || students.find(s => s.id === note.studentId) || { totalPass: 8, usedPass: note.sessionNum, fee: 0 };
       const isAdult = student.type === 'adult' || (student.grade && (student.grade.includes('성인') || student.grade.includes('취미')));
 
       // 성인/학생 맞춤형 호칭 & 타이틀
@@ -527,8 +527,10 @@
 
       // 다음 달 수강료 납부 카드 데이터 바인딩
       const billCard = document.getElementById('tuition-bill-card');
-      const feeVal = student.fee || 350000;
-      document.getElementById('bill-amount').innerText = `${feeVal.toLocaleString()}원`;
+      // 선생님이 수강료를 입력하지 않았으면(0) 금액 줄을 숨긴다 — 임의 금액을 안내하지 않음
+      const feeVal = Math.max(0, Math.round(Number(student.fee) || 0));
+      document.getElementById('bill-amount').innerText = feeVal ? `${feeVal.toLocaleString()}원` : '-';
+      document.getElementById('bill-amount-row')?.classList.toggle('hidden', !feeVal);
       document.getElementById('bill-session-badge').innerText = `다음 ${total}회 기준`;
       // 계좌가 없거나 예전 예시 계좌(3333-01-2345678)면 계좌 대신 문의 안내를 보여 준다
       const accountNo = String(teacher.accountNumber || '').trim();

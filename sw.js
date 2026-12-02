@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v53.0.0 (Apple 로그인 준비: Services ID 넣기 전까지 버튼 숨김, 이름 없는 계정 기본 이름)
-const CACHE_NAME = 'fairy-cache-v53';
+// 레슨요정 (Lesson Fairy) Service Worker - v54.0.0 (수강료: 빈칸 시작·임의 350,000원 제거, 수강생 정보 수정 기능)
+const CACHE_NAME = 'fairy-cache-v54';
 const STATIC_ASSETS = [
   './',
   './index.html',
