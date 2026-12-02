@@ -75,4 +75,31 @@
 ### 알아 둘 점
 - **카카오톡 안에서 링크를 열면(인앱 브라우저) Google 로그인은 구글 정책상 막힙니다**(`403 disallowed_useragent`). 오른쪽 위 메뉴에서 "다른 브라우저로 열기"를 쓰세요. 카카오 로그인은 인앱에서도 동작합니다.
 - 같은 이메일이라도 이메일 가입 계정과 구글 계정은 Supabase 설정에 따라 하나로 합쳐지거나 따로 만들어질 수 있습니다. 테스트할 때 확인하세요.
-- Apple 로그인(iOS 출시 시): `index.html`의 `OAUTH_PROVIDERS`에서 주석 처리된 `apple` 한 줄의 주석을 풀고, Apple Developer 설정과 Supabase Apple Provider를 켜면 됩니다.
+- Apple 로그인: 아래 ⑤절을 따릅니다.
+
+## ⑤ Apple 로그인 (2026-12-02 코드 준비, 웹 + 아이폰 앱 공통)
+
+**방식**: 웹은 Apple 공식 로그인 도구(Sign in with Apple JS)로 로그인 창을 띄우고, 받은 Apple 인증 토큰을 Supabase `signInWithIdToken`으로 넘깁니다. 나중에 아이폰 앱도 같은 경로(네이티브 Apple 로그인 → `signInWithIdToken`)를 씁니다.
+- Supabase의 'OAuth' 방식을 쓰지 않는 이유: ① Apple 비밀 키를 **6개월마다** 새로 만들어 넣어야 하고 ② Apple이 이 방식으로는 **이름을 주지 않습니다**. 지금 방식은 둘 다 해당 없음.
+- 코드 스위치: `index.html`의 `APPLE_SERVICES_ID`가 비어 있으면 Apple 버튼이 **보이지 않습니다**. 아래 설정이 끝나면 에이전트가 Services ID를 넣고 배포합니다.
+- 이름: Apple은 **처음 허락할 때 한 번만** 이름을 줍니다. 앱이 그때 계정에 저장합니다. 이름이 없으면 선생님 이름을 '담당'(→ "담당 선생님")으로 두고, 이름 입력을 강요하지 않습니다(Apple 심사 기준: Apple 로그인 뒤 이름·이메일을 다시 요구하면 반려).
+
+### 사용자가 할 일 (Apple Developer 승인 후)
+1. **Apple Developer Program 가입**(개인, 연 US$99). 승인까지 보통 1~2일. 개인 가입은 App Store 판매자 이름이 본명으로 표시됩니다.
+2. **번들 ID 확정**: 후보 `kr.lessonfairy.app` — 나중에 바꿀 수 없으니 이 단계에서 확정합니다.
+3. Certificates, IDs & Profiles → **Identifiers → App IDs** → 새로 만들기(App) → Bundle ID `kr.lessonfairy.app`(Explicit) → Capabilities에서 **Sign in with Apple** 체크 → 저장. (Server-to-Server 알림 주소는 비워 둠 — Supabase 미지원)
+4. **Identifiers → Services IDs** → 새로 만들기 → 설명 `레슨요정 웹 로그인`, Identifier `kr.lessonfairy.web` → 저장 후 다시 열어 **Sign in with Apple** 체크 → Configure:
+   - Primary App ID: `kr.lessonfairy.app`
+   - Domains and Subdomains: `lessonfairy.kr`, `hpuodvlkkbfvewzlswpo.supabase.co`
+   - Return URLs: `https://lessonfairy.kr/`, `https://hpuodvlkkbfvewzlswpo.supabase.co/auth/v1/callback`
+   - (localhost는 Apple이 받지 않으므로 Apple 로그인 테스트는 실사이트에서 합니다.)
+5. **Supabase Dashboard** → Authentication → Sign In / Providers → **Apple** → Enable
+   - Client IDs: `kr.lessonfairy.web` 를 **맨 앞에**, 이어서 `kr.lessonfairy.app` (Supabase는 첫 번째 값을 웹용으로 씀)
+   - Secret Key(OAuth용): **비워 둠** (지금 방식은 필요 없음)
+6. 에이전트에게 "Services ID 만들었어"라고 알려 주기 → 에이전트가 `APPLE_SERVICES_ID = 'kr.lessonfairy.web'` 넣고 캐시 버전 올려 배포 → 실사이트에서 Apple 로그인 확인(첫 로그인 이름 저장, 이메일 가리기, 로그아웃 후 재로그인, 다른 계정 데이터 분리)
+
+### 앱스토어 제출 전에 남은 것
+- **탈퇴 시 Apple 연결 끊기(토큰 철회)**: Apple은 Apple 로그인 계정을 탈퇴시킬 때 Apple REST API로 토큰을 철회하라고 요구합니다. Supabase가 자동으로 해 주지 않으므로, Keys에서 Sign in with Apple 키(`.p8`)를 만들어 Supabase Edge Function 비밀값으로 넣고(사용자가 직접 입력), 로그인 때 받은 인증 코드를 토큰으로 바꿔 보관 → 탈퇴 때 철회하는 서버 함수를 만듭니다. `.p8` 파일은 **한 번만** 내려받을 수 있으니 안전한 곳에 보관.
+- **아이폰 앱**: 네이티브 Apple 로그인 플러그인으로 토큰과 이름을 받아 같은 `signInWithIdToken` 경로로 로그인.
+- **Apple 중계 이메일로 메일 보내기**(선택): 지금은 Apple 로그인 계정에 메일을 보내지 않으므로 필요 없음. 보내게 되면 Services → Sign in with Apple for Email Communication에 `lessonfairy.kr`·`no-reply@lessonfairy.kr` 등록.
+- **카카오톡 인앱 브라우저**: Apple 로그인 창(팝업)이 막힐 수 있음 → 실기기에서 확인, 막히면 Google처럼 "다른 브라우저로 열기" 안내.

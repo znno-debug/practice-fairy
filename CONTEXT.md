@@ -1,6 +1,6 @@
 # CONTEXT — 레슨요정 (Lesson Fairy) · 옛 이름 연습요정
 
-> **최종 갱신**: 2026-12-02 (심사 대비 점검: 예시 데이터 표시·지우기, 화면 확대 허용, SDK 버전 고정) · `sw.js` 캐시 `fairy-cache-v52`
+> **최종 갱신**: 2026-12-02 (Apple 로그인 코드 준비 — Services ID 넣기 전까지 버튼 숨김) · `sw.js` 캐시 `fairy-cache-v53`
 > **한 줄 요약**: 음악 1:1 레슨 선생님용 출결·수강료·레슨노트 관리 + 수강생 연습일지 PWA. 학부모에게는 카카오톡 카드로 1:1 리포트(`share.html`)를 보냄.
 > **현재 단계**: 기능 시제품 완성, Supabase Auth 연동, GitHub Pages 배포 완료. 지금은 **카카오 공유 마무리와 모바일 다듬기** 단계.
 > 이 문서는 작업 시작 전에 가장 먼저 읽고, 작업이 끝나면 곧바로 갱신한다(→ `CLAUDE.md` / `GEMINI.md` / `AGENTS.md`, 세 파일 같은 내용).
@@ -15,7 +15,7 @@
 | Supabase 프로젝트 | **서울** `https://hpuodvlkkbfvewzlswpo.supabase.co` (`lessonfairy`, `ap-northeast-2`, Free, 12-02 전환). 옛 뭄바이 `zpfcocrqvmrotuiwpkru`(`practice-fairy`)는 2주 보관 후 삭제 예정 (Auth + PostgreSQL + JS SDK v2, 공개 키 `sb_publishable_`) | `index.html` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`), `share.html` |
 | Supabase 테이블 (7개 + 공유 2개) | `fairy_teacher_profile_v1`, `fairy_students_v1`, `fairy_lessons_v1`, `fairy_notes_v1`, `fairy_practice_v1`, `fairy_questions_v1`, `fairy_sessions_v1`, `fairy_shared_reports_v1`, `fairy_parent_links_v1` | `supabase_schema.sql`, `index.html:1950~` (LocalStorage 키와 같은 이름) |
 | 카카오 개발자센터 | 앱 ID `1659300`, JS SDK `2.7.2`, `KAKAO_JS_KEY`는 `index.html:1933` | `index.html:25`, `:1933` |
-| PWA | `sw.js` (현재 `fairy-cache-v52`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
+| PWA | `sw.js` (현재 `fairy-cache-v53`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
 | 로컬 테스트 서버 | `python3 server.py` → `http://localhost:8080` (같은 Wi-Fi 기기용 IP 자동 표시) | `server.py` |
 | 기술 스택 | HTML5 + Vanilla JS + Tailwind CSS(v3.4.19, 미리 만든 `tailwind.css`) + Supabase + Web Audio API(체크 효과음만) + Service Worker + LocalStorage | |
 
@@ -28,7 +28,7 @@
 | `privacy.html` | 개인정보처리방침 및 서비스 이용약관 페이지 | 로그인 화면(`#auth-overlay`) 및 선생님 프로필 모달에서 연결 (스토어 심사 필수) |
 | `sw.js` | 서비스 워커. HTML은 네트워크 우선, `/icons/`는 캐시 우선 | **HTML 수정 시 버전 +1 필수** |
 | `manifest.json` | PWA 매니페스트 (상대 경로) | |
-| `tailwind.css` + `tailwind.config.js` + `tailwind.input.css` + `package.json` | 화면 스타일. HTML 3개가 `tailwind.css?v=3`을 읽음(예전 CDN 대체, 12-01) | **HTML에서 클래스를 바꾸면 `npm run build:css`로 다시 만들기**(처음 한 번 `npm install`, `node_modules/`는 커밋 안 함) |
+| `tailwind.css` + `tailwind.config.js` + `tailwind.input.css` + `package.json` | 화면 스타일. HTML 3개가 `tailwind.css?v=4`를 읽음(예전 CDN 대체, 12-01) | **HTML에서 클래스를 바꾸면 `npm run build:css`로 다시 만들기**(처음 한 번 `npm install`, `node_modules/`는 커밋 안 함) |
 | `supabase_schema.sql` | 7개 테이블 + RLS 정책 SQL | **핵심 자산, 삭제 금지**. ⚠️ 4장 참고 |
 | `build_icons.py` + `icons/` | PWA·파비콘 아이콘 생성 스크립트와 결과물 | **핵심 자산, 삭제 금지** |
 | `icon-512.png` (루트) | 예전 카카오 카드 썸네일 (지금은 미사용, 예전 카드 표시용으로 보관) | 512×512 |
@@ -90,7 +90,7 @@
     - **준비물(사용자)**: Xcode 설치 필요(지금 맥은 Command Line Tools만, Android Studio·Node 있음). Apple Developer 연 $99(개인 등록 시 스토어 판매자명이 본명), Google Play $25 1회(2023-11 이후 만든 개인 계정은 테스터 12명이 14일 연속 비공개 테스트해야 정식 출시). 번들 ID(예: `kr.lessonfairy.app`)는 나중에 못 바꾸니 먼저 확정
   - [ ] 3단계: 학부모 계정·아이 프로필·여러 선생님 수업 연결(읽기 전용 권한, 선생님이 공개 항목 선택)
   - [ ] 4단계: 푸시 알림(수업 완료·납부 미리 알림·보강), 선생님 카톡 공유와 중복 방지, 연결 해제
-- [ ] (iOS 출시 시) Apple 로그인: `OAUTH_PROVIDERS`의 `apple` 줄 주석 해제 + Apple Developer/Supabase 설정.
+- [ ] **Apple 로그인 (12-02 사용자 결정: 웹 + 앱 모두, Apple Developer 개인 가입 예정)**: 코드 준비 완료(v53, 버튼 숨김). 남은 것: ① (사용자) Apple Developer 가입·승인 → 번들 ID 확정(`kr.lessonfairy.app` 후보) → App ID·Services ID(`kr.lessonfairy.web`) 만들기 → Supabase Apple Provider 켜기(Client IDs 웹 ID 먼저, Secret Key 비움) — 순서는 `docs/social_login_setup.md` ⑤ ② (에이전트) `APPLE_SERVICES_ID` 넣고 배포 → 실사이트 확인 ③ 앱스토어 제출 전: 탈퇴 시 Apple 토큰 철회 서버 함수(`.p8` 키, Edge Function), 아이폰 네이티브 Apple 로그인, 카톡 인앱에서 팝업 확인
 - [x] **⑪ '오늘'을 실제 날짜로 바꾼 뒤 남은 날짜 관련 결정 (2026-11-27, v38)**:
   - **12-01 사용자 결정(Orca 1회차, 모두 추천안)**: ① '오늘 총 누적'은 오늘(한국 날짜) 기록만, 타임라인은 날짜별로 묶어 최근 7일 ② 예시 데이터는 처음 만드는 순간의 한국 날짜로 옮김(기존 계정 데이터는 그대로) ③ 학부모 '다음 수업'은 한국 날짜 오늘 이후 '예정'만(운영 DB SQL 실행 필요, 승인 후) ④ 옛 시각 보정 안 함 → **12-01 구현·운영 DB 반영 완료(v46)**
   - [x] 학생 마이 연습실 '오늘 총 누적 연습량'·타임라인이 날짜 구분 없이 **모든 날의 연습 기록을 합침**(`renderPracticeSessionsTimeline`). 예전엔 모든 기록이 11/06이라 티가 안 났음. 오늘 것만 보일지, 날짜별로 묶어 보일지 기획 결정 필요.
@@ -132,6 +132,7 @@
 
 | 날짜 | 내용 |
 | :--- | :--- |
+| 2026-12-02 | **Apple 로그인 코드 준비**(Claude, 캐시 `v53`, `tailwind.css?v=4`). 사용자 결정: 웹+앱 모두, Apple Developer 개인 가입 예정(아직 미가입). 방식: Supabase OAuth 대신 **Sign in with Apple JS(팝업) → `signInWithIdToken`** — OAuth는 비밀 키 6개월 갱신이 필요하고 이름도 안 줌(Supabase 문서 확인). 아이폰 앱도 같은 경로 예정. `index.html`: `APPLE_SERVICES_ID`(빈 값이면 버튼 숨김), Apple 버튼('Apple로 계속하기', 검은 버튼+로고), Apple JS는 버튼이 보일 때만 미리 불러오고 일회용 번호(nonce, Apple엔 SHA-256 값·Supabase엔 원래 값)를 미리 만들어 팝업 차단 방지(`prepareAppleLogin`·`handleAppleLogin`), 첫 로그인 때 받은 이름을 `updateUser`로 `full_name` 저장(`formatAppleFullName`: 한글은 성+이름). 이름 없는 로그인은 예시 이름 '김민주' 대신 **'담당'**(→ '담당 선생님')으로, 이름 입력 강요 안 함(Apple 심사 기준). 로그인 화면 아래 안내 문구 '카카오·Google' → '소셜'. `privacy.html`: Apple 로그인 수집 항목·Apple Inc.(미국) 위탁·Apple 로그인 도구 추가. 설정 안내 `docs/social_login_setup.md` ⑤. 확인(로컬, 임시로 ID 넣어 본 뒤 되돌림): 버튼 표시·Apple JS 로드·nonce 준비·이름 형식·'담당' 기본 이름(이름 있는 계정·직접 바꾼 이름은 유지), 빈 ID에서는 버튼 숨김·카카오/구글 그대로. 실제 Apple 로그인은 Apple 설정 뒤 실사이트에서 확인 필요 |
 | 2026-12-02 | **앱스토어 반려 자주 나오는 20개 항목 점검 후 수정**(Claude, 캐시 `v52`, `tailwind.css?v=3`). 점검 결과 방침·약관·동의·최소 수집·탈퇴·글꼴 이용권·광고 메일 없음 등은 이미 충족. 수정 4건: ① **예시 수강생 표시**: 가입 직후 들어 있는 예시 학생(`s1~s4`, 이름이 원래 예시 이름 그대로일 때만 — 이름을 바꿔 실제로 쓰면 예시에서 빠짐, `SAMPLE_STUDENT_NAMES`·`isSampleStudent`) 카드에 '예시' 배지, 메인 위에 안내 띠(`#sample-data-banner`)와 **[예시 데이터 지우기]**(`clearSampleData`). 학생 삭제 로직을 `purgeStudents(ids)`로 묶어 `deleteStudent`와 함께 씀(기기+클라우드, 딸린 일정·노트·연습·질문·학부모 링크·공유 리포트). ② **화면 확대 허용**: `index.html`·`share.html` viewport에서 `maximum-scale=1, user-scalable=no` 제거. 아이폰 입력칸 자동 확대 방지로 iOS 폭 767px 이하에서만 입력 글자 16px(`index.html` `<style>`). ③ **글자 대비**: `text-slate-400`은 이미 `body .text-slate-400 { color:#64748b }`로 보강돼 있었음(점검 때 놓침). 추가로 캘린더 '수업 없음' slate-300→400, `text-[9px]` 6곳→10px. ④ **외부 SDK**: Supabase `@2`(배포처가 바꾸면 그대로 바뀜) → `@2.120.0/dist/umd/supabase.js`(당시 `@2`가 가리키던 같은 버전) 고정 + `integrity` sha384, 카카오 2.7.2에도 `integrity`(카카오 공식 값과 일치). 버전 올릴 때 sha384 다시 계산. 보호책임자 표기('레슨요정 운영자')는 12-01 사용자 결정이라 그대로 둠. 확인: 로컬 8080에서 SDK 두 개 정상 로드·콘솔 오류 없음, 예시 4명 배지·안내 띠, 지우기 시 예시 3명과 딸린 기록만 삭제(이름 바꾼 학생·직접 등록 학생 유지)·안내 띠 사라짐, 휴대폰 375px 화면 확인. **12-02 푸시·배포(`d184c18`)**: 실사이트 `sw.js` v52 확인, `lessonfairy.kr`에서 SDK 두 개(확인값 포함) 정상·콘솔 오류 없음·안내 띠 표시. **12-02 어사이드로 실사이트 확인 완료**: Google 계정 'JUNO.L 선생님'(11-30 가입, 예시 4명만 있던 계정)에서 [예시 데이터 지우기] → 확인창 문구 정상, 클라우드 학생 4→0·수업 6→0·노트 3→0·질문 4→0·연습 4→0·연습기록 3→0, 새로고침·새 탭에서도 예시가 다시 생기지 않음(빈 상태 유지, '동기화됨') |
 | 2026-12-01 | **T4 로컬 브라우저 QA 및 발견 사항 7건 수정(안티그래비티)**: `http://localhost:8080`에서 휴대폰(`375×812`)·데스크톱(`1280×800`) 17개 화면(로그인/하위 화면, 4개 탭, 6종 모달, `privacy.html`, 실제 학부모 고정 링크 `share.html?p=...`) 점검 → 보고서 `docs/qa/2026-12-01_batch1_qa.md`(막힘 0·불편 1·사소 6, 콘솔/네트워크 오류 0, 기존 계정 11월 예시 데이터 보존 정상). 이어서 사용자 요청으로 7건 모두 수정: ① 회원가입 하위 화면 상단 로고·배지 잘림(`#auth-overlay` `items-start` + 카드 `my-auto`) ②~⑤ 375px 줄바꿈 4건(`#calendar-view-badge`, 노트 과제 `연습:/루틴:`, 마이 연습실 질문 카테고리 칩·`selectQuestionCategory`, 수강료 골든타임 모달 학생 이름·과목 배지에 `shrink-0`/`whitespace-nowrap`/`flex-wrap` 보강) ⑥ `privacy.html` `#privacy`·`#terms` 고정 헤더 여백(`scroll-mt-20`) 및 외부 스크립트 안내에서 로컬 전환된 `Tailwind CSS` 문구 정리 ⑦ 첫 방문 후 새로고침·OAuth 복귀 시에도 새 계정 시드 리베이스가 유지되도록 `fairy_fresh_demo_seed_v1` 플래그 보완(`markDemoSeedModified`). `npm run build:css`로 `tailwind.css` 재빌드, 캐시 `v47` |
 | 2026-12-01 | **Codex를 OpenAI API 키 로그인으로 전환**(사용자가 직접 `codex login --with-api-key` 실행, 학교에서 받은 $80 크레딧, 12-04 금요일 발표 전까지 사용 예정). 확인: `codex login status` API key, Orca 계정 화면도 api-key, 짧은 실제 요청 응답 OK(가장 짧은 요청도 약 1.5만 토큰). 사용자가 `~/.npm` 권한 복구(`sudo chown`), Orca 레슨요정 설정 스크립트 `npm install` 저장(새 작업 공간마다 실행). 1회차 지시문 역할 재분배: Codex가 T1 날짜 수정 + T5 앱 포장 계획서(부록 C)를 동시에, Claude는 결정·리뷰·T3 SQL·병합 |

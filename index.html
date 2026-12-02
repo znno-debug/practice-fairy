@@ -56,7 +56,7 @@
     }
   </style>
   <!-- Tailwind CSS: 미리 만든 파일 (원본 tailwind.input.css + tailwind.config.js → npm run build:css). 직접 만든 <style>보다 뒤에 둬서 예전 CDN과 같은 우선순위 -->
-  <link rel="stylesheet" href="tailwind.css?v=3">
+  <link rel="stylesheet" href="tailwind.css?v=4">
 </head>
 
 <body class="bg-slate-50 text-slate-900 min-h-screen pb-32 md:pb-12">
@@ -173,7 +173,7 @@
         </button>
         <p id="auth-about" class="text-[11px] text-slate-400 leading-relaxed px-2">
           레슨요정은 1:1 레슨 선생님이 수업 일정·출결·수강료·레슨노트를 관리하고, 학부모에게 카카오톡으로 레슨 리포트를 보내는 서비스입니다.
-          카카오·Google 로그인 정보(이름·이메일·프로필 사진)는 회원 확인과 프로필 표시에만 사용합니다.
+          소셜 로그인 정보(이름·이메일·프로필 사진)는 회원 확인과 프로필 표시에만 사용합니다.
         </p>
         <div class="text-[11px] text-slate-400">
           <a href="privacy.html" target="_blank" rel="noopener" class="hover:text-slate-600 underline">개인정보처리방침 및 이용약관</a>
@@ -2826,15 +2826,25 @@
     // ================= 소셜 로그인 (Supabase OAuth) =================
     // 새 로그인 수단은 이 배열에 한 줄만 추가하면 버튼과 로그인 처리가 함께 생깁니다.
     // (Supabase Dashboard > Authentication > Providers에서 해당 Provider도 켜야 합니다.)
+    // ================= 🍎 Apple 로그인 설정 =================
+    // 웹은 Apple 공식 로그인 도구(Sign in with Apple JS)로 Apple 인증 토큰을 받아 Supabase signInWithIdToken으로 로그인한다.
+    // (Supabase 'OAuth' 방식은 비밀 키를 6개월마다 새로 만들어야 하고 이름도 받지 못해서 쓰지 않음. 나중에 아이폰 앱도 같은 signInWithIdToken 경로를 쓴다.)
+    // Apple Developer > Identifiers > Services IDs에서 만든 ID를 넣으면 로그인 화면에 Apple 버튼이 나타난다. 비어 있으면 버튼을 숨긴다.
+    // 설정 순서: docs/social_login_setup.md 'Apple 로그인' 절
+    const APPLE_SERVICES_ID = ''; // 예: 'kr.lessonfairy.web'
+    const APPLE_JS_SDK_URL = 'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/ko_KR/appleid.auth.js';
+    const APPLE_LOGO_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" class="inline-block -mt-0.5"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>';
+
     const OAUTH_PROVIDERS = [
       { id: 'kakao', label: '카카오로 시작하기', icon: '💬', className: 'bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] border-[#FEE500]' },
       { id: 'google', label: 'Google로 시작하기', icon: 'G', className: 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300', queryParams: { prompt: 'select_account' } },
-      // { id: 'apple', label: 'Apple로 시작하기', icon: '', className: 'bg-black hover:bg-slate-800 text-white border-black' },
+      // Apple 버튼 문구는 Apple 규정 문구('Apple로 계속하기') 중 하나를 쓴다.
+      { id: 'apple', label: 'Apple로 계속하기', icon: APPLE_LOGO_SVG, className: 'bg-black hover:bg-slate-800 text-white border-black', enabled: () => !!APPLE_SERVICES_ID },
     ];
 
     function getOAuthProviderLabel(providerId) {
       const p = OAUTH_PROVIDERS.find(x => x.id === providerId);
-      return p ? p.label.replace('로 시작하기', '') : providerId;
+      return p ? p.label.replace(/로 (시작|계속)하기$/, '') : providerId;
     }
 
     // 최근 로그인 방법 기억 (kakao / google / email) → 다음 방문 때 해당 버튼에 '최근 로그인' 표시
@@ -2899,7 +2909,7 @@
       const wrap = document.getElementById('auth-social-buttons');
       if (!wrap) return;
       wrap.innerHTML = '';
-      OAUTH_PROVIDERS.forEach(p => {
+      OAUTH_PROVIDERS.filter(p => !p.enabled || p.enabled()).forEach(p => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.id = `auth-oauth-${p.id}`;
@@ -2910,9 +2920,120 @@
           btn.classList.add('relative');
           btn.insertAdjacentHTML('beforeend', '<span class="absolute -top-2 right-3 px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold shadow-sm">최근 로그인</span>');
         }
-        btn.onclick = () => handleOAuthLogin(p.id);
+        btn.onclick = () => (p.id === 'apple' ? handleAppleLogin() : handleOAuthLogin(p.id));
         wrap.appendChild(btn);
       });
+      // Apple 로그인 창은 버튼을 누른 그 순간에 열려야 브라우저가 막지 않으므로, 도구와 일회용 번호(nonce)를 미리 준비해 둔다.
+      if (APPLE_SERVICES_ID) prepareAppleLogin().catch(err => console.warn('[Apple 로그인 준비 실패]', err));
+    }
+
+    // ---------- Apple 로그인 (Sign in with Apple JS → Supabase signInWithIdToken) ----------
+    let appleLoginPrep = null; // { rawNonce } — 한 번 쓰면 버린다
+
+    function loadAppleJsSdk() {
+      if (window.AppleID?.auth) return Promise.resolve();
+      if (!loadAppleJsSdk.promise) {
+        loadAppleJsSdk.promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = APPLE_JS_SDK_URL;
+          script.async = true;
+          script.onload = () => resolve();
+          script.onerror = () => { loadAppleJsSdk.promise = null; reject(new Error('Apple 로그인 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.')); };
+          document.head.appendChild(script);
+        });
+      }
+      return loadAppleJsSdk.promise;
+    }
+
+    function randomHex(byteLength) {
+      const bytes = crypto.getRandomValues(new Uint8Array(byteLength));
+      return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function sha256Hex(text) {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Apple에는 일회용 번호의 SHA-256 값을, Supabase에는 원래 번호를 보낸다(토큰 재사용 방지).
+    async function prepareAppleLogin() {
+      await loadAppleJsSdk();
+      const rawNonce = randomHex(32);
+      window.AppleID.auth.init({
+        clientId: APPLE_SERVICES_ID,
+        scope: 'name email',
+        redirectURI: `${window.location.origin}/`,
+        state: randomHex(16),
+        nonce: await sha256Hex(rawNonce),
+        usePopup: true
+      });
+      appleLoginPrep = { rawNonce };
+    }
+
+    // Apple은 이름을 처음 허락할 때 한 번만 준다. 한글 이름은 '성+이름' 붙여서, 그 밖에는 '이름 성'으로.
+    function formatAppleFullName(name) {
+      const first = (name?.firstName || '').trim();
+      const last = (name?.lastName || '').trim();
+      if (!first && !last) return '';
+      const isHangul = /^[가-힣]*$/.test(first + last);
+      return isHangul ? `${last}${first}` : [first, last].filter(Boolean).join(' ');
+    }
+
+    async function handleAppleLogin() {
+      const alertBox = document.getElementById('auth-alert-box');
+      if (alertBox) alertBox.classList.add('hidden');
+      if (!window.supabase) {
+        showAuthAlert('Supabase 인증 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로고침해 주세요.', 'error');
+        return;
+      }
+      if (!supabaseClient) supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      if (!appleLoginPrep) {
+        // 미리 준비가 안 됐으면 지금 준비한다(이 경우 브라우저가 로그인 창을 막으면 한 번 더 누르면 된다).
+        try { await prepareAppleLogin(); } catch (err) {
+          showAuthAlert(err.message || String(err), 'error');
+          return;
+        }
+      }
+      const { rawNonce } = appleLoginPrep;
+      appleLoginPrep = null;
+
+      markPendingLoginMethod('apple');
+      const btn = document.getElementById('auth-oauth-apple');
+      const labelEl = btn?.querySelector('.oauth-label');
+      document.querySelectorAll('#auth-social-buttons button').forEach(b => { b.disabled = true; });
+      if (labelEl) labelEl.innerText = 'Apple 로그인 창에서 진행해 주세요...';
+
+      try {
+        const res = await window.AppleID.auth.signIn();
+        const idToken = res?.authorization?.id_token;
+        if (!idToken) throw new Error('Apple 로그인 정보를 받지 못했습니다.');
+        const { data, error } = await supabaseClient.auth.signInWithIdToken({ provider: 'apple', token: idToken, nonce: rawNonce });
+        if (error) throw error;
+        let session = data?.session;
+        if (!session?.user) throw new Error('로그인 세션을 생성하지 못했습니다.');
+
+        const fullName = formatAppleFullName(res?.user?.name);
+        if (fullName && !getAuthDisplayName(session.user)) {
+          const { data: updated, error: nameErr } = await supabaseClient.auth.updateUser({ data: { full_name: fullName } });
+          if (nameErr) console.warn('[Apple 이름 저장 실패]', nameErr);
+          else if (updated?.user) session = { ...session, user: updated.user };
+        }
+
+        if (!(await onAuthSessionEstablished(session))) return;
+        showToast('Apple 계정으로 로그인되었습니다! 🧚‍♀️');
+      } catch (err) {
+        const code = err?.error || err?.message || String(err);
+        if (code === 'popup_closed_by_user' || code === 'user_cancelled_authorize') {
+          showAuthAlert('Apple 로그인이 취소되었습니다. 다시 시도해 주세요.', 'error');
+        } else {
+          console.error('[Apple 로그인 실패 상세]:', err);
+          const errText = translateOAuthError(code, 'Apple');
+          showAuthAlert(errText, 'error');
+          showToast(errText);
+        }
+      } finally {
+        renderSocialLoginButtons();
+      }
     }
 
     // 카카오/구글 화면에서 '뒤로 가기'로 돌아오면 브라우저가 페이지를 그대로 복원(bfcache)해서
@@ -3036,6 +3157,11 @@
       if (metaName && prof.name === defaultTeacherProfile.name && metaName !== prof.name) {
         prof.name = metaName;
         if (!prof.accountHolder || prof.accountHolder === defaultTeacherProfile.accountHolder) prof.accountHolder = metaName;
+        changed = true;
+      } else if (!metaName && prof.name === defaultTeacherProfile.name) {
+        // 이름을 주지 않은 로그인(예: Apple 재로그인)에서 예시 이름 '김민주'가 실제 선생님 이름처럼 보이지 않게 한다.
+        // '담당 선생님입니다'처럼 자연스럽게 읽히는 말로 두고, 프로필에서 언제든 바꿀 수 있다(이름 입력을 강요하지 않음 — Apple 심사 기준).
+        prof.name = '담당';
         changed = true;
       }
       if (metaAvatar && (!prof.avatarUrl || prof.avatarUrl === defaultTeacherProfile.avatarUrl)) {

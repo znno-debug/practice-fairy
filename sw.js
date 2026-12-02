@@ -1,11 +1,11 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v52.0.0 (심사 대비: 예시 데이터 표시·지우기, 화면 확대 허용, SDK 버전 고정)
-const CACHE_NAME = 'fairy-cache-v52';
+// 레슨요정 (Lesson Fairy) Service Worker - v53.0.0 (Apple 로그인 준비: Services ID 넣기 전까지 버튼 숨김, 이름 없는 계정 기본 이름)
+const CACHE_NAME = 'fairy-cache-v53';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './share.html',
   './privacy.html',
-  './tailwind.css?v=3',
+  './tailwind.css?v=4',
   './manifest.json',
   './icon-512.png',
   './icons/icon-192.png',
