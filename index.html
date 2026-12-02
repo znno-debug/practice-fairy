@@ -382,7 +382,7 @@
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
           <div class="text-xs text-slate-500 font-medium">이번 달 총 수업</div>
           <div class="mt-1 flex items-baseline space-x-1">
-            <span class="text-2xl font-bold text-slate-900" id="stat-month-total">28</span>
+            <span class="text-2xl font-bold text-slate-900" id="stat-month-total">0</span>
             <span class="text-xs text-slate-500">회</span>
           </div>
           <div class="mt-2 text-xs text-slate-500" id="stat-month-rate">진행률 78% 달성</div>
@@ -4202,7 +4202,7 @@
 
       const statMonthTotalEl = document.getElementById('stat-month-total');
       const statMonthRateEl = document.getElementById('stat-month-rate');
-      if (statMonthTotalEl) statMonthTotalEl.innerText = monthTotal || 28;
+      if (statMonthTotalEl) statMonthTotalEl.innerText = monthTotal;
       if (statMonthRateEl) statMonthRateEl.innerText = `진행률 ${rate}% (${monthDone}회 완료)`;
 
       // 3. 수강료 골든타임 (잔여 0~1회 학생 수)

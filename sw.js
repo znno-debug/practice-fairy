@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v47.0.0 (QA 7건 수정: 회원가입 상단 잘림·모바일 배지 줄바꿈·약관 여백·시드 플래그 보완)
-const CACHE_NAME = 'fairy-cache-v47';
+// 레슨요정 (Lesson Fairy) Service Worker - v48.0.0 (대시보드 이번 달 총 수업: 0건일 때 가짜 28 대신 0 표시)
+const CACHE_NAME = 'fairy-cache-v48';
 const STATIC_ASSETS = [
   './',
   './index.html',
