@@ -1,11 +1,11 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v54.0.0 (수강료: 빈칸 시작·임의 350,000원 제거, 수강생 정보 수정 기능)
-const CACHE_NAME = 'fairy-cache-v54';
+// 레슨요정 (Lesson Fairy) Service Worker - v55.0.0 (수강료 없는 수업 노트 공유 n_ 링크, tailwind.css?v=5)
+const CACHE_NAME = 'fairy-cache-v55';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './share.html',
   './privacy.html',
-  './tailwind.css?v=4',
+  './tailwind.css?v=5',
   './manifest.json',
   './icon-512.png',
   './icons/icon-192.png',
