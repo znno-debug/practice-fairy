@@ -3446,7 +3446,6 @@
         console.error('로그아웃 오류:', err);
       }
       currentAuthUser = null;
-      localStorage.removeItem(STORAGE_KEY_SHARE_KINDS);
       updateAuthHeaderUI(null);
       setCloudSyncBadge('local', '💾 로컬');
       closeModal('modal-teacher-profile');
