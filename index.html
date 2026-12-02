@@ -58,7 +58,7 @@
     }
   </style>
   <!-- Tailwind CSS: 미리 만든 파일 (원본 tailwind.input.css + tailwind.config.js → npm run build:css). 직접 만든 <style>보다 뒤에 둬서 예전 CDN과 같은 우선순위 -->
-  <link rel="stylesheet" href="tailwind.css?v=8">
+  <link rel="stylesheet" href="tailwind.css?v=9">
 </head>
 
 <body class="bg-slate-50 text-slate-900 min-h-screen pb-32 md:pb-12">
@@ -610,13 +610,13 @@
 
     <!-- 3. 수강생 & 수강권 관리 탭 -->
     <section id="view-students" class="hidden space-y-6">
-      <div class="flex items-center justify-between">
-        <div>
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
           <h2 class="text-xl font-bold text-slate-900">수강생 & 수강권 관리</h2>
           <p class="text-xs text-slate-500 mt-0.5">성인 취미반부터 학생까지 진도 상태, 수업 요일 및 잔여 횟수를 관리합니다.</p>
         </div>
         <button onclick="openStudentModal()"
-          class="px-3.5 py-2 text-xs font-semibold bg-brand-500 hover:bg-brand-600 text-white rounded-lg transition flex items-center space-x-1 cursor-pointer">
+          class="shrink-0 whitespace-nowrap min-h-[40px] px-3.5 py-2 text-xs font-bold bg-brand-500 hover:bg-brand-600 text-white rounded-xl transition flex items-center gap-1 cursor-pointer">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
@@ -1226,6 +1226,13 @@
           </div>
         </div>
 
+        <!-- 과목이 여러 개인 수강생: 오늘 수업 과목 고르기 -->
+        <div id="note-subject-row" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 mb-1" for="form-note-subject">오늘 수업 과목</label>
+          <select id="form-note-subject"
+            class="h-[42px] w-full text-sm border border-slate-200 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none"></select>
+        </div>
+
         <!-- 학생/수강생이 연습 중 남긴 질문 알림 배너 (선생님 수업 준비 도움) -->
         <div id="note-pending-question-banner"
           class="hidden p-3 bg-purple-50 rounded-xl border border-purple-200 text-xs text-purple-900 space-y-1">
@@ -1434,17 +1441,14 @@
         </div>
 
         <!-- 기본 정보 -->
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">선생님 성함 *</label>
-            <input type="text" id="prof-name" required placeholder="예: 김민주"
-              class="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">지도 분야 *</label>
-            <input type="text" id="prof-subject" required placeholder="예: 피아노 클래식/취미"
-              class="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
-          </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" for="prof-name">선생님 성함 *</label>
+          <input type="text" id="prof-name" required placeholder="예: 김민주"
+            class="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+        </div>
+        <div>
+          <span class="block text-xs font-bold text-slate-700 mb-1" id="label-prof-subject">지도 분야 * <span class="font-normal text-slate-500">(여러 개 고를 수 있어요)</span></span>
+          <div id="prof-subject-picker" role="group" aria-labelledby="label-prof-subject" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <div>
@@ -1459,70 +1463,48 @@
             class="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
         </div>
 
-        <!-- 수강료 입금 계좌 정보 (핵심) -->
+        <!-- 수강료 입금 계좌 정보 (핵심) — 여러 개 등록 가능, 첫 번째가 대표 계좌 -->
         <div class="p-4 bg-brand-50/60 rounded-xl border border-brand-100 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-brand-900 flex items-center">
-              💳 수강료/레슨비 입금 계좌
-            </span>
-            <span class="text-[11px] text-brand-600 font-semibold">수강생/학부모에게 원클릭 복사 제공</span>
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <span class="text-xs font-bold text-brand-900">💳 수강료/레슨비 입금 계좌</span>
+            <span class="text-[11px] text-brand-600 font-semibold">대표 계좌가 안내문·리포트에 들어가요</span>
           </div>
-
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">은행명</label>
-              <select id="prof-bank-name"
-                class="w-full text-xs border border-slate-200 rounded-lg p-2 bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                <option value="카카오뱅크">카카오뱅크</option>
-                <option value="토스뱅크">토스뱅크</option>
-                <option value="국민은행">국민은행</option>
-                <option value="신한은행">신한은행</option>
-                <option value="우리은행">우리은행</option>
-                <option value="하나은행">하나은행</option>
-                <option value="농협">NH농협</option>
-                <option value="기업은행">IBK기업</option>
-              </select>
-            </div>
-            <div class="col-span-2">
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">계좌번호 (- 포함 가능)</label>
-              <input type="text" id="prof-account-number" placeholder="예: 3333-01-2345678"
-                class="w-full text-xs border border-slate-200 rounded-lg p-2 bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">예금주 성명</label>
-            <input type="text" id="prof-account-holder" placeholder="예: 김민주" required
-              class="w-full text-xs border border-slate-200 rounded-lg p-2 bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
-          </div>
+          <div id="prof-accounts-list" class="space-y-2"></div>
+          <button type="button" id="btn-add-account" onclick="addTeacherAccountRow()"
+            class="w-full min-h-[40px] py-2 rounded-xl border border-dashed border-brand-300 bg-white/70 hover:bg-white text-xs font-bold text-brand-600 transition">+ 계좌 추가</button>
         </div>
 
-        <!-- 데이터 백업 및 복원 (JSON) -->
+        <!-- 데이터 백업·복원·내보내기 -->
         <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-900 flex items-center space-x-1.5">
-              <span>💾</span>
-              <span>전체 데이터 백업 및 복원 (JSON)</span>
-            </span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-900">💾 데이터 백업 · 내보내기</span>
             <span id="backup-status-summary"
-              class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">로컬
+              class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 whitespace-nowrap">로컬
               저장됨</span>
           </div>
           <p class="text-[11px] text-slate-500 leading-relaxed">
-            모든 데이터(수강생 명단, 출석 기록, 레슨 노트, 연습 체크리스트 등)는 현재 기기의 브라우저(`localStorage`)에 저장됩니다. 기기 변경이나 브라우저 초기화 전에 백업 파일을
-            받아두시면 언제든 복원할 수 있습니다.
+            로그인하면 수강생·출결·레슨 노트가 클라우드에 자동 저장돼요. 혹시 모를 때를 위해 가끔 백업 파일을 받아 두세요.
           </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button type="button" onclick="exportAllDataToJson()"
-              class="py-2.5 px-3 rounded-xl bg-white hover:bg-brand-50 text-slate-800 hover:text-brand-700 border border-slate-200 hover:border-brand-300 text-xs font-bold shadow-2xs transition flex items-center justify-center space-x-1.5 cursor-pointer">
-              <span>📥</span>
-              <span>백업 파일 다운로드 (.json)</span>
+              class="min-h-[44px] py-2.5 px-3 rounded-xl bg-white hover:bg-brand-50 text-slate-800 hover:text-brand-700 border border-slate-200 hover:border-brand-300 text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <span aria-hidden="true">📥</span><span>전체 백업 받기 (복원용 .json)</span>
             </button>
             <button type="button" onclick="triggerBackupRestore()"
-              class="py-2.5 px-3 rounded-xl bg-white hover:bg-indigo-50 text-slate-800 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 text-xs font-bold shadow-2xs transition flex items-center justify-center space-x-1.5 cursor-pointer">
-              <span>📤</span>
-              <span>백업 파일 업로드 복원</span>
+              class="min-h-[44px] py-2.5 px-3 rounded-xl bg-white hover:bg-indigo-50 text-slate-800 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <span aria-hidden="true">📤</span><span>백업 파일로 복원</span>
             </button>
+          </div>
+          <div class="pt-2 border-t border-slate-200 space-y-2">
+            <p class="text-[11px] font-bold text-slate-600">📊 엑셀·구글 시트로 보기 (.csv)</p>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="exportDataToCsv('students')"
+                class="min-h-[44px] px-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-[11px] font-bold text-slate-700 transition">수강생 명단</button>
+              <button type="button" onclick="exportDataToCsv('lessons')"
+                class="min-h-[44px] px-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-[11px] font-bold text-slate-700 transition">수업·출결 기록</button>
+              <button type="button" onclick="exportDataToCsv('notes')"
+                class="min-h-[44px] px-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-[11px] font-bold text-slate-700 transition">레슨 노트</button>
+            </div>
           </div>
         </div>
 
@@ -1598,24 +1580,16 @@
           <input type="text" id="form-stud-name" placeholder="예: 이지우" required
             class="w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">수강 과목</label>
-            <select id="form-stud-subject"
-              class="w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
-              <option value="피아노">피아노</option>
-              <option value="바이올린">바이올린</option>
-              <option value="보컬">보컬</option>
-              <option value="첼로">첼로</option>
-              <option value="플루트">플루트</option>
-              <option value="미술">미술/드로잉</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1" id="label-stud-grade">학년/구분</label>
-            <input type="text" id="form-stud-grade" placeholder="예: 초등학교 3학년"
-              class="w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
-          </div>
+        <div>
+          <span class="block text-xs font-bold text-slate-700 mb-1" id="label-stud-subject">수강 과목 * <span class="font-normal text-slate-500">(여러 개 고를 수 있어요)</span></span>
+          <div id="form-stud-subject-picker" role="group" aria-labelledby="label-stud-subject" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" id="label-stud-grade" for="form-stud-grade-select">학년/구분</label>
+          <select id="form-stud-grade-select" onchange="handleGradeSelectChange()"
+            class="w-full text-sm border border-slate-200 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none"></select>
+          <input type="text" id="form-stud-grade" placeholder="직접 입력 (예: 홈스쿨링 4학년)" aria-label="학년/구분 직접 입력"
+            class="hidden mt-2 w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
         </div>
 
         <!-- 수강권 회차 선택 (4 / 8 / 12회 + 직접 입력) -->
@@ -1771,10 +1745,12 @@
         </div>
         <div
           class="text-[11px] text-slate-600 bg-white/85 rounded-xl p-2.5 border border-amber-100 flex items-center justify-between">
-          <span class="truncate">🏦 입금 계좌: <strong class="text-slate-800 font-semibold" id="gold-bank-info">-</strong></span>
+          <span class="min-w-0 break-all">🏦 입금 계좌: <strong class="text-slate-800 font-semibold" id="gold-bank-info">-</strong></span>
           <button type="button" onclick="copyGoldAccountOnly()"
             class="text-[11px] text-brand-600 font-bold hover:underline shrink-0 ml-2">계좌복사</button>
         </div>
+        <select id="gold-account-select" onchange="handleGoldAccountChange()" aria-label="안내문에 넣을 입금 계좌"
+          class="hidden w-full text-xs border border-amber-200 rounded-xl p-2.5 bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none"></select>
       </div>
 
       <!-- 카카오톡 발송 메시지 미리보기 -->
@@ -1817,7 +1793,7 @@
 
   <!-- ================= PWA 홈 화면 설치 플로팅 배너 ================= -->
   <div id="pwa-floating-banner"
-    class="hidden fixed bottom-20 md:bottom-6 left-4 right-4 max-w-md mx-auto z-50 bg-slate-900/95 text-white p-3 rounded-2xl shadow-2xl backdrop-blur-md flex items-center justify-between border border-slate-700 animate-in fade-in slide-in-from-bottom duration-300">
+    class="hidden fixed bottom-20 md:bottom-6 left-4 right-4 max-w-md mx-auto z-40 bg-slate-900/95 text-white p-3 rounded-2xl shadow-2xl backdrop-blur-md flex items-center justify-between border border-slate-700 animate-in fade-in slide-in-from-bottom duration-300">
     <div class="flex items-center space-x-3 overflow-hidden cursor-pointer" role="button" tabindex="0" onclick="triggerPwaInstall()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();triggerPwaInstall();}">
       <img src="icons/icon-192.png" alt="레슨요정" class="w-10 h-10 rounded-xl shadow-md flex-shrink-0">
       <div class="truncate">
@@ -3628,9 +3604,10 @@
 
     // ================= ☁️ Supabase 7개 테이블 유저별(user_id) 실시간 동기화 엔진 =================
     let lastCloudErrorMsg = '';
+    let teacherAccountsColumnMissing = false;
 
     const SUPABASE_TABLE_COLUMNS = {
-      [STORAGE_KEY_TEACHER]: ['id', 'user_id', 'name', 'subject', 'phone', 'bio', 'bankName', 'accountNumber', 'accountHolder', 'avatarUrl', 'updated_at'],
+      [STORAGE_KEY_TEACHER]: ['id', 'user_id', 'name', 'subject', 'phone', 'bio', 'bankName', 'accountNumber', 'accountHolder', 'accounts', 'avatarUrl', 'updated_at'],
       [STORAGE_KEY_STUDENTS]: ['id', 'user_id', 'type', 'name', 'subject', 'grade', 'totalPass', 'usedPass', 'fee', 'phone', 'schedule', 'currentPiece', 'updated_at'],
       [STORAGE_KEY_LESSONS]: ['id', 'user_id', 'studentId', 'date', 'time', 'type', 'status', 'sessionNum', 'makeupResolved', 'updated_at'],
       [STORAGE_KEY_NOTES]: ['id', 'user_id', 'lessonId', 'studentId', 'studentName', 'subject', 'date', 'sessionNum', 'totalPass', 'piece', 'technique', 'badge', 'feedback', 'homework', 'parentMsg', 'youtubeUrl', 'createdAt', 'updated_at'],
@@ -3784,7 +3761,16 @@
             ...data,
             updated_at: nowIso
           });
-          const { error } = await supabaseClient.from(STORAGE_KEY_TEACHER).upsert(row);
+          if (teacherAccountsColumnMissing) delete row.accounts;
+          let { error } = await supabaseClient.from(STORAGE_KEY_TEACHER).upsert(row);
+          // 운영 DB에 'accounts' 칸이 아직 없으면(docs/sql/2026-12-03_teacher_accounts.sql 실행 전) 그 칸만 빼고 다시 저장.
+          // 대표 계좌는 예전 칸(bankName·accountNumber·accountHolder)에 들어가므로 학부모 안내는 그대로 동작한다.
+          if (error && row.accounts !== undefined && /accounts/i.test(`${error.message || ''} ${error.details || ''}`)) {
+            teacherAccountsColumnMissing = true;
+            console.warn('accounts 칸이 없어 대표 계좌만 클라우드에 저장합니다:', error.message);
+            delete row.accounts;
+            ({ error } = await supabaseClient.from(STORAGE_KEY_TEACHER).upsert(row));
+          }
           if (error) throw error;
         } else if (storageKey === STORAGE_KEY_PRACTICE) {
           const rows = dedupeRowsByKey(Object.entries(data || {}).map(([studentId, items]) => ({
@@ -4004,6 +3990,9 @@
         clean.bankName = '';
         clean.accountHolder = '';
       }
+      if (Array.isArray(clean.accounts)) {
+        clean.accounts = clean.accounts.filter(a => a && a.accountNumber !== LEGACY_DEMO_PROFILE.accountNumber);
+      }
       return clean;
     }
 
@@ -4038,35 +4027,361 @@
       if (imgEl && prof.avatarUrl) imgEl.src = prof.avatarUrl;
     }
 
-    function openTeacherProfileModal() {
-      const prof = getTeacherProfile();
+    function fillTeacherProfileForm(prof) {
       document.getElementById('prof-name').value = prof.name || '';
-      document.getElementById('prof-subject').value = prof.subject || '';
+      initChipPicker('prof-subject-picker', prof.subject || '');
       document.getElementById('prof-phone').value = prof.phone || '';
       document.getElementById('prof-bio').value = prof.bio || '';
-      document.getElementById('prof-bank-name').value = prof.bankName || '카카오뱅크';
-      document.getElementById('prof-account-number').value = prof.accountNumber || '';
-      document.getElementById('prof-account-holder').value = prof.accountHolder || '';
+      const accounts = getTeacherAccounts(prof);
+      renderTeacherAccountRows(accounts.length ? accounts : [{ bankName: '카카오뱅크', accountNumber: '', accountHolder: prof.name || '', label: '' }]);
+    }
+
+    function openTeacherProfileModal() {
+      fillTeacherProfileForm(getTeacherProfile());
       updateBackupStatusSummary();
       openModal('modal-teacher-profile');
     }
 
-    function handleSaveTeacherProfile(e) {
+    async function handleSaveTeacherProfile(e) {
       e.preventDefault();
+      const subject = getChipPickerValue('prof-subject-picker');
+      if (!subject) {
+        await appAlert('지도 분야를 하나 이상 골라 주세요.', { title: '지도 분야' });
+        return;
+      }
+      const rows = readTeacherAccountRows();
+      const missingHolder = rows.findIndex(a => a.accountNumber && !a.accountHolder);
+      if (missingHolder >= 0) {
+        await appAlert(`${missingHolder === 0 ? '대표 계좌' : `계좌 ${missingHolder + 1}`}의 예금주 성명을 적어 주세요.`, { title: '예금주 성명' });
+        return;
+      }
+      const accounts = rows.filter(a => a.accountNumber);
+      const primary = accounts[0] || { bankName: '', accountNumber: '', accountHolder: '' };
       const current = getTeacherProfile();
       const updated = {
         ...current,
         name: document.getElementById('prof-name').value.trim(),
-        subject: document.getElementById('prof-subject').value.trim(),
+        subject,
         phone: document.getElementById('prof-phone').value.trim(),
         bio: document.getElementById('prof-bio').value.trim(),
-        bankName: document.getElementById('prof-bank-name').value,
-        accountNumber: document.getElementById('prof-account-number').value.trim(),
-        accountHolder: document.getElementById('prof-account-holder').value.trim(),
+        // 대표 계좌(첫 번째)는 예전 칸에도 그대로 넣는다 → 학부모 링크·리포트·예전 버전 앱이 그대로 읽음
+        bankName: primary.bankName,
+        accountNumber: primary.accountNumber,
+        accountHolder: primary.accountHolder,
+        accounts,
       };
       saveTeacherProfile(updated);
       closeModal('modal-teacher-profile');
       showToast('선생님 프로필 및 입금 계좌 정보가 저장되었습니다! ✨');
+    }
+
+    // ================= 과목 여러 개 고르기 · 학년 목록 · 입금 계좌 여러 개 (2026-12-03) =================
+    // 과목은 예전처럼 글자 한 칸(subject)에 '피아노, 보컬'처럼 쉼표로 이어 저장한다 → DB 변경 없음, 예전 데이터 그대로 읽힘.
+    const SUBJECT_OPTIONS = ['피아노', '기타', '보컬', '드럼', '베이스', '바이올린', '첼로', '플루트', '우쿨렐레', '작곡·미디', '미술'];
+
+    function parseSubjects(value) {
+      const seen = new Set();
+      return String(value || '').split(/\s*[,，]\s*/).map(v => v.trim()).filter(v => v && !seen.has(v) && seen.add(v));
+    }
+
+    // 좁은 자리(캘린더 칸 등)용: '피아노 외 2'
+    function subjectShort(value) {
+      const list = parseSubjects(value);
+      return list.length > 1 ? `${list[0]} 외 ${list.length - 1}` : (list[0] || '');
+    }
+
+    // 노트를 쓸 때 과목: 과목이 여러 개면 노트 창에서 고른 과목, 아니면 그 과목 하나
+    function getNoteSubjectForStudent(student) {
+      const subjects = parseSubjects(student && student.subject);
+      const sel = document.getElementById('form-note-subject');
+      if (subjects.length > 1 && sel && subjects.includes(sel.value)) return sel.value;
+      return subjects[0] || (student && student.subject) || '';
+    }
+
+    const chipPickers = {};
+    const CHIP_ON = 'min-h-[36px] px-3 py-1.5 rounded-full text-xs font-bold border border-brand-500 bg-brand-50 text-brand-700 transition';
+    const CHIP_OFF = 'min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-brand-300 transition';
+
+    function initChipPicker(id, value) {
+      chipPickers[id] = { selected: parseSubjects(value), adding: false };
+      renderChipPicker(id);
+    }
+
+    function getChipPickerValue(id) {
+      return (chipPickers[id] ? chipPickers[id].selected : []).join(', ');
+    }
+
+    function renderChipPicker(id) {
+      const el = document.getElementById(id);
+      const st = chipPickers[id];
+      if (!el || !st) return;
+      const all = [...SUBJECT_OPTIONS, ...st.selected.filter(v => !SUBJECT_OPTIONS.includes(v))];
+      el.innerHTML = all.map(opt => {
+        const on = st.selected.includes(opt);
+        return `<button type="button" role="checkbox" aria-checked="${on}" data-chip="${anEsc(opt)}" class="${on ? CHIP_ON : CHIP_OFF}">${on ? '✓ ' : ''}${anEsc(opt)}</button>`;
+      }).join('') +
+        (st.adding
+          ? `<span class="flex w-full gap-1.5 mt-1"><input type="text" data-chip-input maxlength="20" placeholder="과목 이름 (예: 해금)" aria-label="과목 직접 입력"
+               class="flex-1 min-w-0 text-sm border border-slate-200 rounded-lg p-2 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+             <button type="button" data-chip-confirm class="shrink-0 px-3 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold">추가</button></span>`
+          : `<button type="button" data-chip-add class="min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold border border-dashed border-slate-300 bg-white text-slate-500 hover:border-brand-300 hover:text-brand-600 transition">+ 직접 입력</button>`);
+      if (!el.dataset.bound) {
+        el.dataset.bound = '1';
+        el.addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          const cur = chipPickers[id];
+          if (!btn || !cur) return;
+          if (btn.dataset.chip !== undefined) {
+            const v = btn.dataset.chip;
+            cur.selected = cur.selected.includes(v) ? cur.selected.filter(x => x !== v) : [...cur.selected, v];
+            renderChipPicker(id);
+          } else if (btn.hasAttribute('data-chip-add')) {
+            cur.adding = true;
+            renderChipPicker(id);
+            el.querySelector('[data-chip-input]')?.focus();
+          } else if (btn.hasAttribute('data-chip-confirm')) {
+            addCustomChip(id);
+          }
+        });
+        el.addEventListener('keydown', (e) => {
+          // 입력칸에서 Enter는 폼 저장이 아니라 과목 추가
+          if (e.key === 'Enter' && e.target.matches('[data-chip-input]')) { e.preventDefault(); addCustomChip(id); }
+        });
+      }
+    }
+
+    function addCustomChip(id) {
+      const el = document.getElementById(id);
+      const cur = chipPickers[id];
+      const input = el && el.querySelector('[data-chip-input]');
+      const v = input ? input.value.replace(/[,，]/g, ' ').trim() : '';
+      if (v && !cur.selected.includes(v)) cur.selected.push(v);
+      cur.adding = false;
+      renderChipPicker(id);
+    }
+
+    // 학년/구분: 분류가 통일되도록 목록에서 고르고, 목록에 없으면 '직접 입력'
+    const GRADE_OPTIONS = {
+      child: [
+        ['유아·초등', ['미취학 (유아)', '초등학교 1학년', '초등학교 2학년', '초등학교 3학년', '초등학교 4학년', '초등학교 5학년', '초등학교 6학년']],
+        ['중·고등', ['중학교 1학년', '중학교 2학년', '중학교 3학년', '고등학교 1학년', '고등학교 2학년', '고등학교 3학년', '입시 준비 (재수 등)']]
+      ],
+      adult: [
+        ['성인', ['대학생', '음대 입시', '음대 전공', '직장인 취미', '성인 취미', '시니어 취미', '강사·전문가']]
+      ]
+    };
+    const GRADE_CUSTOM = '__custom';
+
+    function allGradeOptions(type) {
+      return (GRADE_OPTIONS[type] || []).flatMap(([, list]) => list);
+    }
+
+    let pendingGradeValue = null; // 창을 열 때 넣을 값 (null이면 지금 고른 값 유지)
+    function setGradeValue(value) {
+      pendingGradeValue = value || '';
+    }
+
+    function renderGradeOptions(type) {
+      const sel = document.getElementById('form-stud-grade-select');
+      const input = document.getElementById('form-stud-grade');
+      if (!sel || !input) return;
+      // 유형을 바꿀 때는 지금 고른 값을 유지해 보고, 새 목록에 없으면 비운다
+      const current = pendingGradeValue !== null ? pendingGradeValue : getGradeValue();
+      const opts = allGradeOptions(type);
+      sel.innerHTML = `<option value="">선택 안 함</option>` +
+        (GRADE_OPTIONS[type] || []).map(([group, list]) =>
+          `<optgroup label="${anEsc(group)}">${list.map(v => `<option value="${anEsc(v)}">${anEsc(v)}</option>`).join('')}</optgroup>`).join('') +
+        `<option value="${GRADE_CUSTOM}">직접 입력…</option>`;
+      const isOtherTypeValue = current && !opts.includes(current) && allGradeOptions(type === 'adult' ? 'child' : 'adult').includes(current);
+      if (!current || isOtherTypeValue) {
+        sel.value = '';
+        input.value = '';
+      } else if (opts.includes(current)) {
+        sel.value = current;
+        input.value = '';
+      } else {
+        sel.value = GRADE_CUSTOM; // 예전에 직접 적어 둔 값은 그대로 보여 줌
+        input.value = current;
+      }
+      pendingGradeValue = null;
+      handleGradeSelectChange(false);
+    }
+
+    function handleGradeSelectChange(focus = true) {
+      const sel = document.getElementById('form-stud-grade-select');
+      const input = document.getElementById('form-stud-grade');
+      if (!sel || !input) return;
+      const custom = sel.value === GRADE_CUSTOM;
+      input.classList.toggle('hidden', !custom);
+      if (custom && focus) input.focus();
+    }
+
+    function getGradeValue() {
+      const sel = document.getElementById('form-stud-grade-select');
+      const input = document.getElementById('form-stud-grade');
+      if (!sel) return '';
+      return sel.value === GRADE_CUSTOM ? (input ? input.value.trim() : '') : sel.value;
+    }
+
+    // 입금 계좌: accounts 목록(첫 번째 = 대표). 예전 데이터는 bankName·accountNumber·accountHolder 한 개뿐.
+    const BANK_OPTIONS = [
+      ['카카오뱅크', '카카오뱅크'], ['토스뱅크', '토스뱅크'], ['케이뱅크', '케이뱅크'], ['국민은행', '국민은행'], ['신한은행', '신한은행'],
+      ['우리은행', '우리은행'], ['하나은행', '하나은행'], ['농협', 'NH농협'], ['기업은행', 'IBK기업'], ['새마을금고', '새마을금고'],
+      ['우체국', '우체국'], ['신협', '신협'], ['수협', '수협'], ['SC제일은행', 'SC제일'], ['iM뱅크', 'iM뱅크(대구)'],
+      ['부산은행', '부산은행'], ['경남은행', '경남은행'], ['광주은행', '광주은행'], ['전북은행', '전북은행'], ['제주은행', '제주은행'], ['씨티은행', '씨티']
+    ];
+    const MAX_TEACHER_ACCOUNTS = 5;
+
+    function normalizeAccount(a) {
+      return {
+        bankName: String((a && a.bankName) || '').trim(),
+        accountNumber: String((a && a.accountNumber) || '').trim(),
+        accountHolder: String((a && a.accountHolder) || '').trim(),
+        label: String((a && a.label) || '').trim()
+      };
+    }
+
+    function getTeacherAccounts(prof) {
+      if (!prof) return [];
+      let list = Array.isArray(prof.accounts) ? prof.accounts.map(normalizeAccount).filter(a => a.accountNumber) : [];
+      // 예전 버전 앱이 대표 계좌 칸만 바꿨다면 그 값을 대표로 본다
+      const legacy = normalizeAccount(prof);
+      if (legacy.accountNumber && (!list.length || list[0].accountNumber !== legacy.accountNumber || list[0].bankName !== legacy.bankName)) {
+        list = [{ ...legacy, label: (list.find(a => a.accountNumber === legacy.accountNumber) || {}).label || '' },
+          ...list.filter(a => a.accountNumber !== legacy.accountNumber)];
+      }
+      return list;
+    }
+
+    function teacherWithAccount(prof, idx) {
+      const list = getTeacherAccounts(prof);
+      const a = list[idx] || list[0];
+      return a ? { ...prof, bankName: a.bankName, accountNumber: a.accountNumber, accountHolder: a.accountHolder } : prof;
+    }
+
+    function formatAccountShort(a) {
+      return `${a.label ? `[${a.label}] ` : ''}${a.bankName} ${a.accountNumber} (${a.accountHolder || '-'})`;
+    }
+
+    function renderTeacherAccountRows(accounts) {
+      const box = document.getElementById('prof-accounts-list');
+      if (!box) return;
+      const list = accounts.map(normalizeAccount);
+      const field = 'w-full min-w-0 text-xs border border-slate-200 rounded-lg p-2 bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none';
+      box.innerHTML = list.map((a, i) => {
+        const bankOpts = [...BANK_OPTIONS];
+        if (a.bankName && !bankOpts.some(([v]) => v === a.bankName)) bankOpts.push([a.bankName, a.bankName]);
+        return `<div data-acc-row class="p-3 bg-white rounded-xl border ${i === 0 ? 'border-brand-200' : 'border-slate-200'} space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold ${i === 0 ? 'text-brand-700' : 'text-slate-600'}">${i === 0 ? '⭐ 대표 계좌' : `계좌 ${i + 1}`}</span>
+            <span class="flex items-center gap-1">
+              ${i > 0 ? `<button type="button" onclick="makePrimaryTeacherAccount(${i})" class="min-h-[32px] px-2 rounded-lg text-[11px] font-bold text-brand-600 hover:bg-brand-50">대표로</button>` : ''}
+              ${list.length > 1 ? `<button type="button" onclick="removeTeacherAccountRow(${i})" class="min-h-[32px] px-2 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50">삭제</button>` : ''}
+            </span>
+          </div>
+          <div class="grid grid-cols-5 gap-2">
+            <select data-f="bankName" aria-label="은행명" class="col-span-2 ${field}">${bankOpts.map(([v, l]) => `<option value="${anEsc(v)}" ${v === (a.bankName || '카카오뱅크') ? 'selected' : ''}>${anEsc(l)}</option>`).join('')}</select>
+            <input data-f="accountNumber" type="text" inputmode="numeric" aria-label="계좌번호" placeholder="계좌번호 (- 포함 가능)" value="${anEsc(a.accountNumber)}" class="col-span-3 ${field}">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input data-f="accountHolder" type="text" aria-label="예금주 성명" placeholder="예금주 성명" value="${anEsc(a.accountHolder)}" class="${field}">
+            <input data-f="label" type="text" maxlength="10" aria-label="계좌 메모" placeholder="메모 (예: 개인, 학원)" value="${anEsc(a.label)}" class="${field}">
+          </div>
+        </div>`;
+      }).join('');
+      const addBtn = document.getElementById('btn-add-account');
+      if (addBtn) addBtn.classList.toggle('hidden', list.length >= MAX_TEACHER_ACCOUNTS);
+    }
+
+    function readTeacherAccountRows() {
+      return [...document.querySelectorAll('#prof-accounts-list [data-acc-row]')].map(row => normalizeAccount({
+        bankName: row.querySelector('[data-f="bankName"]').value,
+        accountNumber: row.querySelector('[data-f="accountNumber"]').value,
+        accountHolder: row.querySelector('[data-f="accountHolder"]').value,
+        label: row.querySelector('[data-f="label"]').value
+      }));
+    }
+
+    function addTeacherAccountRow() {
+      const rows = readTeacherAccountRows();
+      if (rows.length >= MAX_TEACHER_ACCOUNTS) return;
+      const holder = (rows[0] && rows[0].accountHolder) || document.getElementById('prof-name').value.trim();
+      renderTeacherAccountRows([...rows, { bankName: '카카오뱅크', accountNumber: '', accountHolder: holder, label: '' }]);
+      const inputs = document.querySelectorAll('#prof-accounts-list [data-f="accountNumber"]');
+      inputs[inputs.length - 1]?.focus();
+    }
+
+    function removeTeacherAccountRow(idx) {
+      const rows = readTeacherAccountRows();
+      rows.splice(idx, 1);
+      renderTeacherAccountRows(rows.length ? rows : [{ bankName: '카카오뱅크', accountNumber: '', accountHolder: '', label: '' }]);
+    }
+
+    function makePrimaryTeacherAccount(idx) {
+      const rows = readTeacherAccountRows();
+      const [picked] = rows.splice(idx, 1);
+      renderTeacherAccountRows([picked, ...rows]);
+      showToast('대표 계좌를 바꿨어요. [저장]을 눌러야 반영돼요.');
+    }
+
+    // ================= 엑셀·구글 시트용 CSV 내보내기 =================
+    function csvCell(v) {
+      let str = v === null || v === undefined ? '' : String(v);
+      // 엑셀이 수식으로 실행하지 않도록 =, +, -, @ 로 시작하면 앞에 ' 를 붙인다
+      if (/^[=+\-@\t\r]/.test(str)) str = "'" + str;
+      return /[",\r\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+    }
+
+    function downloadCsvFile(filename, header, rows) {
+      const body = [header, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
+      // 맨 앞 BOM(﻿): 엑셀에서 한글이 깨지지 않게
+      const blob = new Blob(['﻿' + body], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportDataToCsv(kind) {
+      try {
+        const today = getKoreaDateStrFromTimestamp(new Date().toISOString());
+        const students = getStudents();
+        const byId = Object.fromEntries(students.map(s => [s.id, s]));
+        let label, header, rows;
+        if (kind === 'students') {
+          label = '수강생명단';
+          header = ['이름', '구분', '수강 과목', '학년/구분', '총 회차', '진행 회차', '남은 회차', '수강료(원)', '카톡 연락처', '레슨 요일·시간', '현재 연습곡'];
+          rows = students.map(s => [s.name, s.type === 'adult' ? '성인' : '학생', s.subject, s.grade, s.totalPass, s.usedPass || 0,
+            Math.max(0, (Number(s.totalPass) || 0) - (Number(s.usedPass) || 0)), getStudentFee(s) || '', s.phone, s.schedule, s.currentPiece]);
+        } else if (kind === 'lessons') {
+          label = '수업출결기록';
+          header = ['날짜', '시간', '수강생', '수강 과목', '출결', '회차', '보강 처리'];
+          rows = [...getLessons()].sort((a, b) => `${a.date} ${a.time || ''}`.localeCompare(`${b.date} ${b.time || ''}`)).map(l => {
+            const st = byId[l.studentId];
+            return [l.date, l.time, st ? st.name : '(삭제된 수강생)', st ? st.subject : '', l.status, l.sessionNum || '',
+              l.status === '결석' ? (l.makeupResolved ? '완료' : '대기') : ''];
+          });
+        } else {
+          label = '레슨노트';
+          header = ['날짜', '수강생', '과목', '회차', '총 회차', '연습곡', '테크닉', '칭찬 뱃지', '선생님 코멘트', '연습 과제', '학부모 인사말', '영상 링크'];
+          rows = [...getNotes()].sort((a, b) => String(a.date).localeCompare(String(b.date))).map(n => [
+            n.date, n.studentName || (byId[n.studentId] || {}).name || '', n.subject, n.sessionNum, n.totalPass, n.piece, n.technique,
+            n.badge, n.feedback, n.homework, n.parentMsg, n.youtubeUrl]);
+        }
+        if (!rows.length) {
+          showToast('내보낼 기록이 아직 없어요.');
+          return;
+        }
+        downloadCsvFile(`레슨요정_${label}_${today}.csv`, header, rows);
+        showToast(`📊 ${label.replace(/(명단|기록|노트)$/, ' $1')} ${rows.length}건을 엑셀용 파일로 받았어요.`);
+      } catch (err) {
+        console.error('CSV export error:', err);
+        appAlert('엑셀용 파일을 만드는 중 문제가 생겼어요. 다시 시도해 주세요.');
+      }
     }
 
     // ================= 데이터 백업(JSON 다운로드) 및 복원(JSON 업로드) =================
@@ -4207,14 +4522,7 @@
           // 만약 설정 모달이 열려 있으면 입력 폼 값도 갱신
           const modalProf = document.getElementById('modal-teacher-profile');
           if (modalProf && !modalProf.classList.contains('hidden')) {
-            const prof = getTeacherProfile();
-            document.getElementById('prof-name').value = prof.name || '';
-            document.getElementById('prof-subject').value = prof.subject || '';
-            document.getElementById('prof-phone').value = prof.phone || '';
-            document.getElementById('prof-bio').value = prof.bio || '';
-            document.getElementById('prof-bank-name').value = prof.bankName || '카카오뱅크';
-            document.getElementById('prof-account-number').value = prof.accountNumber || '';
-            document.getElementById('prof-account-holder').value = prof.accountHolder || '';
+            fillTeacherProfileForm(getTeacherProfile());
           }
 
           showToast('백업 파일에서 모든 데이터가 성공적으로 복원되었습니다! 🎉');
@@ -4289,6 +4597,8 @@
 
     // ================= 설문 1순위 피드백: 수강료 골든타임 & 카카오톡 바로 공유 로직 =================
     let currentGoldStudentId = null;
+    let currentGoldAccountIdx = 0; // 골든타임 창에서 고른 입금 계좌 (0 = 대표)
+    let currentGoldRemain = 0;
 
     // 수강료(원). 입력하지 않았거나 0이면 0 — 안내 문구·화면에 임의 금액을 넣지 않는다.
     function getStudentFee(s) {
@@ -4371,9 +4681,19 @@
       if (subjectEl) subjectEl.innerText = s.subject;
       if (passEl) passEl.innerText = `${s.totalPass}회 (${s.usedPass || 0}회 완료)`;
       if (feeEl) feeEl.innerText = goldFee ? `${goldFee.toLocaleString()}원` : '미입력';
+      currentGoldAccountIdx = 0;
+      const accSel = document.getElementById('gold-account-select');
+      const goldAccounts = getTeacherAccounts(teacher);
+      if (accSel) {
+        accSel.innerHTML = goldAccounts.map((a, i) =>
+          `<option value="${i}">${i === 0 ? '대표 · ' : ''}${anEsc(formatAccountShort(a))}</option>`).join('');
+        accSel.value = '0';
+        accSel.classList.toggle('hidden', goldAccounts.length < 2);
+      }
+      const goldTeacher = teacherWithAccount(teacher, currentGoldAccountIdx);
       if (bankEl) {
-        bankEl.innerText = hasBankAccount(teacher)
-          ? `${teacher.bankName || ''} ${teacher.accountNumber} (${teacher.accountHolder || teacher.name})`
+        bankEl.innerText = hasBankAccount(goldTeacher)
+          ? `${goldTeacher.bankName || ''} ${goldTeacher.accountNumber} (${goldTeacher.accountHolder || goldTeacher.name})`
           : '아직 등록 전 · 선생님 프로필에서 등록해 주세요';
       }
 
@@ -4391,7 +4711,8 @@
         }
       }
 
-      const msg = getTuitionRequestMessage(s, teacher, remainPass);
+      currentGoldRemain = remainPass;
+      const msg = getTuitionRequestMessage(s, goldTeacher, remainPass);
       const msgArea = document.getElementById('gold-msg-preview');
       if (msgArea) msgArea.value = msg;
 
@@ -4447,8 +4768,20 @@
       }
     }
 
+    // 골든타임 창에서 다른 계좌를 고르면 계좌 줄과 안내문을 그 계좌로 다시 만든다
+    function handleGoldAccountChange() {
+      const sel = document.getElementById('gold-account-select');
+      currentGoldAccountIdx = Number(sel && sel.value) || 0;
+      const s = getStudents().find(st => st.id === currentGoldStudentId);
+      const t = teacherWithAccount(getTeacherProfile(), currentGoldAccountIdx);
+      const bankEl = document.getElementById('gold-bank-info');
+      if (bankEl && hasBankAccount(t)) bankEl.innerText = `${t.bankName || ''} ${t.accountNumber} (${t.accountHolder || t.name})`;
+      const msgArea = document.getElementById('gold-msg-preview');
+      if (s && msgArea) msgArea.value = getTuitionRequestMessage(s, t, currentGoldRemain);
+    }
+
     function copyGoldAccountOnly() {
-      const teacher = getTeacherProfile();
+      const teacher = teacherWithAccount(getTeacherProfile(), currentGoldAccountIdx);
       if (!hasBankAccount(teacher)) {
         showToast('입금 계좌가 아직 없어요. 선생님 프로필에서 먼저 등록해 주세요.');
         return;
@@ -4457,7 +4790,7 @@
       if (copyTextWithFallback(text)) {
         showToast(`📋 계좌번호(${text})가 복사되었습니다!`);
       } else {
-        prompt('계좌번호 복사:', text);
+        appAlert(text, { title: '계좌번호 (길게 눌러 복사)', icon: '🏦' });
       }
     }
 
@@ -4554,7 +4887,7 @@
               <div>
                 <div class="flex items-center space-x-2">
                   <span class="font-bold text-xs text-slate-900">${student.name}</span>
-                  <span class="text-[11px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">${student.subject}</span>
+                  <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 whitespace-nowrap">${anEsc(subjectShort(student.subject))}</span>
                   <span class="text-[11px] text-rose-600 font-semibold bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200">결석일: ${l.date} (${l.time || '시간미정'})</span>
                 </div>
                 <div class="text-[11px] text-slate-500 mt-0.5">
@@ -5046,14 +5379,12 @@
               <div class="min-w-0">
                 <div class="flex items-center flex-wrap gap-1.5">
                   <span class="font-bold text-sm text-slate-900 whitespace-nowrap">${student.name}</span>
-                  <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 whitespace-nowrap">${student.subject}</span>
+                  <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 whitespace-nowrap">${anEsc(subjectShort(student.subject))}</span>
                 </div>
                 <div class="text-xs text-slate-500 mt-1 flex items-center flex-wrap gap-x-1.5 gap-y-0.5">
                   <span class="whitespace-nowrap">⏰ ${l.time}</span>
-                  <span>•</span>
-                  <span class="whitespace-nowrap">${l.type}</span>
-                  <span>•</span>
-                  <span class="text-[11px] text-brand-600 font-semibold whitespace-nowrap">${student.usedPass || 0}회 완료 / ${student.totalPass}회</span>
+                  <span class="whitespace-nowrap"><span aria-hidden="true" class="text-slate-300 mr-1.5">•</span>${l.type}</span>
+                  <span class="text-[11px] text-brand-600 font-semibold whitespace-nowrap"><span aria-hidden="true" class="text-slate-300 font-normal mr-1.5">•</span>${student.usedPass || 0}회 완료 / ${student.totalPass}회</span>
                 </div>
               </div>
             </div>
@@ -5244,16 +5575,16 @@
         card.innerHTML = `
           <div>
             <!-- 헤더: 수강생 및 회차 -->
-            <div class="flex items-start justify-between">
-              <div>
-                <div class="flex items-center space-x-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <h3 class="font-bold text-slate-900 text-base">${note.studentName}</h3>
                   <span class="text-xs px-2 py-0.5 rounded-full bg-brand-50 text-brand-600 font-semibold">${note.subject}</span>
                   ${isAdult ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 font-semibold border border-purple-200">성인반</span>' : ''}
                 </div>
                 <p class="text-xs text-slate-500 mt-0.5">${note.date} • ${note.sessionNum}회차 수업</p>
               </div>
-              <span class="text-xs px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-medium">${note.badge}</span>
+              <span class="shrink-0 max-w-[48%] text-xs px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-medium text-right">${note.badge}</span>
             </div>
 
             <!-- 진도 내용 -->
@@ -5404,7 +5735,7 @@
             ? '<span class="text-[11px] px-2 py-0.5 rounded-md bg-purple-100 text-purple-700 font-bold">🧑‍💼 성인반</span>'
             : '<span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-100 text-sky-700 font-bold">🧒 학생</span>'}
                 </div>
-                <p class="text-xs text-slate-500 mt-0.5">${s.grade} • ${s.schedule}</p>
+                <p class="text-xs text-slate-500 mt-0.5 break-words">${[s.grade, s.schedule].filter(Boolean).join(' • ') || '학년·요일 미입력'}</p>
               </div>
             </div>
             ${isExpiring ? '<span class="shrink-0 whitespace-nowrap text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 animate-pulse">수강료 안내 필요</span>' : '<span class="text-[11px] font-semibold text-slate-400">정상 진행 중</span>'}
@@ -5683,6 +6014,15 @@
       const student = getStudents().find(s => s.id === studentId);
       const isAdult = student && student.type === 'adult';
 
+      // 과목이 둘 이상이면 오늘 수업 과목을 고르게 한다 (노트·리포트에는 고른 과목 하나만)
+      const subjects = parseSubjects(student && student.subject);
+      const subjRow = document.getElementById('note-subject-row');
+      const subjSel = document.getElementById('form-note-subject');
+      if (subjRow && subjSel) {
+        subjSel.innerHTML = subjects.map(v => `<option value="${anEsc(v)}">${anEsc(v)}</option>`).join('');
+        subjRow.classList.toggle('hidden', subjects.length < 2);
+      }
+
       const labelMsg = document.getElementById('label-note-parent-msg');
       const inputMsg = document.getElementById('form-note-parent-msg');
       const labelHw = document.getElementById('label-note-homework');
@@ -5755,6 +6095,10 @@
       setStudentModalMode(null);
       const childRadio = document.getElementById('type-child');
       if (childRadio) childRadio.checked = true;
+      // 선생님 지도 분야가 목록의 과목 하나뿐이면 그 과목을 미리 골라 둔다
+      const teacherSubjects = parseSubjects(getTeacherProfile().subject).filter(v => SUBJECT_OPTIONS.includes(v));
+      initChipPicker('form-stud-subject-picker', teacherSubjects.length === 1 ? teacherSubjects[0] : '');
+      setGradeValue('');
       toggleStudentTypeForm();
       setPassPreset(8);
       openModal('modal-student');
@@ -5768,14 +6112,10 @@
       setStudentModalMode(student);
       const radio = document.getElementById(student.type === 'adult' ? 'type-adult' : 'type-child');
       if (radio) radio.checked = true;
+      setGradeValue(student.grade || '');
       toggleStudentTypeForm();
       document.getElementById('form-stud-name').value = student.name || '';
-      const subjectSel = document.getElementById('form-stud-subject');
-      if (subjectSel && student.subject && ![...subjectSel.options].some(o => o.value === student.subject)) {
-        subjectSel.add(new Option(student.subject, student.subject)); // 목록에 없는 과목도 그대로 유지
-      }
-      if (subjectSel) subjectSel.value = student.subject || subjectSel.value;
-      document.getElementById('form-stud-grade').value = student.grade || '';
+      initChipPicker('form-stud-subject-picker', student.subject || ''); // 목록에 없는 과목도 그대로 유지
       const total = Number(student.totalPass) || 8;
       setPassPreset([4, 8, 12].includes(total) ? total : 'custom');
       document.getElementById('form-stud-total').value = total;
@@ -5791,17 +6131,18 @@
       const labelPhone = document.getElementById('label-stud-phone');
       const labelGrade = document.getElementById('label-stud-grade');
       const inputGrade = document.getElementById('form-stud-grade');
+      renderGradeOptions(type);
 
       const childHint = document.getElementById('stud-child-privacy-hint');
       if (childHint) childHint.classList.toggle('hidden', type === 'adult');
       if (type === 'adult') {
         if (labelPhone) labelPhone.innerText = '카톡 연락처 (수강생 본인)';
         if (labelGrade) labelGrade.innerText = '소속/구분 (성인)';
-        if (inputGrade) inputGrade.placeholder = '예: 직장인 취미반 / 쇼팽 에튀드 목표';
+        if (inputGrade) inputGrade.placeholder = '직접 입력 (예: 쇼팽 에튀드 목표)';
       } else {
         if (labelPhone) labelPhone.innerText = '카톡 연락처 (학부모)';
         if (labelGrade) labelGrade.innerText = '학년/구분';
-        if (inputGrade) inputGrade.placeholder = '예: 초등학교 3학년';
+        if (inputGrade) inputGrade.placeholder = '직접 입력 (예: 홈스쿨링 4학년)';
       }
     }
 
@@ -5855,7 +6196,7 @@
         lessonId: 'l_' + Date.now(),
         studentId,
         studentName: student.name,
-        subject: student.subject,
+        subject: getNoteSubjectForStudent(student),
         date,
         sessionNum,
         totalPass: student.totalPass,
@@ -5923,12 +6264,16 @@
       showToast('새 레슨 일정이 추가되었습니다.');
     }
 
-    function handleSaveStudent(e) {
+    async function handleSaveStudent(e) {
       e.preventDefault();
       const type = document.querySelector('input[name="form_stud_type"]:checked')?.value || 'child';
       const name = document.getElementById('form-stud-name').value.trim();
-      const subject = document.getElementById('form-stud-subject').value;
-      const grade = document.getElementById('form-stud-grade').value.trim();
+      const subject = getChipPickerValue('form-stud-subject-picker');
+      if (!subject) {
+        await appAlert('수강 과목을 하나 이상 골라 주세요.', { title: '수강 과목' });
+        return;
+      }
+      const grade = getGradeValue();
       const totalPass = parseInt(document.getElementById('form-stud-total').value) || 8;
       const fee = Math.max(0, parseInt(document.getElementById('form-stud-fee').value) || 0); // 비우면 0(미입력)
       const phone = document.getElementById('form-stud-phone').value.trim();
@@ -5954,7 +6299,7 @@
           type,
           name,
           subject,
-          grade: grade || target.grade || (type === 'adult' ? '직장인 취미반' : '일반 학생'),
+          grade,
           totalPass,
           fee,
           phone,
@@ -5974,7 +6319,7 @@
         type,
         name,
         subject,
-        grade: grade || (type === 'adult' ? '직장인 취미반' : '일반 학생'),
+        grade,
         totalPass,
         usedPass: 0,
         fee,

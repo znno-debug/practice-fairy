@@ -1,11 +1,11 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v59.0.0 (새 아이콘 '날개 요정' — 아이콘 캐시 교체)
-const CACHE_NAME = 'fairy-cache-v59';
+// 레슨요정 (Lesson Fairy) Service Worker - v60.0.0 (과목 여러 개·학년 목록·입금 계좌 여러 개·엑셀용 내보내기·화면 다듬기)
+const CACHE_NAME = 'fairy-cache-v60';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './share.html',
   './privacy.html',
-  './tailwind.css?v=8',
+  './tailwind.css?v=9',
   './manifest.json',
   './icon-512.png',
   './icons/icon-192.png',

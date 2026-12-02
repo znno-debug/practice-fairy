@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS public.fairy_teacher_profile_v1 (
   "bankName" TEXT,
   "accountNumber" TEXT,
   "accountHolder" TEXT,
+  accounts JSONB NOT NULL DEFAULT '[]'::jsonb, -- 2026-12-03 입금 계좌 목록(첫 번째 = 대표, 대표는 위 세 칸에도 저장)
   "avatarUrl" TEXT,
   updated_at TIMESTAMPTZ DEFAULT now()
 );
