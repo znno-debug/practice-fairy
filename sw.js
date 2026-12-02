@@ -1,11 +1,11 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v57.0.0 (모달 위쪽 잘림·날짜 칸 폭 수정, 노트·리포트 이미지 저장·메모 공유)
-const CACHE_NAME = 'fairy-cache-v57';
+// 레슨요정 (Lesson Fairy) Service Worker - v58.0.0 (공통 안내·확인 창, 최소 글자 11px, 상단 색 통일 — DESIGN.md 적용)
+const CACHE_NAME = 'fairy-cache-v58';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './share.html',
   './privacy.html',
-  './tailwind.css?v=6',
+  './tailwind.css?v=7',
   './manifest.json',
   './icon-512.png',
   './icons/icon-192.png',

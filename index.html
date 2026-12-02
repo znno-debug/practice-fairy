@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon.png">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-  <meta name="theme-color" content="#4f46e5">
+  <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="레슨요정">
@@ -58,7 +58,7 @@
     }
   </style>
   <!-- Tailwind CSS: 미리 만든 파일 (원본 tailwind.input.css + tailwind.config.js → npm run build:css). 직접 만든 <style>보다 뒤에 둬서 예전 CDN과 같은 우선순위 -->
-  <link rel="stylesheet" href="tailwind.css?v=6">
+  <link rel="stylesheet" href="tailwind.css?v=7">
 </head>
 
 <body class="bg-slate-50 text-slate-900 min-h-screen pb-32 md:pb-12">
@@ -264,7 +264,7 @@
               과외노트</span>
             <button type="button" id="cloud-sync-badge" onclick="pullAllFromSupabase(true)"
               title="클릭하여 클라우드 DB 최신 상태 동기화"
-              class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 transition cursor-pointer whitespace-nowrap shrink-0">💾
+              class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 transition cursor-pointer whitespace-nowrap shrink-0">💾
               로컬</button>
           </div>
           <p class="hidden sm:block text-xs text-slate-500 truncate">출석체크 · 레슨일지 · 맞춤 수강료 안내</p>
@@ -315,15 +315,15 @@
                 alt="선생님 프로필"
                 class="w-8 h-8 rounded-full object-cover ring-2 ring-brand-100 group-hover:ring-brand-400 transition">
               <span
-                class="md:hidden absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-white border border-slate-200 flex items-center justify-center text-[10px] shadow-2xs">⚙️</span>
+                class="md:hidden absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-white border border-slate-200 flex items-center justify-center text-[11px] shadow-2xs">⚙️</span>
             </div>
             <div class="hidden md:block whitespace-nowrap">
               <div class="flex items-center space-x-1.5">
                 <span id="header-teacher-name" class="text-xs font-bold text-slate-800 leading-tight">김민주 선생님</span>
-                <span class="text-[10px] text-brand-600 font-semibold">⚙️</span>
+                <span class="text-[11px] text-brand-600 font-semibold">⚙️</span>
               </div>
               <span id="header-user-email"
-                class="text-[10px] text-slate-500 font-medium block leading-tight max-w-[160px] truncate">로그인 대기
+                class="text-[11px] text-slate-500 font-medium block leading-tight max-w-[160px] truncate">로그인 대기
                 중</span>
             </div>
           </button>
@@ -374,7 +374,7 @@
         <button onclick="switchTab('practice')" id="tab-btn-practice"
           class="hidden py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 transition items-center space-x-1.5">
           <span>🧚‍♀️ 마이 연습실</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 font-bold">연습 모드</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 font-bold">연습 모드</span>
         </button>
       </nav>
     </div>
@@ -485,7 +485,7 @@
               <div class="flex items-center space-x-2">
                 <h2 class="text-base font-bold text-slate-900" id="calendar-month-title">2026년 11월</h2>
                 <span id="calendar-view-badge"
-                  class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-600 border border-brand-100 shrink-0 whitespace-nowrap">월간</span>
+                  class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-600 border border-brand-100 shrink-0 whitespace-nowrap">월간</span>
               </div>
               <p class="text-xs text-slate-500 mt-0.5" id="calendar-sub-desc">원하는 날짜를 클릭하면 해당 일자의 수업과 출결을 관리합니다.</p>
             </div>
@@ -542,15 +542,15 @@
           <!-- 범례 (5대 출결 상태 체계) -->
           <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2.5 text-xs text-slate-500">
             <div class="flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span
-                class="font-medium text-slate-700">출석</span><span class="text-[10px] text-emerald-600">(-1)</span></div>
+                class="font-medium text-slate-700">출석</span><span class="text-[11px] text-emerald-600">(-1)</span></div>
             <div class="flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span><span
-                class="font-medium text-slate-700">당일취소</span><span class="text-[10px] text-amber-600">(-1)</span></div>
+                class="font-medium text-slate-700">당일취소</span><span class="text-[11px] text-amber-600">(-1)</span></div>
             <div class="flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span
-                class="font-medium text-slate-700">결석</span><span class="text-[10px] text-rose-600">(보강)</span></div>
+                class="font-medium text-slate-700">결석</span><span class="text-[11px] text-rose-600">(보강)</span></div>
             <div class="flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-slate-400"></span><span
-                class="font-medium text-slate-700">순연</span><span class="text-[10px] text-slate-500">(연기)</span></div>
+                class="font-medium text-slate-700">순연</span><span class="text-[11px] text-slate-500">(연기)</span></div>
             <div class="flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-blue-500"></span><span
-                class="font-medium text-slate-700">보강</span><span class="text-[10px] text-blue-600">(-1)</span></div>
+                class="font-medium text-slate-700">보강</span><span class="text-[11px] text-blue-600">(-1)</span></div>
             <div class="flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-purple-500"></span><span
                 class="text-slate-600">기타</span></div>
             <div class="flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-slate-300"></span><span
@@ -671,12 +671,12 @@
             class="px-3 py-1 rounded-full font-medium bg-white border border-slate-200 hover:border-amber-300 text-slate-700 transition flex items-center space-x-1">
             <span>🚨 수강료 안내 필요 (잔여 0~1회)</span>
             <span id="sfilter-count-expiring"
-              class="bg-rose-100 text-rose-700 font-bold px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+              class="bg-rose-100 text-rose-700 font-bold px-1.5 py-0.2 rounded-full text-[11px]">0</span>
           </button>
           <button type="button" onclick="setStudentFilterPass('normal')" id="sfilter-pass-normal"
             class="px-3 py-1 rounded-full font-medium bg-white border border-slate-200 hover:border-slate-300 text-slate-700 transition flex items-center space-x-1">
             <span>정상 진행 중 (잔여 2회+)</span>
-            <span id="sfilter-count-normal" class="text-slate-400 font-bold text-[10px] ml-0.5">(0)</span>
+            <span id="sfilter-count-normal" class="text-slate-400 font-bold text-[11px] ml-0.5">(0)</span>
           </button>
         </div>
       </div>
@@ -773,7 +773,7 @@
             <div class="flex items-center space-x-2">
               <h2 class="text-base font-bold text-slate-900">학생 연습일지 & 루틴 트래커</h2>
               <span
-                class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">학생
+                class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">학생
                 모드</span>
             </div>
             <p class="text-xs text-slate-500">매일 연습 목록을 체크하고, 다음 수업 질문을 메모합니다.</p>
@@ -935,7 +935,7 @@
                     <span>나만의 연습 타임라인</span>
                   </h3>
                   <span
-                    class="whitespace-nowrap flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 inline-flex items-center space-x-1"
+                    class="whitespace-nowrap flex-shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 inline-flex items-center space-x-1"
                     title="선생님이나 학부모님에게 공유되지 않는 학생 본인만의 비밀 일지입니다.">
                     <svg class="w-2.5 h-2.5 text-slate-500" fill="currentColor" viewBox="0 0 20 20">
                       <path fill-rule="evenodd"
@@ -979,7 +979,7 @@
               </div>
               <div class="text-right flex-shrink-0">
                 <span
-                  class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-purple-200/80 text-purple-900 inline-block whitespace-nowrap"
+                  class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-purple-200/80 text-purple-900 inline-block whitespace-nowrap"
                   id="timeline-goal-badge">목표 60분 달성! 🎉</span>
                 <div class="text-[11px] font-semibold text-purple-700/80 mt-1">일일 목표 100%</div>
               </div>
@@ -1035,7 +1035,7 @@
 
   <!-- 모바일 하단 고정 탭 바 -->
   <nav
-    class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 flex justify-around items-center text-[10px] font-semibold text-slate-500">
+    class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 flex justify-around items-center text-[11px] font-semibold text-slate-500">
     <button onclick="switchTab('calendar')" id="mobile-tab-calendar"
       class="flex flex-col items-center p-1.5 text-brand-600">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1176,7 +1176,7 @@
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="block text-xs font-bold text-slate-700">어떻게 연습했나요? (메모/소감)</label>
-            <span class="text-[10px] text-purple-600 font-semibold flex items-center space-x-0.5">
+            <span class="text-[11px] text-purple-600 font-semibold flex items-center space-x-0.5">
               <span>🔒 나만 보는 솔직한 일기</span>
             </span>
           </div>
@@ -1427,7 +1427,7 @@
         <!-- 현재 로그인 계정 정보 & 로그아웃 -->
         <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-100 flex items-center justify-between">
           <div class="min-w-0">
-            <span class="text-[10px] font-bold text-indigo-600 block">🔐 클라우드 로그인 계정</span>
+            <span class="text-[11px] font-bold text-indigo-600 block">🔐 클라우드 로그인 계정</span>
             <span id="modal-user-email"
               class="text-xs font-bold text-slate-800 truncate block">teacher@example.com</span>
           </div>
@@ -1469,7 +1469,7 @@
             <span class="text-xs font-bold text-brand-900 flex items-center">
               💳 수강료/레슨비 입금 계좌
             </span>
-            <span class="text-[10px] text-brand-600 font-semibold">수강생/학부모에게 원클릭 복사 제공</span>
+            <span class="text-[11px] text-brand-600 font-semibold">수강생/학부모에게 원클릭 복사 제공</span>
           </div>
 
           <div class="grid grid-cols-3 gap-2">
@@ -1509,7 +1509,7 @@
               <span>전체 데이터 백업 및 복원 (JSON)</span>
             </span>
             <span id="backup-status-summary"
-              class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">로컬
+              class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">로컬
               저장됨</span>
           </div>
           <p class="text-[11px] text-slate-500 leading-relaxed">
@@ -1578,7 +1578,7 @@
                 onchange="toggleStudentTypeForm()" class="text-purple-600 focus:ring-purple-500">
               <div>
                 <div class="font-bold text-xs text-slate-800">🧒 유·초등 / 학생</div>
-                <div class="text-[10px] text-slate-500">학부모님 알림 연동</div>
+                <div class="text-[11px] text-slate-500">학부모님 알림 연동</div>
               </div>
             </label>
             <label
@@ -1587,7 +1587,7 @@
                 class="text-purple-600 focus:ring-purple-500">
               <div>
                 <div class="font-bold text-xs text-slate-800">🧑‍💼 성인 / 취미 / 전공</div>
-                <div class="text-[10px] text-slate-500">본인 직접 수신 & 결제</div>
+                <div class="text-[11px] text-slate-500">본인 직접 수신 & 결제</div>
               </div>
             </label>
           </div>
@@ -1777,7 +1777,7 @@
           class="text-[11px] text-slate-600 bg-white/85 rounded-xl p-2.5 border border-amber-100 flex items-center justify-between">
           <span class="truncate">🏦 입금 계좌: <strong class="text-slate-800 font-semibold" id="gold-bank-info">-</strong></span>
           <button type="button" onclick="copyGoldAccountOnly()"
-            class="text-[10px] text-brand-600 font-bold hover:underline shrink-0 ml-2">계좌복사</button>
+            class="text-[11px] text-brand-600 font-bold hover:underline shrink-0 ml-2">계좌복사</button>
         </div>
       </div>
 
@@ -1786,9 +1786,9 @@
         <div class="flex items-center justify-between mb-1.5">
           <label class="text-xs font-bold text-slate-700 flex items-center space-x-1">
             <span>💬 카카오톡 전송 안내문</span>
-            <span class="text-[10px] font-normal text-slate-400">(상황별 맞춤 자동 완성)</span>
+            <span class="text-[11px] font-normal text-slate-400">(상황별 맞춤 자동 완성)</span>
           </label>
-          <span class="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-100">원클릭
+          <span class="text-[11px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-100">원클릭
             전송</span>
         </div>
         <textarea id="gold-msg-preview" rows="6"
@@ -1827,7 +1827,7 @@
       <div class="truncate">
         <div class="flex items-center space-x-1.5">
           <span class="text-xs font-bold text-white">레슨요정 앱으로 열기</span>
-          <span class="text-[10px] bg-brand-500 text-white font-extrabold px-1.5 py-0.2 rounded-full">추천</span>
+          <span class="text-[11px] bg-brand-500 text-white font-extrabold px-1.5 py-0.2 rounded-full">추천</span>
         </div>
         <p class="text-[11px] text-slate-300 truncate">홈 화면에 추가하면 앱처럼 바로 실행!</p>
       </div>
@@ -1859,7 +1859,7 @@
             <div class="flex items-center space-x-1.5">
               <h3 class="font-black text-slate-900 text-lg">레슨요정 🧚‍♀️</h3>
               <span
-                class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">PWA
+                class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">PWA
                 스마트앱</span>
             </div>
             <p class="text-xs text-slate-500">홈 화면에 추가하여 앱처럼 사용하세요</p>
@@ -1874,17 +1874,17 @@
         <div>
           <div class="text-base">⚡️</div>
           <div class="text-[11px] font-bold text-slate-800 mt-0.5">1초 바로실행</div>
-          <div class="text-[10px] text-slate-400">브라우저 창 없이</div>
+          <div class="text-[11px] text-slate-400">브라우저 창 없이</div>
         </div>
         <div>
           <div class="text-base">💾</div>
           <div class="text-[11px] font-bold text-slate-800 mt-0.5">용량 걱정 제로</div>
-          <div class="text-[10px] text-slate-400">앱스토어 다운 불필요</div>
+          <div class="text-[11px] text-slate-400">앱스토어 다운 불필요</div>
         </div>
         <div>
           <div class="text-base">🎵</div>
           <div class="text-[11px] font-bold text-slate-800 mt-0.5">오프라인 연습</div>
-          <div class="text-[10px] text-slate-400">지하 연습실에서도</div>
+          <div class="text-[11px] text-slate-400">지하 연습실에서도</div>
         </div>
       </div>
 
@@ -1911,17 +1911,17 @@
           <ol class="space-y-2 text-xs text-slate-700">
             <li class="flex items-start space-x-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
               <span
-                class="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">1</span>
+                class="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5">1</span>
               <div>Safari 하단 바의 <span class="font-bold text-indigo-600">[공유 버튼 ⎋]</span>을 터치합니다.</div>
             </li>
             <li class="flex items-start space-x-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
               <span
-                class="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">2</span>
+                class="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5">2</span>
               <div>메뉴를 올려 <span class="font-bold text-indigo-600">[홈 화면에 추가 ➕]</span>를 선택합니다.</div>
             </li>
             <li class="flex items-start space-x-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
               <span
-                class="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">3</span>
+                class="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5">3</span>
               <div>우측 상단 <span class="font-bold text-indigo-600">[추가]</span>를 누르면 바탕화면에 귀여운 레슨요정 앱 아이콘이 바로 생성됩니다!</div>
             </li>
           </ol>
@@ -2007,7 +2007,7 @@
         <div class="flex items-center justify-between text-xs">
           <span class="font-bold text-slate-800" id="share-modal-target-desc">이지우 학생 • 5회차 레슨 리포트</span>
           <span
-            class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100">로그인
+            class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100">로그인
             없이 열람 가능</span>
         </div>
         <div>
@@ -2092,7 +2092,7 @@
           <div class="flex items-center justify-between gap-2 text-xs">
             <span id="parent-link-status-badge"
               class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">● 링크 켜짐</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100">로그인 없이 실시간 열람</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100">로그인 없이 실시간 열람</span>
           </div>
 
           <div id="parent-link-disabled-banner"
@@ -2137,7 +2137,7 @@
               🔄 새 링크 재발급
             </button>
           </div>
-          <p class="text-[10px] text-slate-500 leading-relaxed">
+          <p class="text-[11px] text-slate-500 leading-relaxed">
             • <strong>링크 끄기</strong>: 학부모 열람을 일시 중단합니다.<br>
             • <strong>새 링크 재발급</strong>: 새 주소를 만들고 예전 링크는 즉시 차단합니다.
           </p>
@@ -2154,10 +2154,32 @@
   </div>
 
   <!-- ================= 토스트 알림 ================= -->
-  <div id="toast"
-    class="fixed bottom-20 md:bottom-8 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg transition-all duration-200 opacity-0 pointer-events-none flex items-center space-x-2">
-    <span id="toast-icon">✓</span>
+  <div id="toast" role="status" aria-live="polite"
+    class="fixed bottom-20 md:bottom-8 left-1/2 -translate-x-1/2 z-[80] max-w-[calc(100vw-2rem)] bg-slate-900/90 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg transition-all duration-200 opacity-0 pointer-events-none flex items-center space-x-2">
+    <span id="toast-icon" aria-hidden="true">✓</span>
     <span id="toast-msg">복사되었습니다.</span>
+  </div>
+
+  <!-- ================= 공통 안내·확인 창 (브라우저 기본 alert/confirm 대신) =================
+       appAlert(메시지) / appConfirm(메시지, { confirmText, danger }) → Promise. 기준은 docs/DESIGN.md '공통 컴포넌트' -->
+  <div id="app-dialog" role="alertdialog" aria-modal="true" aria-labelledby="app-dialog-title" aria-describedby="app-dialog-msg"
+    class="hidden fixed inset-0 z-[70] overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
+    <div class="my-auto min-w-0 bg-white w-full max-w-sm rounded-2xl shadow-xl overflow-hidden p-6 space-y-4">
+      <div class="flex items-start gap-3">
+        <span id="app-dialog-icon" aria-hidden="true"
+          class="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-lg bg-brand-50">💬</span>
+        <div class="min-w-0 flex-1 pt-0.5">
+          <h3 id="app-dialog-title" class="font-bold text-slate-900 text-base">알림</h3>
+          <p id="app-dialog-msg" class="mt-1 text-sm text-slate-600 leading-relaxed whitespace-pre-line break-words"></p>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="app-dialog-cancel"
+          class="flex-1 min-h-[44px] py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-700 transition">취소</button>
+        <button type="button" id="app-dialog-ok"
+          class="flex-1 min-h-[44px] py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-sm font-bold text-white transition">확인</button>
+      </div>
+    </div>
   </div>
 
   <!-- 메인 JS 로직 -->
@@ -2941,7 +2963,7 @@
         btn.querySelector('.oauth-label').innerText = p.label;
         if (getLastLoginMethod() === p.id) {
           btn.classList.add('relative');
-          btn.insertAdjacentHTML('beforeend', '<span class="absolute -top-2 right-3 px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold shadow-sm">최근 로그인</span>');
+          btn.insertAdjacentHTML('beforeend', '<span class="absolute -top-2 right-3 px-2 py-0.5 rounded-full bg-slate-900 text-white text-[11px] font-bold shadow-sm">최근 로그인</span>');
         }
         btn.onclick = () => (p.id === 'apple' ? handleAppleLogin() : handleOAuthLogin(p.id));
         wrap.appendChild(btn);
@@ -3685,16 +3707,16 @@
       const badge = document.getElementById('cloud-sync-badge');
       if (!badge) return;
       if (status === 'synced') {
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer whitespace-nowrap shrink-0';
+        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer whitespace-nowrap shrink-0';
         badge.innerText = label || '☁️ 동기화됨';
       } else if (status === 'syncing') {
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200 animate-pulse transition cursor-pointer whitespace-nowrap shrink-0';
+        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200 animate-pulse transition cursor-pointer whitespace-nowrap shrink-0';
         badge.innerText = label || '☁️ 동기화중';
       } else if (status === 'error') {
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition cursor-pointer whitespace-nowrap shrink-0';
+        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition cursor-pointer whitespace-nowrap shrink-0';
         badge.innerText = label || '⚠️ 동기화오류';
       } else {
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 transition cursor-pointer whitespace-nowrap shrink-0';
+        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 transition cursor-pointer whitespace-nowrap shrink-0';
         badge.innerText = label || '💾 로컬';
       }
     }
@@ -4110,7 +4132,7 @@
         showToast(`전체 데이터가 [${filename}]으로 백업되었습니다! 💾`);
       } catch (err) {
         console.error('Backup export error:', err);
-        alert('백업 파일 생성 중 오류가 발생했습니다.');
+        appAlert('백업 파일 생성 중 오류가 발생했습니다.');
       }
     }
 
@@ -4127,14 +4149,14 @@
       if (!file) return;
 
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = async (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
           const rawData = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
 
           const hasValidKey = ALL_BACKUP_KEYS.some(key => Object.prototype.hasOwnProperty.call(rawData, key));
           if (!rawData || typeof rawData !== 'object' || !hasValidKey) {
-            alert('유효한 레슨요정 백업 JSON 파일이 아닙니다.');
+            appAlert('유효한 레슨요정 백업 JSON 파일이 아닙니다.');
             return;
           }
 
@@ -4151,7 +4173,7 @@
             `• 수업/출결 기록: ${lessonList.length}건\n` +
             `• 레슨 노트: ${noteList.length}개`;
 
-          if (!confirm(confirmMsg)) {
+          if (!(await appConfirm(confirmMsg, { title: '백업 파일로 덮어쓸까요?', confirmText: '불러오기' }))) {
             event.target.value = '';
             return;
           }
@@ -4202,7 +4224,7 @@
           showToast('백업 파일에서 모든 데이터가 성공적으로 복원되었습니다! 🎉');
         } catch (err) {
           console.error('Backup restore error:', err);
-          alert('JSON 파일을 읽는 중 오류가 발생했습니다. 올바른 백업 파일인지 확인해 주세요.');
+          appAlert('JSON 파일을 읽는 중 오류가 발생했습니다. 올바른 백업 파일인지 확인해 주세요.');
         } finally {
           event.target.value = '';
         }
@@ -4258,7 +4280,7 @@
       }
 
       if (addCount <= 0) {
-        alert('충전할 회차를 1회 이상 입력해주세요.');
+        appAlert('충전할 회차를 1회 이상 입력해주세요.');
         return;
       }
 
@@ -4536,8 +4558,8 @@
               <div>
                 <div class="flex items-center space-x-2">
                   <span class="font-bold text-xs text-slate-900">${student.name}</span>
-                  <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">${student.subject}</span>
-                  <span class="text-[10px] text-rose-600 font-semibold bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200">결석일: ${l.date} (${l.time || '시간미정'})</span>
+                  <span class="text-[11px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">${student.subject}</span>
+                  <span class="text-[11px] text-rose-600 font-semibold bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200">결석일: ${l.date} (${l.time || '시간미정'})</span>
                 </div>
                 <div class="text-[11px] text-slate-500 mt-0.5">
                   원래 수업 펑크 ➔ 보강 미완료 (현재 잔여 ${remain}회)
@@ -4853,7 +4875,7 @@
             <span class="text-xs leading-none shrink-0 ${isToday ? 'px-1.5 py-0.5 rounded-md bg-brand-500 text-white font-bold' : isSelected ? 'text-brand-600 font-bold' : 'text-slate-700'}">${d}</span>
             ${badgeHtml}
           </div>
-          <div class="text-[10px] text-slate-500 truncate whitespace-nowrap">
+          <div class="text-[11px] text-slate-500 truncate whitespace-nowrap">
             ${dayLessons.length > 0 ? `${dayLessons.length}건` : ''}
           </div>
         `;
@@ -4948,7 +4970,7 @@
             `;
           }).join('');
         } else {
-          lessonCardsHtml = `<div class="hidden md:block text-[10px] text-slate-300 text-center py-8">-</div>`;
+          lessonCardsHtml = `<div class="hidden md:block text-[11px] text-slate-300 text-center py-8">-</div>`;
         }
 
         col.innerHTML = `
@@ -4964,7 +4986,7 @@
               ${lessonCardsHtml}
             </div>
           </div>
-          <div class="hidden md:block pt-1 text-[10px] text-slate-400 text-right">
+          <div class="hidden md:block pt-1 text-[11px] text-slate-400 text-right">
             ${dayLessons.length > 0 ? `${dayLessons.length}건` : ''}
           </div>
         `;
@@ -5231,7 +5253,7 @@
                 <div class="flex items-center space-x-2">
                   <h3 class="font-bold text-slate-900 text-base">${note.studentName}</h3>
                   <span class="text-xs px-2 py-0.5 rounded-full bg-brand-50 text-brand-600 font-semibold">${note.subject}</span>
-                  ${isAdult ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 font-semibold border border-purple-200">성인반</span>' : ''}
+                  ${isAdult ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 font-semibold border border-purple-200">성인반</span>' : ''}
                 </div>
                 <p class="text-xs text-slate-500 mt-0.5">${note.date} • ${note.sessionNum}회차 수업</p>
               </div>
@@ -5372,24 +5394,24 @@
         card.className = `bg-white rounded-2xl border ${isExpiring ? 'border-amber-300 ring-1 ring-amber-300/50' : 'border-slate-200'} p-5 shadow-sm space-y-4 transition`;
 
         card.innerHTML = `
-          <div class="flex items-start justify-between">
-            <div class="flex items-center space-x-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center space-x-3 min-w-0">
               <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-500 to-rose-400 text-white font-bold flex items-center justify-center text-sm shadow-sm shadow-brand-500/20">
                 ${s.name.slice(0, 1)}
               </div>
               <div>
                 <div class="flex items-center space-x-1.5 flex-wrap gap-y-1">
                   <h3 class="font-bold text-slate-900 text-base">${s.name}</h3>
-                  ${isSampleStudent(s) ? '<span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold">예시</span>' : ''}
+                  ${isSampleStudent(s) ? '<span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold">예시</span>' : ''}
                   <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium">${s.subject}</span>
                   ${isAdult
-            ? '<span class="text-[10px] px-2 py-0.5 rounded-md bg-purple-100 text-purple-700 font-bold">🧑‍💼 성인반</span>'
-            : '<span class="text-[10px] px-2 py-0.5 rounded-md bg-sky-100 text-sky-700 font-bold">🧒 학생</span>'}
+            ? '<span class="text-[11px] px-2 py-0.5 rounded-md bg-purple-100 text-purple-700 font-bold">🧑‍💼 성인반</span>'
+            : '<span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-100 text-sky-700 font-bold">🧒 학생</span>'}
                 </div>
                 <p class="text-xs text-slate-500 mt-0.5">${s.grade} • ${s.schedule}</p>
               </div>
             </div>
-            ${isExpiring ? '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 animate-pulse">수강료 안내 필요</span>' : '<span class="text-[11px] font-semibold text-slate-400">정상 진행 중</span>'}
+            ${isExpiring ? '<span class="shrink-0 whitespace-nowrap text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 animate-pulse">수강료 안내 필요</span>' : '<span class="text-[11px] font-semibold text-slate-400">정상 진행 중</span>'}
           </div>
 
           <!-- 수강권 바 -->
@@ -5407,7 +5429,7 @@
           <div class="text-xs space-y-1.5 text-slate-600 bg-slate-50/50 p-2.5 rounded-xl border border-slate-100">
             <div class="flex justify-between items-center">
               <span class="font-semibold text-slate-700">💳 등록 수강료:</span>
-              ${cardFee ? `<span class="font-bold text-slate-900">${cardFee.toLocaleString()}원 <span class="text-[10px] text-slate-400 font-normal">(${s.totalPass}회 기준)</span></span>` : '<span class="text-slate-500">미입력</span>'}
+              ${cardFee ? `<span class="font-bold text-slate-900">${cardFee.toLocaleString()}원 <span class="text-[11px] text-slate-400 font-normal">(${s.totalPass}회 기준)</span></span>` : '<span class="text-slate-500">미입력</span>'}
             </div>
             <div class="flex justify-between items-center">
               <span class="font-semibold text-slate-700">🎵 연습곡:</span>
@@ -5424,7 +5446,7 @@
           <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-between">
             <div>
               <div class="text-[11px] font-bold text-amber-900">${isAdult ? '다음 회차 수강료 안내' : '다음 달 수강료 안내'}</div>
-              <div class="text-[10px] text-amber-700">${isAdult ? '수강생 본인 전송용 문구 복사' : '입금 계좌와 함께 전송 문구 복사'}</div>
+              <div class="text-[11px] text-amber-700">${isAdult ? '수강생 본인 전송용 문구 복사' : '입금 계좌와 함께 전송 문구 복사'}</div>
             </div>
             <button onclick="copyTuitionRequestText('${s.id}')" class="px-2.5 py-1 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition shadow-xs flex items-center space-x-1">
               <span>💬 ${isAdult ? '수강생 카톡 복사' : '카톡 문구 복사'}</span>
@@ -5438,11 +5460,11 @@
                 <span class="text-[11px] font-bold text-indigo-900">🔗 ${isAdult ? '실시간 현황 링크' : '학부모 고정 링크'}</span>
                 ${pLink
             ? (pLink.is_active
-              ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">켜짐</span>'
-              : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600">꺼짐</span>')
-            : '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">미발급</span>'}
+              ? '<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">켜짐</span>'
+              : '<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600">꺼짐</span>')
+            : '<span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">미발급</span>'}
               </div>
-              <div class="text-[10px] text-indigo-700/80 truncate mt-0.5">${pLink ? (pLink.is_active ? '열 때마다 남은 횟수·일정·출결 자동 반영' : '링크가 꺼져 있어 현재 열람 차단됨') : '한 번 보내면 언제든 최신 현황 확인'}</div>
+              <div class="text-[11px] text-indigo-700/80 truncate mt-0.5">${pLink ? (pLink.is_active ? '열 때마다 남은 횟수·일정·출결 자동 반영' : '링크가 꺼져 있어 현재 열람 차단됨') : '한 번 보내면 언제든 최신 현황 확인'}</div>
             </div>
             <button type="button" onclick="openParentLinkModal('${s.id}')" class="px-2.5 py-1.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition shadow-xs shrink-0 cursor-pointer">
               ${pLink ? '링크 관리' : '학부모 링크'}
@@ -5550,10 +5572,11 @@
       if (!student) return;
       const notes = getNotes().filter(n => n.studentId === studentId);
       const lessons = getLessons().filter(l => l.studentId === studentId);
-      const ok = confirm(
+      const ok = await appConfirm(
         `${student.name} 수강생을 삭제할까요?\n\n` +
         `함께 삭제되는 내용: 수업 일정 ${lessons.length}건, 레슨 노트 ${notes.length}건, 연습 기록·질문, 학부모 고정 링크 및 공유 리포트 링크\n\n` +
-        `삭제하면 되돌릴 수 없어요. 필요하면 먼저 [프로필 & 설정 → 백업]을 받아 두세요.`
+        `삭제하면 되돌릴 수 없어요. 필요하면 먼저 [프로필 & 설정 → 백업]을 받아 두세요.`,
+        { title: '수강생 삭제', confirmText: '삭제', danger: true }
       );
       if (!ok) return;
       if (await purgeStudents([studentId])) showToast(`${student.name} 수강생과 관련 기록을 모두 삭제했습니다.`);
@@ -5562,9 +5585,10 @@
     async function clearSampleData() {
       const samples = getStudents().filter(isSampleStudent);
       if (!samples.length) { renderSampleDataBanner(); return; }
-      const ok = confirm(
+      const ok = await appConfirm(
         `예시 수강생 ${samples.length}명(${samples.map(s => s.name).join(', ')})과 그 학생들의 수업 일정·레슨 노트·연습 기록을 지울까요?\n\n` +
-        `직접 등록한 수강생과 이름을 바꿔 쓰고 있는 학생은 지우지 않아요.`
+        `직접 등록한 수강생과 이름을 바꿔 쓰고 있는 학생은 지우지 않아요.`,
+        { title: '예시 데이터 지우기', confirmText: '지우기', danger: true }
       );
       if (!ok) return;
       if (await purgeStudents(samples.map(s => s.id))) showToast('예시 데이터를 지웠어요. 이제 내 수강생을 등록해 보세요.');
@@ -6265,7 +6289,7 @@
       console.log('[KAKAO PAYLOAD]', JSON.stringify(payload));
 
       if (!ensureKakaoInitialized() || !window.Kakao || !window.Kakao.Share) {
-        alert('Kakao SDK가 아직 로드되지 않았습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.');
+        appAlert('Kakao SDK가 아직 로드되지 않았습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.');
         return;
       }
 
@@ -6274,7 +6298,7 @@
         showToast('카카오톡 카드 메시지 공유 창을 열었습니다! 💬');
       } catch (kakaoErr) {
         console.error('[Kakao.Share.sendDefault Error]', kakaoErr);
-        alert('카카오톡 카드 공유 오류: ' + (kakaoErr?.message || String(kakaoErr)));
+        appAlert('카카오톡 카드 공유 오류: ' + (kakaoErr?.message || String(kakaoErr)));
       }
     }
 
@@ -6592,7 +6616,7 @@
           : /relation|does not exist|schema cache/i.test(err?.message || '')
             ? 'DB 설정(docs/sql/2026-11-27_parent_links.sql)을 Supabase에서 먼저 실행해 주세요.'
             : '링크 생성 중 오류가 발생했어요. 인터넷 연결을 확인해 주세요.';
-        alert(msg);
+        appAlert(msg);
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -6659,7 +6683,7 @@
         showToast(nextActive ? '▶️ 학부모 링크를 다시 켰습니다.' : '⏸️ 학부모 링크를 껐습니다. 이제 열리지 않아요.');
       } catch (err) {
         console.error('학부모 링크 상태 변경 실패:', err);
-        alert('링크 상태를 바꾸지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+        appAlert('링크 상태를 바꾸지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
       } finally {
         if (toggleBtn) toggleBtn.disabled = false;
       }
@@ -6671,9 +6695,10 @@
       const oldLink = student ? map[student.id] : null;
       if (!student || !oldLink) return;
 
-      const ok = confirm(
+      const ok = await appConfirm(
         `${student.name} 학생의 학부모 링크를 새로 발급할까요?\n\n` +
-        `새 링크를 만들면 이전에 보낸 링크는 즉시 열리지 않게 됩니다.`
+        `새 링크를 만들면 이전에 보낸 링크는 즉시 열리지 않게 됩니다.`,
+        { title: '링크 새로 발급', confirmText: '새로 발급', danger: true }
       );
       if (!ok) return;
 
@@ -6723,7 +6748,7 @@
         showToast('🔄 새 학부모 링크를 발급하고 복사했어요. 예전 링크는 즉시 차단되었습니다.');
       } catch (err) {
         console.error('학부모 링크 재발급 실패:', err);
-        alert('새 링크를 발급하지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+        appAlert('새 링크를 발급하지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -6739,7 +6764,7 @@
         return;
       }
       if (link.is_active === false) {
-        alert('현재 링크가 꺼져 있습니다. [링크 다시 켜기]를 누른 뒤 공유해 주세요.');
+        appAlert('현재 링크가 꺼져 있습니다. [링크 다시 켜기]를 누른 뒤 공유해 주세요.');
         return;
       }
 
@@ -6773,7 +6798,7 @@
       console.log('[KAKAO PARENT LINK PAYLOAD]', JSON.stringify(payload));
 
       if (!ensureKakaoInitialized() || !window.Kakao || !window.Kakao.Share) {
-        alert('Kakao SDK가 아직 로드되지 않았습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.');
+        appAlert('Kakao SDK가 아직 로드되지 않았습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.');
         return;
       }
 
@@ -6782,21 +6807,80 @@
         showToast('학부모 고정 링크 카톡 공유 창을 열었습니다! 💬');
       } catch (kakaoErr) {
         console.error('[Kakao.Share.sendDefault ParentLink Error]', kakaoErr);
-        alert('카카오톡 카드 공유 오류: ' + (kakaoErr?.message || String(kakaoErr)));
+        appAlert('카카오톡 카드 공유 오류: ' + (kakaoErr?.message || String(kakaoErr)));
       }
     }
 
+    let toastHideTimer = null;
     function showToast(msg) {
       const toast = document.getElementById('toast');
       const text = document.getElementById('toast-msg');
       text.innerText = msg;
       toast.classList.remove('opacity-0', 'pointer-events-none');
       toast.classList.add('opacity-100');
-      setTimeout(() => {
+      // 연달아 띄우면 앞 토스트의 타이머가 새 토스트를 일찍 숨기지 않도록 이전 타이머를 지움
+      clearTimeout(toastHideTimer);
+      toastHideTimer = setTimeout(() => {
         toast.classList.remove('opacity-100');
         toast.classList.add('opacity-0', 'pointer-events-none');
       }, 2500);
     }
+
+    // ================= 공통 안내·확인 창 =================
+    // 브라우저 기본 alert/confirm은 앱 안에서 'lessonfairy.kr 내용:' 같은 제목이 붙고 앱 디자인과 달라서,
+    // 같은 모양의 창 하나로 통일한다. 둘 다 Promise를 돌려주므로 결과가 필요하면 await로 기다린다.
+    let appDialogResolve = null;
+    let appDialogLastFocus = null;
+    function openAppDialog({ title, message, confirmText = '확인', cancelText = '취소', showCancel = false, danger = false, icon }) {
+      // 이미 열린 창이 있으면 '취소'로 닫고 새 창을 띄움
+      if (appDialogResolve) closeAppDialog(false);
+      const dialog = document.getElementById('app-dialog');
+      const okBtn = document.getElementById('app-dialog-ok');
+      const cancelBtn = document.getElementById('app-dialog-cancel');
+      const iconEl = document.getElementById('app-dialog-icon');
+      document.getElementById('app-dialog-title').textContent = title || (showCancel ? '확인해 주세요' : '알림');
+      document.getElementById('app-dialog-msg').textContent = message || '';
+      iconEl.textContent = icon || (danger ? '⚠️' : showCancel ? '❓' : '💬');
+      iconEl.className = 'w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-lg ' + (danger ? 'bg-rose-50' : 'bg-brand-50');
+      okBtn.textContent = confirmText;
+      okBtn.className = 'flex-1 min-h-[44px] py-3 rounded-xl text-sm font-bold text-white transition ' +
+        (danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-brand-500 hover:bg-brand-600');
+      cancelBtn.textContent = cancelText;
+      cancelBtn.classList.toggle('hidden', !showCancel);
+      appDialogLastFocus = document.activeElement;
+      dialog.classList.remove('hidden');
+      // 지우기처럼 되돌릴 수 없는 확인은 실수로 Enter를 눌러도 실행되지 않게 '취소'에 먼저 초점
+      setTimeout(() => (showCancel && danger ? cancelBtn : okBtn).focus(), 0);
+      return new Promise(resolve => { appDialogResolve = resolve; });
+    }
+    function closeAppDialog(result) {
+      document.getElementById('app-dialog').classList.add('hidden');
+      const resolve = appDialogResolve;
+      appDialogResolve = null;
+      if (appDialogLastFocus && typeof appDialogLastFocus.focus === 'function') {
+        try { appDialogLastFocus.focus(); } catch (e) { /* 초점 복원 실패는 무시 */ }
+      }
+      if (resolve) resolve(result);
+    }
+    function appAlert(message, opts = {}) {
+      return openAppDialog({ ...opts, message, showCancel: false }).then(() => undefined);
+    }
+    function appConfirm(message, opts = {}) {
+      return openAppDialog({ ...opts, message, showCancel: true });
+    }
+    document.getElementById('app-dialog-ok').addEventListener('click', () => closeAppDialog(true));
+    document.getElementById('app-dialog-cancel').addEventListener('click', () => closeAppDialog(false));
+    document.getElementById('app-dialog').addEventListener('click', (e) => {
+      // 바깥 어두운 영역을 누르면 '취소'로 처리 (안내 창은 그냥 닫힘)
+      if (e.target.id === 'app-dialog') closeAppDialog(false);
+    });
+    // Esc는 공통 창만 닫고, 뒤에 열린 다른 창(modal-*)까지 닫히지 않도록 먼저 가로챔
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !appDialogResolve) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeAppDialog(false);
+    }, true);
 
     // ================= 📊 분석 탭 (2026-12-02) =================
     // 기간(월간·3개월·연간)을 고르고 비교 기준(전월·최근 3개월 평균·전년 동기)과 견줘 본다.
@@ -7146,7 +7230,7 @@
         const rateCls = r.rate !== null && r.rate < 70 ? 'text-rose-600 font-bold' : 'text-slate-700';
         const remainCls = r.remain <= 1 ? 'text-amber-700 font-bold' : 'text-slate-700';
         return `<button type="button" onclick="openStudentFromAnalytics(this.dataset.name)" data-name="${anEsc(r.s.name)}" class="w-full flex items-center justify-between gap-3 py-2.5 text-left hover:bg-slate-50 rounded-lg px-1 transition">
-          <span class="min-w-0 flex items-center gap-2"><span class="text-sm font-bold text-slate-900 truncate">${anEsc(r.s.name)}</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 whitespace-nowrap shrink-0">${anEsc(r.s.subject || '레슨')}</span></span>
+          <span class="min-w-0 flex items-center gap-2"><span class="text-sm font-bold text-slate-900 truncate">${anEsc(r.s.name)}</span><span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 whitespace-nowrap shrink-0">${anEsc(r.s.subject || '레슨')}</span></span>
           <span class="grid gap-2 text-right text-[11px] shrink-0" style="grid-template-columns: 2.25rem 2.75rem 2.25rem 3.25rem">
             <span><span class="block text-slate-400">수업</span><span class="text-slate-800 font-bold">${r.done}회</span></span>
             <span><span class="block text-slate-400">출석률</span><span class="${rateCls}">${rateTxt}</span></span>
@@ -7271,7 +7355,7 @@
               <div>
                 <div class="flex items-center space-x-2">
                   <span class="text-xs font-bold ${item.done ? 'line-through text-slate-400' : 'text-slate-900'}">${item.title}</span>
-                  ${item.isTeacherHw ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-brand-50 text-brand-600 font-bold border border-brand-100">선생님 과제</span>' : ''}
+                  ${item.isTeacherHw ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-brand-50 text-brand-600 font-bold border border-brand-100">선생님 과제</span>' : ''}
                 </div>
                 ${item.meta ? `<p class="text-[11px] ${item.done ? 'line-through text-slate-400' : 'text-slate-600'} mt-0.5">${item.meta}</p>` : ''}
               </div>
@@ -7312,8 +7396,8 @@
           qEl.innerHTML = `
             <div class="flex items-center justify-between">
               <div class="flex items-center space-x-1.5">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">${q.category}</span>
-                <span class="text-[10px] text-slate-400">${q.date}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">${q.category}</span>
+                <span class="text-[11px] text-slate-400">${q.date}</span>
               </div>
               <button onclick="toggleQuestionResolved('${q.id}')" class="text-[11px] font-semibold ${q.answered ? 'text-emerald-700 bg-emerald-50 border border-emerald-200' : 'text-amber-800 bg-amber-50 border border-amber-200'} px-2 py-0.5 rounded-full transition">
                 ${q.answered ? '해결 완료 ✅' : '답변 대기 중 ⏳'}
@@ -7342,10 +7426,10 @@
               <span class="text-base">🌟</span>
               <div>
                 <span class="font-bold text-amber-950">${sn.badge}</span>
-                <p class="text-[10px] text-amber-700">${sn.date} • ${sn.piece || '레슨'}</p>
+                <p class="text-[11px] text-amber-700">${sn.date} • ${sn.piece || '레슨'}</p>
               </div>
             </div>
-            <span class="text-[10px] font-bold text-amber-800 bg-amber-200/60 px-2 py-0.5 rounded-full">${sn.sessionNum}회차</span>
+            <span class="text-[11px] font-bold text-amber-800 bg-amber-200/60 px-2 py-0.5 rounded-full">${sn.sessionNum}회차</span>
           `;
           trophiesContainer.appendChild(badgeEl);
         });
@@ -7397,10 +7481,10 @@
       const goalBadge = document.getElementById('timeline-goal-badge');
       if (totalMinutes >= 60) {
         goalBadge.innerText = '목표 60분 달성! 🎉';
-        goalBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-200 text-purple-900';
+        goalBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-200 text-purple-900';
       } else {
         goalBadge.innerText = `목표까지 ${60 - totalMinutes}분 남음 💪`;
-        goalBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900';
+        goalBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900';
       }
 
       if (visibleSessions.length === 0) {
@@ -7605,8 +7689,8 @@
       showToast(`세션이 타임라인에 등록되었습니다! (+${durationMinutes}분 연습 완료 🎉)`);
     }
 
-    function cancelLiveTimer() {
-      if (confirm('진행 중인 연습 세션 타이머를 취소하시겠습니까?')) {
+    async function cancelLiveTimer() {
+      if (await appConfirm('진행 중인 연습 세션 타이머를 취소하시겠습니까?', { title: '타이머 취소', confirmText: '타이머 취소', cancelText: '계속 연습' })) {
         clearInterval(liveTimerInterval);
         document.getElementById('live-timer-banner').classList.add('hidden');
         showToast('연습 타이머가 취소되었습니다.');

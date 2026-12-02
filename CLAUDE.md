@@ -8,6 +8,7 @@
 2. **작업이 끝나면 곧바로 `CONTEXT.md`를 갱신한다.** 변경 사항은 "변경 이력"에, 남은 할 일은 "남은 마무리 작업" 체크리스트에 반영한다.
 3. **`index.html` 또는 `share.html`을 수정하면 `sw.js`의 캐시 버전을 한 단계 올린다.** (`CACHE_NAME = 'fairy-cache-vN'` → `vN+1`, 첫 줄 주석도 함께 수정.) 모바일에 구버전 캐시가 남지 않게 하기 위함이다.
 3-1. **HTML에서 Tailwind 클래스를 새로 쓰거나 바꾸면 `npm run build:css`로 `tailwind.css`를 다시 만들어 함께 커밋한다.** 다시 만들지 않으면 새 클래스가 화면에 적용되지 않는다. (처음 한 번 `npm install`. 설정은 `tailwind.config.js`.)
+3-2. **화면(UI)을 만들거나 고칠 때는 `docs/DESIGN.md`의 색·글자 크기·간격·공통 컴포넌트를 따른다.** 브라우저 기본 `alert()`/`confirm()` 대신 `appAlert()`/`appConfirm()`, 글자는 11px 이상. 새 기준을 정하면 `DESIGN.md`도 함께 고친다. 기능 방향은 `docs/PRD.md`를 기준으로 한다.
 4. **`build_icons.py`, `supabase_schema.sql`, `icons/` 폴더는 핵심 자산이다. 임의로 삭제하지 않는다.**
 5. **프로젝트 규칙이 바뀌면 `CLAUDE.md`·`GEMINI.md`·`AGENTS.md` 세 파일을 항상 같은 내용으로 맞춘다.**
 6. **여러 에이전트가 함께 일할 때 (Orca)** — 역할과 순서는 `docs/prompts/`의 그 회차 지시문을 따른다.
