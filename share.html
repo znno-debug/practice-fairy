@@ -93,19 +93,21 @@
         </div>
 
         <!-- 2. 출석 & 수강권 잔여 현황 카드 -->
-        <div class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-xs space-y-2.5">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-slate-700">🎟️ 이번 회차 수강권 현황</span>
-            <span class="font-extrabold text-brand-600" id="report-pass-text">5회 완료 / 총 8회</span>
+        <template data-report-only>
+          <div class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-xs space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700">🎟️ 이번 회차 수강권 현황</span>
+              <span class="font-extrabold text-brand-600" id="report-pass-text">5회 완료 / 총 8회</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+              <div id="report-pass-bar" class="bg-gradient-to-r from-brand-500 to-rose-400 h-2.5 rounded-full transition-all duration-500" style="width: 62.5%"></div>
+            </div>
+            <div class="flex flex-wrap justify-between items-center gap-1.5 text-[11px] text-slate-500 pt-0.5">
+              <span>잔여 횟수: <strong class="text-slate-900 font-black" id="report-remain-pass">3회</strong></span>
+              <span id="report-attendance-badge" class="text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full font-semibold border border-emerald-200">✓ 오늘 수업 출석 완료 (1회 차감)</span>
+            </div>
           </div>
-          <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-            <div id="report-pass-bar" class="bg-gradient-to-r from-brand-500 to-rose-400 h-2.5 rounded-full transition-all duration-500" style="width: 62.5%"></div>
-          </div>
-          <div class="flex flex-wrap justify-between items-center gap-1.5 text-[11px] text-slate-500 pt-0.5">
-            <span>잔여 횟수: <strong class="text-slate-900 font-black" id="report-remain-pass">3회</strong></span>
-            <span id="report-attendance-badge" class="text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full font-semibold border border-emerald-200">✓ 오늘 수업 출석 완료 (1회 차감)</span>
-          </div>
-        </div>
+        </template>
 
         <!-- 3. 오늘 나간 진도곡 & 테크닉 카드 -->
         <div class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-xs space-y-2.5">
@@ -145,12 +147,14 @@
             </p>
           </div>
 
-          <div class="p-3.5 bg-amber-50/50 rounded-2xl border border-amber-100 text-xs text-slate-700 space-y-1">
-            <div class="text-[11px] font-bold text-amber-900" id="report-msg-label">💌 선생님의 코칭 메시지</div>
-            <p class="text-slate-600 leading-relaxed" id="report-parent-msg">
-              어머님, 지우가 오늘 집중력이 정말 대단했습니다! 특히 소리의 균형을 스스로 들어가며 연주하는 모습에 큰 칭찬을 해주었습니다 :)
-            </p>
-          </div>
+          <template data-report-only>
+            <div class="p-3.5 bg-amber-50/50 rounded-2xl border border-amber-100 text-xs text-slate-700 space-y-1">
+              <div class="text-[11px] font-bold text-amber-900" id="report-msg-label">💌 선생님의 코칭 메시지</div>
+              <p class="text-slate-600 leading-relaxed" id="report-parent-msg">
+                어머님, 지우가 오늘 집중력이 정말 대단했습니다! 특히 소리의 균형을 스스로 들어가며 연주하는 모습에 큰 칭찬을 해주었습니다 :)
+              </p>
+            </div>
+          </template>
         </div>
 
         <!-- 5. 수업 연주 영상 클립 (유튜브 일부공개 임베드) -->
@@ -170,39 +174,40 @@
         </div>
 
         <!-- 6. 다음 회차 수강료 & 입금 계좌 카드 -->
-        <div id="tuition-bill-card" class="bg-gradient-to-br from-amber-50 via-white to-rose-50 rounded-3xl border-2 border-amber-300 p-4 shadow-xs space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-              <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-base">💳</span>
-              <div>
-                <h3 class="text-xs font-bold text-slate-900">다음 회차 수강료(레슨비) 안내</h3>
-                <p class="text-[10px] text-slate-500">하단 [계좌번호 복사] 버튼으로 바로 복사됩니다.</p>
+        <template data-report-only>
+          <div id="tuition-bill-card" class="bg-gradient-to-br from-amber-50 via-white to-rose-50 rounded-3xl border-2 border-amber-300 p-4 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-base">💳</span>
+                <div>
+                  <h3 class="text-xs font-bold text-slate-900">다음 회차 수강료(레슨비) 안내</h3>
+                  <p class="text-[10px] text-slate-500">하단 [계좌번호 복사] 버튼으로 바로 복사됩니다.</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200" id="bill-session-badge">다음 8회 기준</span>
+            </div>
+
+            <div class="p-3 bg-white rounded-2xl border border-slate-200/80 flex items-center justify-between" id="bill-amount-row">
+              <span class="text-xs font-semibold text-slate-600">수강료</span>
+              <span class="text-base font-black text-brand-600" id="bill-amount">-</span>
+            </div>
+
+            <div class="p-3 bg-white rounded-2xl border border-slate-200/80 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slate-500 font-medium">입금 계좌</span>
+                <span class="font-bold text-slate-800" id="bill-account-holder"></span>
+              </div>
+              <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <div class="font-mono text-xs font-bold text-slate-900 tracking-tight truncate" id="bill-bank-info">
+                  입금 계좌는 선생님께 문의해 주세요
+                </div>
+                <button type="button" id="bill-copy-btn" onclick="copyBillAccount()" class="px-2.5 py-1 bg-slate-900 hover:bg-black text-white rounded-lg text-[11px] font-bold transition shrink-0 ml-2 active:scale-95 cursor-pointer">
+                  복사
+                </button>
               </div>
             </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200" id="bill-session-badge">다음 8회 기준</span>
           </div>
-
-          <div class="p-3 bg-white rounded-2xl border border-slate-200/80 flex items-center justify-between" id="bill-amount-row">
-            <span class="text-xs font-semibold text-slate-600">수강료</span>
-            <span class="text-base font-black text-brand-600" id="bill-amount">-</span>
-          </div>
-
-          <div class="p-3 bg-white rounded-2xl border border-slate-200/80 space-y-1.5">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="text-slate-500 font-medium">입금 계좌</span>
-              <span class="font-bold text-slate-800" id="bill-account-holder"></span>
-            </div>
-            <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-              <div class="font-mono text-xs font-bold text-slate-900 tracking-tight truncate" id="bill-bank-info">
-                입금 계좌는 선생님께 문의해 주세요
-              </div>
-              <button type="button" id="bill-copy-btn" onclick="copyBillAccount()" class="px-2.5 py-1 bg-slate-900 hover:bg-black text-white rounded-lg text-[11px] font-bold transition shrink-0 ml-2 active:scale-95 cursor-pointer">
-                복사
-              </button>
-            </div>
-          </div>
-        </div>
-
+        </template>
         <!-- 7. 학부모 응원 스탬프 & 확인 상태 카드 -->
         <div class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-xs text-center space-y-3">
           <div class="text-xs font-bold text-slate-800">선생님께 응원 스탬프 보내기</div>
@@ -229,7 +234,7 @@
             <img src="icons/icon-192.png" alt="레슨요정" class="w-9 h-9 rounded-xl shadow-2xs flex-shrink-0">
             <div>
               <div class="text-xs font-bold text-slate-900">레슨요정 홈 화면에 추가</div>
-              <p class="text-[11px] text-slate-500">다음 리포트도 앱처럼 편하게 열람</p>
+              <p id="install-description" class="text-[11px] text-slate-500">다음 리포트도 앱처럼 편하게 열람</p>
             </div>
           </div>
           <button type="button" onclick="openShareInstallModal()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs rounded-xl border border-indigo-200 transition flex-shrink-0 cursor-pointer">
@@ -251,10 +256,12 @@
   <!-- ================= 하단 고정 액션 바 ([계좌번호 복사], [확인 완료]) ================= -->
   <div id="share-bottom-bar" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-lg safe-bottom-bar">
     <div class="max-w-[480px] mx-auto px-3.5 pt-2.5 flex items-center space-x-2.5">
-      <button type="button" id="bottom-btn-copy-account" onclick="copyBillAccount()" class="flex-1 py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-200/80 transition flex items-center justify-center space-x-1.5 active:scale-98 cursor-pointer">
-        <span>📋</span>
-        <span id="bottom-btn-copy-text">계좌번호 복사</span>
-      </button>
+      <template data-report-only>
+        <button type="button" id="bottom-btn-copy-account" onclick="copyBillAccount()" class="flex-1 py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-200/80 transition flex items-center justify-center space-x-1.5 active:scale-98 cursor-pointer">
+          <span>📋</span>
+          <span id="bottom-btn-copy-text">계좌번호 복사</span>
+        </button>
+      </template>
       <button type="button" id="bottom-btn-confirm" onclick="confirmReportAction()" class="flex-1 py-3 px-3 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs shadow-md shadow-brand-500/20 transition flex items-center justify-center space-x-1.5 active:scale-98 cursor-pointer">
         <span id="bottom-btn-confirm-icon">✅</span>
         <span id="bottom-btn-confirm-text">확인 완료</span>
@@ -411,12 +418,51 @@
       return null;
     }
 
+    function insertReportSections() {
+      document.querySelectorAll('template[data-report-only]').forEach(template => template.replaceWith(template.content));
+    }
+
+    let isLessonNote = false;
+
+    function renderLessonNote(payload) {
+      isLessonNote = true;
+      document.querySelectorAll('template[data-report-only]').forEach(template => template.remove());
+      document.title = '레슨요정 | 수업 노트';
+      document.getElementById('report-banner-badge').textContent = '📒 레슨요정 수업 노트';
+      const { note, student, teacher } = payload;
+      if (!note) {
+        document.getElementById('report-content').textContent = '노트를 찾을 수 없어요';
+        document.getElementById('share-bottom-bar').remove();
+        document.getElementById('report-date').remove();
+        return;
+      }
+      const name = note.studentName || student?.name || '수강생';
+      document.getElementById('report-title').textContent = `${name}${student?.type === 'adult' ? '님의' : ' 학생의'} 수업 노트`;
+      document.getElementById('report-teacher-name').textContent = `${teacher?.name || '담당'} 선생님`;
+      document.getElementById('report-date').textContent = [String(note.date || '').replace(/-/g, '.'), `${note.sessionNum || 1}회차`].filter(Boolean).join(' · ');
+      document.getElementById('report-session-num').remove();
+      document.getElementById('report-guide-label').textContent = '🎵 이렇게 연습해 보세요';
+      document.getElementById('install-description').textContent = '다음 수업 노트도 편하게 열어 보세요';
+      renderLessonContent(note);
+    }
+
     async function loadReport() {
       const noteId = getParam('id');
       let embedded = getEmbeddedPayload();
       if (!embedded && noteId) {
+        if (noteId.startsWith('n_')) {
+          document.getElementById('report-content').hidden = true;
+          document.getElementById('share-bottom-bar').hidden = true;
+        }
         embedded = await fetchSharedReportFromSupabase(noteId);
       }
+      if (embedded?.kind === 'note' || noteId?.startsWith('n_')) {
+        document.getElementById('report-content').hidden = false;
+        document.getElementById('share-bottom-bar').hidden = false;
+        renderLessonNote(embedded?.kind === 'note' ? embedded : {});
+        return;
+      }
+      insertReportSections();
       const notes = JSON.parse(localStorage.getItem(STORAGE_KEY_NOTES) || localStorage.getItem('clef_notes_v1') || '[]');
       const students = JSON.parse(localStorage.getItem(STORAGE_KEY_STUDENTS) || localStorage.getItem('clef_students_v1') || '[]');
       const teacher = (embedded && embedded.teacher) || JSON.parse(localStorage.getItem(STORAGE_KEY_TEACHER) || JSON.stringify(defaultTeacher));
@@ -468,30 +514,8 @@
 
       // 데이터 바인딩
       document.getElementById('report-date').innerText = note.date;
-      document.getElementById('report-subject').innerText = `${note.subject} 전문 레슨`;
       document.getElementById('report-session-num').innerText = `${note.sessionNum}회차 수업`;
-      document.getElementById('report-badge').innerText = note.badge;
-      document.getElementById('report-piece').innerText = note.piece;
-
-      if (note.technique) {
-        document.getElementById('report-technique').innerText = note.technique;
-      } else {
-        document.getElementById('technique-container').style.display = 'none';
-      }
-
-      // 유튜브 영상 처리
-      const embedUrl = getYouTubeEmbedUrl(note.youtubeUrl);
-      const videoSection = document.getElementById('video-section');
-      if (embedUrl) {
-        document.getElementById('report-iframe').src = embedUrl;
-        videoSection.style.display = 'block';
-      } else {
-        // 영상 링크가 없으면 깔끔하게 숨김 처리
-        videoSection.style.display = 'none';
-      }
-
-      document.getElementById('report-feedback').innerText = note.feedback;
-      document.getElementById('report-homework').innerText = note.homework || '오늘 배운 곡 천천히 복습하기';
+      renderLessonContent(note);
       document.getElementById('report-parent-msg').innerText = note.parentMsg || (isAdult ? '꾸준한 연습으로 멋진 연주를 완성해 나가시길 늘 응원합니다 :)' : '가정에서도 아이에게 많은 칭찬과 격려 부탁드립니다 :)');
 
       const total = student.totalPass || 8;
@@ -549,6 +573,22 @@
         billCard.classList.remove('border-amber-300');
         billCard.classList.add('border-slate-200', 'opacity-90');
       }
+    }
+
+    function renderLessonContent(note) {
+      document.getElementById('report-subject').innerText = `${note.subject} 전문 레슨`;
+      document.getElementById('report-badge').innerText = note.badge;
+      document.getElementById('report-piece').innerText = note.piece;
+      document.getElementById('report-feedback').innerText = note.feedback;
+      document.getElementById('report-homework').innerText = note.homework || '오늘 배운 곡 천천히 복습하기';
+      if (note.technique) {
+        document.getElementById('report-technique').innerText = note.technique;
+      } else {
+        document.getElementById('technique-container').style.display = 'none';
+      }
+      const embedUrl = getYouTubeEmbedUrl(note.youtubeUrl);
+      if (embedUrl) document.getElementById('report-iframe').src = embedUrl;
+      document.getElementById('video-section').style.display = embedUrl ? 'block' : 'none';
     }
 
     // ================= 학생별 고정 학부모 링크 실시간 현황 모드 (?p=<token>) =================
@@ -1058,13 +1098,13 @@
       const confirmText = document.getElementById('bottom-btn-confirm-text');
       if (confirmBtn && confirmText) {
         confirmBtn.className = 'flex-1 py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition flex items-center justify-center space-x-1.5 cursor-pointer';
-        confirmText.innerText = '리포트 확인됨';
+        confirmText.innerText = isLessonNote ? '노트 확인됨' : '리포트 확인됨';
       }
       showShareToast(`💌 '${msg}' 확인 도장을 찍었습니다!`);
     }
 
     function confirmReportAction() {
-      stampReaction('👍 리포트 확인 완료');
+      stampReaction(isLessonNote ? '👍 노트 확인 완료' : '👍 리포트 확인 완료');
     }
 
     function openShareInstallModal() {
@@ -1084,6 +1124,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       const parentToken = getParam('p');
       if (parentToken) {
+        insertReportSections();
         loadParentStatus(parentToken);
       } else {
         loadReport();

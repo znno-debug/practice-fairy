@@ -1983,6 +1983,18 @@
           class="text-slate-400 hover:text-slate-600 p-1 text-sm font-bold cursor-pointer">✕</button>
       </div>
 
+      <fieldset class="grid grid-cols-2 gap-2 text-xs font-semibold">
+        <legend class="sr-only">공유 종류</legend>
+        <label class="rounded-xl border p-2 cursor-pointer has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+          <input type="radio" name="share-kind" value="report" onchange="openShareLinkModal(currentShareModalData.noteId, this.value)">
+          학부모 리포트 · 수강료 포함
+        </label>
+        <label class="rounded-xl border p-2 cursor-pointer has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+          <input type="radio" name="share-kind" value="note" onchange="openShareLinkModal(currentShareModalData.noteId, this.value)">
+          수업 노트 · 수강료 없음
+        </label>
+      </fieldset>
+
       <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2">
         <div class="flex items-center justify-between text-xs">
           <span class="font-bold text-slate-800" id="share-modal-target-desc">이지우 학생 • 5회차 레슨 리포트</span>
@@ -2005,7 +2017,7 @@
             <span>📋</span>
             <span id="btn-share-modal-recopy-text">다시 복사하기</span>
           </button>
-          <button type="button" onclick="sendKakaoReportCard()"
+          <button type="button" onclick="currentShareModalData.kind === 'note' ? sendKakaoNoteCard(currentShareModalData.noteId) : sendKakaoReportCard(currentShareModalData.noteId)"
             class="py-3 px-3 bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] font-bold text-xs rounded-xl shadow-xs transition flex items-center justify-center space-x-1.5 cursor-pointer">
             <span>💬</span>
             <span>카카오톡 공유</span>
@@ -2014,7 +2026,7 @@
         <div class="flex items-center space-x-2">
           <button type="button" onclick="openShareUrlFromModal()"
             class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition cursor-pointer">
-            👀 리포트 새 창 미리보기
+            👀 새 창 미리보기
           </button>
           <button type="button" onclick="closeModal('modal-share-link')"
             class="px-4 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-800 rounded-xl cursor-pointer">
@@ -2194,6 +2206,7 @@
     const STORAGE_KEY_QUESTIONS = 'fairy_questions_v1';
     const STORAGE_KEY_SESSIONS = 'fairy_sessions_v1';
     const STORAGE_KEY_PARENT_LINKS = 'fairy_parent_links_v1';
+    const STORAGE_KEY_SHARE_KINDS = 'fairy_share_kind_by_student_v1';
 
     // ================= 📅 오늘 날짜 (한국 시간 기준) =================
     // toISOString()은 UTC 기준이라 한국 오전 0~9시에는 하루 전 날짜가 나오므로 쓰지 않는다.
@@ -2494,6 +2507,7 @@
       localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(defaultQuestions));
       localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(defaultSessions));
       localStorage.removeItem(STORAGE_KEY_PARENT_LINKS);
+      localStorage.removeItem(STORAGE_KEY_SHARE_KINDS);
       localStorage.setItem(STORAGE_KEY_FRESH_SEED, '1');
       localDemoSeedStatusKnown = true;
       localDemoSeedIsFresh = true;
@@ -3432,6 +3446,7 @@
         console.error('로그아웃 오류:', err);
       }
       currentAuthUser = null;
+      localStorage.removeItem(STORAGE_KEY_SHARE_KINDS);
       updateAuthHeaderUI(null);
       setCloudSyncBadge('local', '💾 로컬');
       closeModal('modal-teacher-profile');
@@ -3558,7 +3573,8 @@
         STORAGE_KEY_PRACTICE,
         STORAGE_KEY_QUESTIONS,
         STORAGE_KEY_SESSIONS,
-        STORAGE_KEY_PARENT_LINKS
+        STORAGE_KEY_PARENT_LINKS,
+        STORAGE_KEY_SHARE_KINDS
       ].forEach(k => localStorage.removeItem(k));
       localStorage.removeItem(STORAGE_KEY_LAST_UID);
 
@@ -3966,8 +3982,12 @@
       return clean;
     }
 
+    function readTeacherProfile() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY_TEACHER) || JSON.stringify(defaultTeacherProfile));
+    }
+
     function getTeacherProfile() {
-      return stripLegacyDemoProfile(JSON.parse(localStorage.getItem(STORAGE_KEY_TEACHER) || JSON.stringify(defaultTeacherProfile)));
+      return stripLegacyDemoProfile(readTeacherProfile());
     }
 
     function hasBankAccount(teacher) {
@@ -5238,18 +5258,19 @@
             </div>` : ''}
           </div>
 
-          <!-- 하단: 1:1 리포트 공유 버튼 (통합 sendKakaoReportCard 호출) -->
-          <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+          <div class="mt-5 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <button type="button" onclick="openShareLinkModal('${note.id}')" class="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center space-x-1 cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
               <span>링크 복사 · 미리보기</span>
             </button>
+            <button type="button" data-share-note class="text-xs font-semibold text-brand-600 cursor-pointer">📒 수업 노트</button>
             <button type="button" onclick="sendKakaoReportCard('${note.id}')" class="px-3 py-1.5 text-xs font-bold bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] rounded-lg transition shadow-xs flex items-center space-x-1.5 cursor-pointer">
               <span>💬</span>
               <span>${isAdult ? '카톡 리포트 공유' : '카톡 카드 공유'}</span>
             </button>
           </div>
         `;
+        card.querySelector('[data-share-note]').onclick = () => openShareLinkModal(note.id, 'note');
         grid.appendChild(card);
       });
     }
@@ -5477,6 +5498,7 @@
       const practice = getPracticeChecklists();
       const sessions = getPracticeSessions();
       const parentLinks = getParentLinksMap();
+      studentIds.forEach(id => rememberShareKind(id, null));
       idSet.forEach(id => { delete practice[id]; delete sessions[id]; delete parentLinks[id]; });
       writeLocal(STORAGE_KEY_PRACTICE, practice);
       writeLocal(STORAGE_KEY_SESSIONS, sessions);
@@ -5500,7 +5522,7 @@
             supabaseClient.from(STORAGE_KEY_PARENT_LINKS).delete().eq('user_id', uid).in('student_id', sidList)
               .then(r => (r.error && /relation|does not exist|schema cache/i.test(r.error.message || '') ? { error: null } : r)),
             noteIds.length
-              ? supabaseClient.from(SHARED_REPORT_TABLE).delete().eq('user_id', uid).in('id', noteIds.flatMap(id => [id, toCloudId(id), toShareReportId(id)]))
+              ? supabaseClient.from(SHARED_REPORT_TABLE).delete().eq('user_id', uid).in('id', noteIds.flatMap(id => [id, toCloudId(id), toShareReportId(id), toShareNoteId(id)]))
               : Promise.resolve({ error: null })
           ]);
           const failed = results.find(r => r.error);
@@ -5946,15 +5968,31 @@
     const SHARED_REPORT_TABLE = 'fairy_shared_reports_v1';
     let currentShareModalData = { noteId: '', url: '', title: '', text: '' };
 
+    function shareKindKey(studentId) {
+      return `${currentAuthUser?.id || 'local'}|${studentId}`;
+    }
+
+    function getShareKinds() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_SHARE_KINDS)) || {}; }
+      catch { return {}; }
+    }
+
+    function rememberShareKind(studentId, kind) {
+      if (!studentId) return;
+      const kinds = getShareKinds();
+      const key = shareKindKey(studentId);
+      if (kind) kinds[key] = kind;
+      else delete kinds[key];
+      try { localStorage.setItem(STORAGE_KEY_SHARE_KINDS, JSON.stringify(kinds)); } catch { }
+    }
+
     function resolveShareNoteContext(noteId) {
       const targetId = noteId || currentShareModalData.noteId || '';
-      const note = getNotes().find(n => n.id === targetId) || getNotes()[0];
+      const notes = getNotes();
+      const note = notes.find(n => n.id === targetId) || notes[0];
       const student = note ? getStudents().find(s => s.id === note.studentId) : null;
-      const teacher = getTeacherProfile();
       const resolvedId = String((note && note.id) || targetId || 'n1');
-      const cloudId = String(toCloudId(resolvedId) || resolvedId);
-      const shareId = toShareReportId(resolvedId);
-      return { targetId, note, student, teacher, resolvedId, cloudId, shareId };
+      return { note, student, resolvedId };
     }
 
     // 학부모 링크 id (2026-11-27 보안 수정): 노트 id만으로는 추측할 수 없도록
@@ -5977,6 +6015,11 @@
     function toShareReportId(localNoteId) {
       const base = String(fromCloudId(localNoteId) || localNoteId || '');
       return 'r_' + sha256Hex(getShareSecret() + '|' + base).slice(0, 32);
+    }
+
+    function toShareNoteId(localNoteId) {
+      const base = String(fromCloudId(localNoteId) || localNoteId || '');
+      return 'n_' + sha256Hex(getShareSecret() + '|' + base + '|note').slice(0, 32);
     }
 
     // 동기식 SHA-256 (링크 주소를 바로 만들어야 해서 crypto.subtle(비동기) 대신 사용)
@@ -6023,7 +6066,8 @@
     }
 
     function buildReportSnapshot(noteId) {
-      const { note, student, teacher } = resolveShareNoteContext(noteId);
+      const { note, student } = resolveShareNoteContext(noteId);
+      const teacher = getTeacherProfile();
       if (!note) return null;
       const totalPass = (student && student.totalPass) || note.totalPass || 8;
       const sessionNum = note.sessionNum || (student && student.usedPass) || 1;
@@ -6065,18 +6109,34 @@
       };
     }
 
-    async function syncSharedReportToSupabase(noteId) {
+    function buildNoteSnapshot(noteId) {
+      const { note, student } = resolveShareNoteContext(noteId);
+      if (!note) return null;
+      const studentName = note.studentName || student?.name || '수강생';
+      const subject = note.subject || student?.subject || '음악';
+      return {
+        kind: 'note',
+        note: {
+          id: note.id, studentName, subject, date: note.date || todayStr,
+          sessionNum: note.sessionNum || 1, piece: note.piece || '', technique: note.technique || '',
+          badge: note.badge || '🎹 오늘도 멋진 연주', feedback: note.feedback || '',
+          homework: note.homework || '', youtubeUrl: note.youtubeUrl || ''
+        },
+        student: { name: studentName, subject, type: student?.type || 'child' },
+        teacher: { name: readTeacherProfile()?.name || '담당' }
+      };
+    }
+
+    async function syncSharedReportToSupabase(noteId, kind = 'report') {
       try {
         if (!supabaseClient && window.supabase) {
           supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         }
         if (!supabaseClient) return false;
-        const { note, shareId } = resolveShareNoteContext(noteId);
-        if (!note) return false;
-        const snapshot = buildReportSnapshot(note.id);
+        const snapshot = kind === 'note' ? buildNoteSnapshot(noteId) : buildReportSnapshot(noteId);
         if (!snapshot) return false;
         const row = {
-          id: shareId,
+          id: kind === 'note' ? toShareNoteId(snapshot.note.id) : toShareReportId(snapshot.note.id),
           user_id: currentAuthUser ? currentAuthUser.id : null,
           payload: snapshot,
           updated_at: new Date().toISOString()
@@ -6093,8 +6153,9 @@
       }
     }
 
-    function buildShareReportUrl(noteId) {
-      const { shareId } = resolveShareNoteContext(noteId);
+    function buildShareReportUrl(noteId, kind = 'report') {
+      const { resolvedId } = resolveShareNoteContext(noteId);
+      const shareId = kind === 'note' ? toShareNoteId(resolvedId) : toShareReportId(resolvedId);
       return `https://lessonfairy.kr/share.html?id=${encodeURIComponent(shareId)}`;
     }
 
@@ -6125,7 +6186,9 @@
         homework ? `📝 과제: ${homework}` : (feedback ? `💬 ${feedback}` : '')
       ].filter(Boolean).join('\n');
 
-      currentShareModalData = {
+      return {
+        kind: 'report',
+        studentId: note?.studentId,
         noteId: note ? note.id : targetId,
         url: shareUrl,
         title: title,
@@ -6141,13 +6204,36 @@
         feedback,
         teacherName
       };
-      return currentShareModalData;
     }
 
-    // 단일 통합 카카오톡 피드 카드 전송 함수
+    function prepareNoteCardMeta(noteId) {
+      const snapshot = buildNoteSnapshot(noteId);
+      if (!snapshot) return null;
+      const { note, student } = snapshot;
+      const studentId = getNotes().find(n => n.id === note.id)?.studentId;
+      const name = student.type === 'adult' ? `${student.name}님` : `${student.name} 학생`;
+      return {
+        kind: 'note', noteId: note.id, studentId,
+        url: buildShareReportUrl(note.id, 'note'),
+        title: `📒 ${name} • ${note.sessionNum}회차 수업 노트`,
+        text: [`[${note.subject}] ${note.piece || '오늘의 레슨곡'} · ${note.sessionNum}회차`,
+          `🌟 ${note.badge}`, note.homework && `📝 과제: ${note.homework}`].filter(Boolean).join('\n')
+      };
+    }
+
+    function sendKakaoNoteCard(noteId) {
+      const meta = prepareNoteCardMeta(noteId);
+      if (meta) sendLessonKakaoCard(meta, '수업 노트 보기');
+    }
+
     function sendKakaoReportCard(noteId) {
       const meta = prepareReportCardMeta(noteId);
-      syncSharedReportToSupabase(meta.noteId || noteId);
+      sendLessonKakaoCard(meta, '레슨 리포트 상세보기');
+    }
+
+    function sendLessonKakaoCard(meta, buttonTitle) {
+      rememberShareKind(meta.studentId, meta.kind);
+      syncSharedReportToSupabase(meta.noteId, meta.kind);
       const shareUrl = meta.url;
       const unifiedLink = { mobileWebUrl: shareUrl, webUrl: shareUrl };
 
@@ -6163,7 +6249,7 @@
         },
         buttons: [
           {
-            title: '레슨 리포트 상세보기',
+            title: buttonTitle,
             link: unifiedLink
           }
         ]
@@ -6219,11 +6305,19 @@
       return copied;
     }
 
-    function openShareLinkModal(noteId) {
-      const meta = prepareReportCardMeta(noteId);
-      syncSharedReportToSupabase(meta.noteId || noteId);
+    function openShareLinkModal(noteId, kind) {
+      const { note } = resolveShareNoteContext(noteId);
+      if (!note) return;
+      const selected = kind || getShareKinds()[shareKindKey(note.studentId)];
+      const meta = selected === 'report' ? prepareReportCardMeta(note.id) : prepareNoteCardMeta(note.id);
+      currentShareModalData = meta;
+      document.querySelectorAll('input[name="share-kind"]').forEach(input => {
+        input.checked = input.value === meta.kind;
+      });
+      syncSharedReportToSupabase(note.id, meta.kind);
       const shareUrl = meta.url;
       const copied = copyTextWithFallback(shareUrl);
+      if (kind || copied) rememberShareKind(note.studentId, meta.kind);
 
       const modalTitle = document.getElementById('share-modal-title');
       const modalStatus = document.getElementById('share-modal-status');
@@ -6232,10 +6326,11 @@
       const recopyText = document.getElementById('btn-share-modal-recopy-text');
 
       if (modalTitle) {
-        modalTitle.innerText = meta.isAdult ? '수강생 1:1 레슨 리포트 링크' : '학부모 레슨 리포트 공유 링크';
+        modalTitle.innerText = meta.kind === 'note' ? '수업 노트 공유 링크'
+          : meta.isAdult ? '수강생 1:1 레슨 리포트 링크' : '학부모 레슨 리포트 공유 링크';
       }
       if (modalDesc) {
-        modalDesc.innerText = `${meta.studentName} ${meta.isAdult ? '님' : '학생'} • ${meta.sessionNum}회차 레슨 리포트`;
+        modalDesc.innerText = meta.title;
       }
       if (linkInput) {
         linkInput.value = shareUrl;
@@ -6262,6 +6357,7 @@
       if (!url) return;
 
       const copied = copyTextWithFallback(url);
+      if (copied) rememberShareKind(currentShareModalData.studentId, currentShareModalData.kind);
       if (linkInput) {
         linkInput.focus();
         linkInput.select();
