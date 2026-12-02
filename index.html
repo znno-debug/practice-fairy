@@ -3382,6 +3382,7 @@
       }
       currentAuthUser = consentedUser;
       rememberLoginMethod();
+      trackAppOpenOncePerDay();
       updateAuthHeaderUI(currentAuthUser);
 
       const overlay = document.getElementById('auth-overlay');
@@ -4341,6 +4342,67 @@
       showToast('대표 계좌를 바꿨어요. [저장]을 눌러야 반영돼요.');
     }
 
+    // ================= 📊 이용 통계 (2026-12-03) =================
+    // PRD 7장 '성공 기준'을 재려고 "어떤 기능을 언제 썼는지"만 남긴다. 학생 이름·연락처·노트 내용·계좌·금액은 넣지 않는다.
+    // 로그인한 선생님 계정에서만, 실사이트에서만(로컬 테스트 제외) 기록. 저장 실패해도 앱 동작에는 영향 없음.
+    // 표·허용 기능 목록: docs/sql/2026-12-03_usage_events.sql, 보기: bash docs/metrics/metrics.sh
+    const TRACK_EVENTS = new Set([
+      'app_open', 'student_add', 'attendance_mark', 'note_save', 'lesson_card_send', 'share_link_copy',
+      'tuition_modal_open', 'tuition_msg_share', 'tuition_msg_copy', 'tuition_account_copy', 'pass_charge',
+      'parent_link_create', 'parent_link_share', 'parent_link_copy', 'csv_export', 'backup_export'
+    ]);
+    const IS_LOCAL_DEV = /^(localhost|127\.0\.0\.1|\[::1\]|10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/.test(location.hostname || '');
+    let trackQueue = [];
+    let trackTimer = null;
+    let trackDisabled = false;
+
+    function getAppSource() {
+      if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) return 'app';
+      const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+      return standalone ? 'pwa' : 'web';
+    }
+
+    function trackEvent(event, props = {}) {
+      try {
+        if (trackDisabled || IS_LOCAL_DEV || !TRACK_EVENTS.has(event) || !supabaseClient || !currentAuthUser) return;
+        trackQueue.push({ user_id: currentAuthUser.id, event, props, source: getAppSource() });
+        clearTimeout(trackTimer);
+        trackTimer = setTimeout(flushTrackedEvents, 2000); // 몇 개씩 모아서 한 번에 보냄
+      } catch (e) { /* 통계 실패는 무시 */ }
+    }
+
+    async function flushTrackedEvents() {
+      if (!trackQueue.length || !supabaseClient || trackDisabled) return;
+      const rows = trackQueue.splice(0, 50);
+      try {
+        const { error } = await supabaseClient.from('fairy_events_v1').insert(rows);
+        if (error) {
+          // 표가 아직 없으면(SQL 실행 전) 이번 접속 동안은 기록을 멈춘다
+          if (/fairy_events_v1|relation|schema cache|does not exist/i.test(error.message || '')) trackDisabled = true;
+          console.warn('이용 기록 저장 실패(앱 사용에는 영향 없음):', error.message);
+        }
+      } catch (e) { /* 네트워크 실패는 무시 */ }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushTrackedEvents();
+    });
+
+    // 앱 열기: 기기·계정마다 하루(한국 날짜) 한 번
+    function trackAppOpenOncePerDay() {
+      if (!currentAuthUser) return;
+      const key = `fairy_last_open_${currentAuthUser.id.slice(0, 8)}`;
+      const today = getKoreaDateStrFromTimestamp(new Date().toISOString());
+      if (localStorage.getItem(key) === today) return;
+      localStorage.setItem(key, today);
+      trackEvent('app_open');
+    }
+
+    // 선생님이 앱에서 미리보기로 여는 링크는 학부모 열람 수에 넣지 않도록 표시
+    function withTeacherPreviewFlag(url) {
+      if (!url) return url;
+      return url + (url.includes('?') ? '&' : '?') + 'from=teacher';
+    }
+
     // ================= 엑셀·구글 시트용 CSV 내보내기 =================
     function csvCell(v) {
       let str = v === null || v === undefined ? '' : String(v);
@@ -4394,6 +4456,7 @@
           return;
         }
         downloadCsvFile(`레슨요정_${label}_${today}.csv`, header, rows);
+        trackEvent('csv_export', { kind });
         showToast(`📊 ${label.replace(/(명단|기록|노트)$/, ' $1')} ${rows.length}건을 엑셀용 파일로 받았어요.`);
       } catch (err) {
         console.error('CSV export error:', err);
@@ -4458,6 +4521,7 @@
         URL.revokeObjectURL(url);
 
         showToast(`전체 데이터가 [${filename}]으로 백업되었습니다! 💾`);
+        trackEvent('backup_export');
       } catch (err) {
         console.error('Backup export error:', err);
         appAlert('백업 파일 생성 중 오류가 발생했습니다.');
@@ -4610,6 +4674,7 @@
       closeModal('modal-charge');
       renderStudentsList();
       showToast(`${s.name} 학생의 수강권이 ${addCount}회 충전되었습니다! 🎟️`);
+      trackEvent('pass_charge', { count: addCount });
     }
 
     // ================= 설문 1순위 피드백: 수강료 골든타임 & 카카오톡 바로 공유 로직 =================
@@ -4680,6 +4745,7 @@
 
     function openTuitionGoldModal(studentId, triggerStatus, remain) {
       currentGoldStudentId = studentId;
+      trackEvent('tuition_modal_open', { trigger: triggerStatus === 'manual' ? 'manual' : 'auto' });
       const students = getStudents();
       const s = students.find(st => st.id === studentId);
       const teacher = getTeacherProfile();
@@ -4751,6 +4817,7 @@
             text: msg
           });
           showToast('카카오톡으로 수강료 안내를 공유했습니다! 💬');
+          trackEvent('tuition_msg_share');
           closeModal('modal-tuition-golden');
           return;
         } catch (err) {
@@ -4762,6 +4829,7 @@
       // 2. 데스크톱 또는 Fallback: 클립보드 복사 후 토스트
       if (copyTextWithFallback(msg)) {
         showToast('카톡 안내 문구가 복사되었습니다! 카카오톡 대화방에 붙여넣기 하세요.');
+        trackEvent('tuition_msg_copy');
       } else {
         const msgArea = document.getElementById('gold-msg-preview');
         if (msgArea) {
@@ -4778,6 +4846,7 @@
       if (!msg) return;
       if (copyTextWithFallback(msg)) {
         showToast('📋 안내 문구가 클립보드에 복사되었습니다.');
+        trackEvent('tuition_msg_copy');
       } else if (msgArea) {
         msgArea.focus();
         msgArea.select();
@@ -4806,6 +4875,7 @@
       const text = `${teacher.bankName || ''} ${teacher.accountNumber} ${teacher.accountHolder || teacher.name}`;
       if (copyTextWithFallback(text)) {
         showToast(`📋 계좌번호(${text})가 복사되었습니다!`);
+        trackEvent('tuition_account_copy');
       } else {
         appAlert(text, { title: '계좌번호 (길게 눌러 복사)', icon: '🏦' });
       }
@@ -5486,6 +5556,7 @@
       else if (status === '출석') statusName = '출석 완료 (1회 차감)';
 
       showToast(`출결이 '${statusName}'(으)로 반영되었습니다.`);
+      trackEvent('attendance_mark', { status, sample: isSampleStudent(student) });
 
       // 설문 1순위 피드백: 차감 발생 후 잔여 횟수가 0회 또는 1회면 "수강료 골든타임 팝업" 자동 노출!
       if (student && isDeducted(status)) {
@@ -6229,6 +6300,7 @@
 
       notes.unshift(newNote);
       saveNotes(notes);
+      trackEvent('note_save', { sample: isSampleStudent(student) });
 
       // 수업 출결 캘린더에도 동기화
       const lessons = getLessons();
@@ -6351,6 +6423,7 @@
       renderStudentsList();
       renderCalendar();
       showToast(`${name} ${type === 'adult' ? '수강생님이' : '학생이'} 새로 등록되었습니다. (수강권: ${totalPass}회)`);
+      trackEvent('student_add', { type });
     }
 
     // ================= 학부모 및 수강생 공유 통합 로직 (sendKakaoReportCard 단일화 + Supabase 단축 URL) =================
@@ -6654,6 +6727,7 @@
       try {
         window.Kakao.Share.sendDefault(payload);
         showToast('카카오톡 카드 메시지 공유 창을 열었습니다! 💬');
+        trackEvent('lesson_card_send', { kind: meta.kind === 'note' ? 'note' : 'report' });
       } catch (kakaoErr) {
         console.error('[Kakao.Share.sendDefault Error]', kakaoErr);
         appAlert('카카오톡 카드 공유 오류: ' + (kakaoErr?.message || String(kakaoErr)));
@@ -6747,6 +6821,7 @@
 
       const copied = copyTextWithFallback(url);
       if (copied) rememberShareKind(currentShareModalData.studentId, currentShareModalData.kind);
+      trackEvent('share_link_copy', { kind: currentShareModalData.kind === 'note' ? 'note' : 'report' });
       if (linkInput) {
         linkInput.focus();
         linkInput.select();
@@ -6770,12 +6845,12 @@
 
     function openShareUrlFromModal() {
       const url = currentShareModalData.url || document.getElementById('share-link-input')?.value;
-      if (url) window.open(url, '_blank');
+      if (url) window.open(withTeacherPreviewFlag(url), '_blank');
     }
 
     function previewShareReport(noteId) {
       syncSharedReportToSupabase(noteId);
-      window.open(buildShareReportUrl(noteId), '_blank');
+      window.open(withTeacherPreviewFlag(buildShareReportUrl(noteId)), '_blank');
     }
 
     // ================= 학생별 고정 학부모 링크 관리 (학부모 연결 1단계) =================
@@ -6967,6 +7042,7 @@
         renderStudentsList();
         copyTextWithFallback(buildParentLinkUrl(token, false));
         showToast('🔗 학부모 고정 링크를 만들고 클립보드에 복사했어요!');
+        trackEvent('parent_link_create');
       } catch (err) {
         console.error('학부모 링크 생성 실패:', err);
         const msg = err?.isSyncFailure
@@ -6997,12 +7073,13 @@
         setTimeout(() => { btnText.innerText = '링크 복사'; }, 1800);
       }
       showToast(copied ? '📋 학부모 고정 링크가 복사되었습니다!' : '링크 주소를 선택했습니다.');
+      trackEvent('parent_link_copy');
     }
 
     function previewParentLinkUrl() {
       const link = getParentLinksMap()[currentParentLinkStudentId];
       if (!link || !link.token) return;
-      window.open(buildParentLinkUrl(link.token, true), '_blank');
+      window.open(withTeacherPreviewFlag(buildParentLinkUrl(link.token, true)), '_blank');
     }
 
     async function toggleParentLinkActive() {
@@ -7163,6 +7240,7 @@
       try {
         window.Kakao.Share.sendDefault(payload);
         showToast('학부모 고정 링크 카톡 공유 창을 열었습니다! 💬');
+        trackEvent('parent_link_share');
       } catch (kakaoErr) {
         console.error('[Kakao.Share.sendDefault ParentLink Error]', kakaoErr);
         appAlert('카카오톡 카드 공유 오류: ' + (kakaoErr?.message || String(kakaoErr)));

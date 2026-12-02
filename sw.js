@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v63.0.0 (계좌 입력칸 안내 글자 짧게, 숫자만 안내는 아래 한 줄로)
-const CACHE_NAME = 'fairy-cache-v63';
+// 레슨요정 (Lesson Fairy) Service Worker - v64.0.0 (이용 통계: 기능 사용·링크 열람 기록, 개인정보처리방침 갱신)
+const CACHE_NAME = 'fairy-cache-v64';
 const STATIC_ASSETS = [
   './',
   './index.html',

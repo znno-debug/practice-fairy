@@ -413,6 +413,23 @@
     const SUPABASE_URL = 'https://hpuodvlkkbfvewzlswpo.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_Q8Q-qzuB736SvwklYiqYmQ_w8oKy7D7'; // 서울 프로젝트 공개용(publishable) 키 — 웹페이지에 넣어도 되는 키
 
+    // 이용 통계: 이 링크가 열렸다는 사실만 '링크를 만든 선생님' 기록에 남긴다(열람자 정보는 남기지 않음, 같은 링크는 10분에 한 번).
+    // 세지 않는 경우: 실사이트가 아닐 때, 선생님 앱의 미리보기(?from=teacher), 같은 브라우저에 선생님 로그인 정보가 있을 때.
+    // 서버 RPC log_public_view(docs/sql/2026-12-03_usage_events.sql)가 링크가 실제로 있는지 확인한 뒤 기록. 실패해도 화면에는 영향 없음.
+    function logLinkView(kind, id) {
+      try {
+        if (!id || !/(^|\.)lessonfairy\.kr$/.test(location.hostname)) return;
+        if (new URLSearchParams(location.search).get('from') === 'teacher') return;
+        if (Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) return;
+        fetch(`${SUPABASE_URL}/rest/v1/rpc/log_public_view`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_kind: kind === 'parent' ? 'parent' : 'report', p_ref: id }),
+          keepalive: true
+        }).catch(() => {});
+      } catch (e) { /* 무시 */ }
+    }
+
     async function fetchSharedReportFromSupabase(reportId) {
       if (!reportId) return null;
       const headers = {
@@ -429,6 +446,7 @@
         });
         if (res.ok) {
           const payload = await res.json();
+          if (payload && typeof payload === 'object') logLinkView(String(reportId).startsWith('n_') ? 'note' : 'report', reportId);
           return payload && typeof payload === 'object' ? payload : null;
         }
       } catch (e) {
@@ -782,6 +800,7 @@
         });
         if (res.ok) {
           const payload = await res.json();
+          if (payload && typeof payload === 'object') logLinkView('parent', token);
           return payload && typeof payload === 'object' ? payload : null;
         }
       } catch (e) {
