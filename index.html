@@ -353,8 +353,9 @@
           class="py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 transition flex items-center space-x-2">
           <span>👥 수강생 & 수강권 관리</span>
         </button>
+        <!-- 마이 연습실: 2026-12-02 출시 버전에서 숨김(학생 로그인이 없어 선생님 계정 안 흉내 화면). 코드·데이터는 유지, 학부모 앱 단계에서 재검토 -->
         <button onclick="switchTab('practice')" id="tab-btn-practice"
-          class="py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 transition flex items-center space-x-1.5">
+          class="hidden py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 transition items-center space-x-1.5">
           <span>🧚‍♀️ 마이 연습실</span>
           <span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 font-bold">연습 모드</span>
         </button>
@@ -954,7 +955,8 @@
       </svg>
       <span>학생관리</span>
     </button>
-    <button onclick="switchTab('practice')" id="mobile-tab-practice" class="flex flex-col items-center p-1.5">
+    <!-- 마이 연습실: 출시 버전에서 숨김(위 데스크톱 탭 주석 참고) -->
+    <button onclick="switchTab('practice')" id="mobile-tab-practice" class="hidden flex-col items-center p-1.5">
       <span class="text-lg leading-none mb-0.5">🧚‍♀️</span>
       <span>연습실</span>
     </button>

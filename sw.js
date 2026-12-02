@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v48.0.0 (대시보드 이번 달 총 수업: 0건일 때 가짜 28 대신 0 표시)
-const CACHE_NAME = 'fairy-cache-v48';
+// 레슨요정 (Lesson Fairy) Service Worker - v49.0.0 (마이 연습실 탭 숨김)
+const CACHE_NAME = 'fairy-cache-v49';
 const STATIC_ASSETS = [
   './',
   './index.html',
