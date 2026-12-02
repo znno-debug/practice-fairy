@@ -1,6 +1,6 @@
 # CONTEXT — 레슨요정 (Lesson Fairy) · 옛 이름 연습요정
 
-> **최종 갱신**: 2026-12-02 (계정 전환 테스트·이번 달 총 수업 수정) · `sw.js` 캐시 `fairy-cache-v48`
+> **최종 갱신**: 2026-12-02 (분석 탭 추가·마이 연습실 숨김) · `sw.js` 캐시 `fairy-cache-v50`
 > **한 줄 요약**: 음악 1:1 레슨 선생님용 출결·수강료·레슨노트 관리 + 수강생 연습일지 PWA. 학부모에게는 카카오톡 카드로 1:1 리포트(`share.html`)를 보냄.
 > **현재 단계**: 기능 시제품 완성, Supabase Auth 연동, GitHub Pages 배포 완료. 지금은 **카카오 공유 마무리와 모바일 다듬기** 단계.
 > 이 문서는 작업 시작 전에 가장 먼저 읽고, 작업이 끝나면 곧바로 갱신한다(→ `CLAUDE.md` / `GEMINI.md` / `AGENTS.md`, 세 파일 같은 내용).
@@ -15,7 +15,7 @@
 | Supabase 프로젝트 | **서울** `https://hpuodvlkkbfvewzlswpo.supabase.co` (`lessonfairy`, `ap-northeast-2`, Free, 12-02 전환). 옛 뭄바이 `zpfcocrqvmrotuiwpkru`(`practice-fairy`)는 2주 보관 후 삭제 예정 (Auth + PostgreSQL + JS SDK v2, 공개 키 `sb_publishable_`) | `index.html` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`), `share.html` |
 | Supabase 테이블 (7개 + 공유 2개) | `fairy_teacher_profile_v1`, `fairy_students_v1`, `fairy_lessons_v1`, `fairy_notes_v1`, `fairy_practice_v1`, `fairy_questions_v1`, `fairy_sessions_v1`, `fairy_shared_reports_v1`, `fairy_parent_links_v1` | `supabase_schema.sql`, `index.html:1950~` (LocalStorage 키와 같은 이름) |
 | 카카오 개발자센터 | 앱 ID `1659300`, JS SDK `2.7.2`, `KAKAO_JS_KEY`는 `index.html:1933` | `index.html:25`, `:1933` |
-| PWA | `sw.js` (현재 `fairy-cache-v48`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
+| PWA | `sw.js` (현재 `fairy-cache-v50`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
 | 로컬 테스트 서버 | `python3 server.py` → `http://localhost:8080` (같은 Wi-Fi 기기용 IP 자동 표시) | `server.py` |
 | 기술 스택 | HTML5 + Vanilla JS + Tailwind CSS(v3.4.19, 미리 만든 `tailwind.css`) + Supabase + Web Audio API(체크 효과음만) + Service Worker + LocalStorage | |
 
@@ -23,7 +23,7 @@
 
 | 파일 | 역할 | 비고 |
 | :--- | :--- | :--- |
-| `index.html` (~5,400줄) | 메인 앱: 수업 캘린더, 레슨 노트, 수강생 관리, 마이 연습실, Auth 화면(`#auth-overlay`), PWA 설치 UI | 모든 로직이 이 파일 하나에 들어 있음 |
+| `index.html` (~7,100줄) | 메인 앱: 수업 캘린더, 레슨 노트, 수강생 관리, 분석(12-02), 마이 연습실(숨김), Auth 화면(`#auth-overlay`), PWA 설치 UI | 모든 로직이 이 파일 하나에 들어 있음 |
 | `share.html` | 학부모/성인 수강생용 1:1 리포트(`?id=`) 및 학생별 고정 실시간 현황(`?p=`). 로그인 없이 전용 RPC로 열람 | `?p=<token>`은 `get_parent_student_status` RPC 실시간 조회, `?id=`는 `get_shared_report` RPC 조회 |
 | `privacy.html` | 개인정보처리방침 및 서비스 이용약관 페이지 | 로그인 화면(`#auth-overlay`) 및 선생님 프로필 모달에서 연결 (스토어 심사 필수) |
 | `sw.js` | 서비스 워커. HTML은 네트워크 우선, `/icons/`는 캐시 우선 | **HTML 수정 시 버전 +1 필수** |
@@ -140,6 +140,7 @@
 | 2026-12-01 | **Tailwind CDN → 미리 만든 `tailwind.css`**(앱 포장 준비, 앱 안에서 인터넷 없이도 화면 유지): `index.html`·`share.html`의 `tailwind.config`를 `tailwind.config.js` 하나로 옮김(privacy도 같은 파일 사용), `npm run build:css`(Tailwind v3.4.19, 압축 약 51KB). 직접 만든 `<style>`보다 뒤에 두어 예전 CDN과 같은 우선순위. `sw.js`가 `tailwind.css?v=1`도 미리 저장. 검증: 세 페이지의 모든 요소(index 1,376·share 143·privacy 134개) 스타일 값 55종을 바꾸기 전후로 비교 → 차이는 색 반올림(138↔139) 5건과 깜빡임 애니메이션 순간값 1건뿐, 콘솔 오류 없음. 로그인 뒤 화면은 로그인 없이 볼 수 없어 직접 클릭 확인은 안 함(숨은 요소까지 비교에 포함). 에이전트 규칙 3-1 추가(`CLAUDE.md`·`GEMINI.md`). 캐시 `v45`. 푸시(`c03b513`) 후 실사이트 확인: `sw.js` v45, `tailwind.css` 200, 페이지에 CDN 없음, 로그인 화면 정상(브랜드 색·글꼴)·콘솔 오류 없음 |
 | 2026-12-01 | **운영 결정·앱 포장 사전 점검**: 수익화 전까지 Supabase 무료 플랜 + 정기 백업으로 가기로 함(Pro 안 씀). 남은 마무리는 오르카(프로젝트 '레슨요정')에서 이어서 진행. 앱스토어 포장 전 웹에서 먼저 할 일·포장 때 바뀌는 것·준비물을 ⑩ 2단계 아래에 정리. 코드 변경 없음 |
 | 2026-12-01 | **Orca 1회차 (출시 전 웹 마무리)** — 역할: Claude 코디네이터(결정·리뷰·병합·DB), Codex 구현·조사, 안티그래비티 QA. 사용자 결정 4개 모두 추천안(⑪). **T1 날짜 수정**(Codex `date-fixes` `db4d041`, Claude 리뷰 후 병합): `renderPracticeSessionsTimeline`은 '오늘 총 누적'을 한국 날짜 오늘 기록만 합산('(오늘 N개 세션)'), 타임라인은 최근 7일을 날짜 머리글('오늘'·'어제'·'11월 28일 (토)')로 묶어 최신순, 7일 안에 없으면 빈 상태 문구. 예시 데이터 `DEMO_SEED_DATE`는 고정값 대신 처음 만드는 날의 한국 날짜, 로그인 직후 `rebaseFreshDemoSeedForAccount()`가 이 기기 저장소가 비어 있던 경우에만 **계정 생성일(한국 날짜)** 기준으로 옮김 → 여러 기기에서 처음 동기화해도 날짜가 같음, 기존 저장 데이터는 그대로(`shiftKoreaDateStr`·`getKoreaDateStrFromTimestamp` 추가). `get_parent_student_status`는 한국 날짜 오늘 이후 '예정'만 다음 수업으로(`supabase_schema.sql`, `docs/sql/2026-12-01_parent_next_lesson.sql`, 두 함수 정의 일치 확인). Codex 브라우저 확인(로컬 8081): 새 계정 12월 캘린더·오늘 수업 4개, 옛 11-06 데이터 보존, 오늘 60분(25+35), 8일 전 제외·빈 상태, 콘솔 오류 없음. Tailwind 클래스 변경 없음. **T5 앱 포장 계획서**(Codex `packaging-plan` `3ac9688`+`d375e45`): `docs/app_packaging_plan.md`, Claude가 행 번호 16곳을 main과 대조(모두 일치)·수정 3건 요청 후 병합. **T3 운영 DB**(사용자 승인, Claude 실행, 백업 `~/레슨요정-DB백업/2026-12-01_1953` 먼저): 옛 형식 리포트 링크 3건 삭제(남은 리포트 1건 `r_…`), 다음 수업 함수 교체(anon·authenticated 실행 권한 유지, 기존 학부모 링크 RPC 응답 정상, 그 학생은 오늘 이후 예정 수업이 없어 다음 수업 `null`). 캐시 `v46`. **푸시 전**: 안티그래비티 로컬 QA(T4) 대기 |
+| 2026-12-02 | **분석 탭 추가 · 마이 연습실 숨김**: 연습실은 학생 로그인이 없어 선생님 계정 안 흉내 화면이라 출시 버전에서 탭 버튼만 숨김(`tab-btn-practice`·`mobile-tab-practice`에 `hidden`, 코드·데이터 유지, 학부모 앱 단계에서 재검토). 그 자리에 **📊 분석 탭**(`#view-analytics`, `renderAnalytics()`): 기간 월간/3개월/연간 + 좌우 이동, 비교 기준 칩(월간: 전월·최근 3개월 평균·전년 동월 / 3개월: 직전 3개월·전년 동기 / 연간: 전년), 요약 카드 4개(진행한 수업=출석·보강·당일취소, 출석률=(출석+보강)÷(출석+보강+당일취소+결석), 레슨 수입=수강료÷수강 횟수×진행 수업 **소진 기준 추정**, 수업한 학생·재등록 필요), 월별 추이 막대(수업 수=출결별 쌓기 / 레슨 수입, 외부 라이브러리 없이 SVG, 선택 기간 진하게), 출결 구성, 자동 알림 문장(비교 증감·가장 바쁜 요일·시간대·결석 2회 이상 학생·재등록·미처리 보강), 학생별 목록(정렬 4종, 누르면 수강생 관리에서 검색). 실제 입금 기록은 없어서 수입은 추정치(납부 기록은 2차). 로컬 확인: 예시 데이터 계산 일치(11월 진행 3·출석률 75%), 임시 18개월 데이터로 모드·비교·정렬·차트 전환, 375px 가로 넘침 없음, 콘솔 오류 없음. `tailwind.css` 재빌드·`?v=2`, 캐시 `v50` |
 | 2026-12-02 | **실기기·시뮬레이터 점검**: Xcode 26.3 설치(macOS 15.8이라 App Store 최신판 불가 → 개발자 사이트 26.3, iOS 26.2 플랫폼만). iPhone 17 시뮬레이터 Safari에서 로그인·이메일 회원가입 화면 정상(시뮬레이터는 이모지·기본 한글 글꼴이 없어 `?`로 보임 — Pretendard는 정상, 실기기 무관). 사용자 휴대폰 카톡 인앱 브라우저: 화면 정상, 카카오 로그인·데이터 표시 정상, **Google 로그인도 정상**(계정 선택 → 복귀, 차단 없음) → ⑥ 완료. 참고: 카톡 인앱에서도 '앱으로 열기·설치하기' 배너가 뜨지만 인앱에선 설치 불가 → 숨기거나 Safari 안내로 바꾸는 것 검토(작은 개선). 코드 변경 없음 |
 | 2026-12-02 | **계정 전환 테스트(어사이드, 실사이트)**: 구글(JUNO.L, 학생 4)→로그아웃→카카오(이준오, 학생 3, 이메일 없음·다른 계정)→로그아웃→구글, 데이터 섞임 없음·최근 로그인 배지 이동 정상·콘솔 오류 없음(⑥ 계정 전환 데이터 분리 통과). 참고: 로그아웃 후에도 이전 계정 데이터가 브라우저 저장소·숨은 화면에 남음(다른 계정 로그인 시 `resetLocalDataToDefault`로 초기화됨) → 공용 기기 대비 로그아웃 시 정리 검토. **버그 수정**: 대시보드 '이번 달 총 수업'이 0건이면 가짜 28을 보여 주던 `monthTotal \|\| 28` 제거, 초기 표시도 0. 로컬 확인(12월 수업 0건 → 0). 캐시 `v48` |
 | 2026-12-02 | 카카오 앱 대표 도메인 `https://znno-debug.github.io` → `https://lessonfairy.kr`(어사이드, 로그인 불필요). 웹 도메인 3개·JS SDK 도메인 3개·리다이렉트 URI는 그대로. 이어서 웹 도메인 '기본'도 `https://lessonfairy.kr`로 변경(목록 3개 유지, 대표 도메인 그대로) |

@@ -1,11 +1,11 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v49.0.0 (마이 연습실 탭 숨김)
-const CACHE_NAME = 'fairy-cache-v49';
+// 레슨요정 (Lesson Fairy) Service Worker - v50.0.0 (분석 탭 추가 · 마이 연습실 탭 숨김)
+const CACHE_NAME = 'fairy-cache-v50';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './share.html',
   './privacy.html',
-  './tailwind.css?v=1',
+  './tailwind.css?v=2',
   './manifest.json',
   './icon-512.png',
   './icons/icon-192.png',
