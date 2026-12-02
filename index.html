@@ -34,6 +34,8 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    input:is([type="date"], [type="time"])::-webkit-date-and-time-value { text-align: left; }
+
     .custom-scrollbar::-webkit-scrollbar {
       width: 4px;
       height: 4px;
@@ -185,8 +187,8 @@
 
   <!-- 약관 동의 (소셜 첫 로그인 · 약관 동의 기록이 없는 기존 계정) -->
   <div id="terms-consent-overlay"
-    class="hidden fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 space-y-5">
+    class="hidden fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto">
+    <div class="my-auto min-w-0 bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 space-y-5">
       <div class="text-center space-y-1.5">
         <div class="text-3xl">🧚‍♀️</div>
         <h2 class="text-lg font-black text-slate-900">레슨요정 시작하기</h2>
@@ -207,8 +209,8 @@
 
   <!-- 회원 탈퇴 전용 화면 -->
   <div id="modal-delete-account"
-    class="hidden fixed inset-0 z-[65] overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden">
+    class="hidden fixed inset-0 z-[65] overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
+    <div class="my-auto min-w-0 bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 class="font-bold text-slate-900 text-base">회원 탈퇴</h3>
         <button type="button" onclick="closeModal('modal-delete-account')" aria-label="닫기"
@@ -1080,9 +1082,9 @@
 
   <!-- ================= 모달 0: 학생 연습 목표 추가 모달 ================= -->
   <div id="modal-add-practice"
-    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
     <div
-      class="bg-white w-full max-w-sm rounded-2xl shadow-xl overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in duration-150">
+      class="my-auto min-w-0 bg-white w-full max-w-sm rounded-2xl shadow-xl overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in duration-150">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 class="font-bold text-slate-900 text-base">🎯 연습 목표 추가</h3>
         <button onclick="closeModal('modal-add-practice')" class="text-slate-400 hover:text-slate-600">✕</button>
@@ -1111,9 +1113,9 @@
 
   <!-- ================= 모달: 실시간 세션 타이머 시작 ================= -->
   <div id="modal-session-timer"
-    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
     <div
-      class="bg-white w-full max-w-sm rounded-2xl shadow-xl overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in duration-150">
+      class="my-auto min-w-0 bg-white w-full max-w-sm rounded-2xl shadow-xl overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in duration-150">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 class="font-bold text-slate-900 text-base">⏱️ 연습 세션 시작하기</h3>
         <button onclick="closeModal('modal-session-timer')" class="text-slate-400 hover:text-slate-600">✕</button>
@@ -1146,9 +1148,9 @@
 
   <!-- ================= 모달: 연습 세션 수동 기록 ================= -->
   <div id="modal-session-manual"
-    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
     <div
-      class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in duration-150">
+      class="my-auto min-w-0 bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in duration-150">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 class="font-bold text-slate-900 text-base">✍️ 연습 세션 수동 기록</h3>
         <button onclick="closeModal('modal-session-manual')" class="text-slate-400 hover:text-slate-600">✕</button>
@@ -1163,12 +1165,12 @@
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">연습 시작 시간</label>
             <input type="time" id="manual-sess-start" value="16:00" required
-              class="w-full text-xs border border-slate-200 rounded-lg p-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+              class="h-[34px] block w-full min-w-0 max-w-full appearance-none text-left text-xs border border-slate-200 rounded-lg p-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">연습 시간 (분 단위) *</label>
             <input type="number" id="manual-sess-duration" value="20" min="1" max="180" required
-              class="w-full text-xs border border-slate-200 rounded-lg p-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+              class="h-[34px] w-full text-xs border border-slate-200 rounded-lg p-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
           </div>
         </div>
         <div>
@@ -1195,8 +1197,8 @@
 
   <!-- ================= 모달 1: 레슨 노트 작성 모달 ================= -->
   <div id="modal-new-note"
-    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-xl rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in duration-150">
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
+    <div class="my-auto min-w-0 bg-white w-full max-w-xl rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in duration-150">
       <div
         class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-brand-50 to-white">
         <div>
@@ -1211,20 +1213,20 @@
       </div>
 
       <form id="note-form" onsubmit="handleSaveNote(event)"
-        class="p-6 space-y-4 max-h-[80vh] overflow-y-auto custom-scrollbar">
+        class="p-6 space-y-4 sm:max-h-[80vh] sm:overflow-y-auto custom-scrollbar">
         <!-- 대상 학생 및 일자/회차 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">수강생 선택 *</label>
             <select id="form-note-student" onchange="handleNoteStudentChange()" required
-              class="w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              class="h-[42px] w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
               <!-- 옵션 JS 주입 -->
             </select>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">수업 날짜 *</label>
             <input type="date" id="form-note-date" required
-              class="w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              class="h-[42px] block w-full min-w-0 max-w-full appearance-none text-left text-sm border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
           </div>
         </div>
 
@@ -1352,8 +1354,8 @@
 
   <!-- ================= 모달 2: 수업 일정 추가 모달 ================= -->
   <div id="modal-schedule"
-    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden">
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
+    <div class="my-auto min-w-0 bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 class="font-bold text-slate-900 text-base">📅 레슨 일정 추가</h3>
         <button onclick="closeModal('modal-schedule')" class="text-slate-400 hover:text-slate-600 p-1">
@@ -1367,25 +1369,25 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">학생 선택 *</label>
           <select id="form-sched-student" required
-            class="w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            class="h-[42px] w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
             <!-- JS 옵션 주입 -->
           </select>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">수업 일자 *</label>
           <input type="date" id="form-sched-date" required
-            class="w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            class="h-[42px] block w-full min-w-0 max-w-full appearance-none text-left text-sm border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">시작 시간</label>
             <input type="time" id="form-sched-time" value="15:00" required
-              class="w-full text-sm border border-slate-200 rounded-lg p-2 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              class="h-[38px] block w-full min-w-0 max-w-full appearance-none text-left text-sm border border-slate-200 rounded-lg p-2 focus:ring-2 focus:ring-brand-500 focus:outline-none">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">수업 유형</label>
             <select id="form-sched-type"
-              class="w-full text-sm border border-slate-200 rounded-lg p-2 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              class="h-[38px] w-full text-sm border border-slate-200 rounded-lg p-2 focus:ring-2 focus:ring-brand-500 focus:outline-none">
               <option value="정규">정규 수업</option>
               <option value="보강">보강 수업</option>
               <option value="체험">무료/유료 체험</option>
@@ -1405,8 +1407,8 @@
 
   <!-- ================= 모달: 선생님 프로필 & 정산 계좌 설정 ================= -->
   <div id="modal-teacher-profile"
-    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in duration-150">
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
+    <div class="my-auto min-w-0 bg-white w-full max-w-lg rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in duration-150">
       <div
         class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-brand-50 to-white">
         <div>
@@ -1421,7 +1423,7 @@
       </div>
 
       <form id="teacher-profile-form" onsubmit="handleSaveTeacherProfile(event)"
-        class="p-6 space-y-4 max-h-[80vh] overflow-y-auto custom-scrollbar">
+        class="p-6 space-y-4 sm:max-h-[80vh] sm:overflow-y-auto custom-scrollbar">
         <!-- 현재 로그인 계정 정보 & 로그아웃 -->
         <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-100 flex items-center justify-between">
           <div class="min-w-0">
@@ -1553,8 +1555,8 @@
 
   <!-- ================= 모달 3: 신규 수강생 등록 모달 (성인 / 학생 범용) ================= -->
   <div id="modal-student"
-    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in duration-150">
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
+    <div class="my-auto min-w-0 bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in duration-150">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 class="font-bold text-slate-900 text-base" id="student-modal-title">👤 신규 수강생 등록</h3>
         <button onclick="closeModal('modal-student')" class="text-slate-400 hover:text-slate-600 p-1">
@@ -1673,8 +1675,8 @@
 
   <!-- ================= 모달 4: 수강권 충전 모달 (4/8/12 + 직접) ================= -->
   <div id="modal-charge"
-    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl overflow-hidden p-6 space-y-4">
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
+    <div class="my-auto min-w-0 bg-white w-full max-w-sm rounded-2xl shadow-xl overflow-hidden p-6 space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 class="font-bold text-slate-900 text-base">🎟️ 수강권 충전</h3>
         <button onclick="closeModal('modal-charge')" class="text-slate-400 hover:text-slate-600">✕</button>
@@ -1708,9 +1710,9 @@
 
   <!-- ================= 모달 5: 기타 출결 사유 직접 입력 모달 ================= -->
   <div id="modal-custom-attendance"
-    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
     <div
-      class="bg-white w-full max-w-sm rounded-2xl shadow-xl overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in duration-150">
+      class="my-auto min-w-0 bg-white w-full max-w-sm rounded-2xl shadow-xl overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in duration-150">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 class="font-bold text-slate-900 text-base">✏️ 기타 출결 사유 직접 입력</h3>
         <button onclick="closeModal('modal-custom-attendance')" class="text-slate-400 hover:text-slate-600">✕</button>
@@ -1739,9 +1741,9 @@
 
   <!-- ================= 모달 6: 설문 1순위 피드백 - 수강료 골든타임 알림 & 카카오톡 바로 공유 모달 ================= -->
   <div id="modal-tuition-golden"
-    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
     <div
-      class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in duration-150 border border-amber-200">
+      class="my-auto min-w-0 bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in duration-150 border border-amber-200">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div class="flex items-center space-x-2.5">
           <span
@@ -1844,9 +1846,9 @@
 
   <!-- ================= PWA 홈 화면 앱 설치 안내 모달 ================= -->
   <div id="modal-pwa-install"
-    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
     <div
-      class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden p-6 space-y-5 animate-in fade-in zoom-in duration-150">
+      class="my-auto min-w-0 bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden p-6 space-y-5 animate-in fade-in zoom-in duration-150">
 
       <!-- 상단 헤더 & 앱 아이콘 -->
       <div class="flex items-start justify-between">
@@ -1967,9 +1969,9 @@
 
   <!-- ================= 학부모/수강생 공유 링크 복사 & 안내 모달 ================= -->
   <div id="modal-share-link"
-    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
     <div
-      class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in duration-150 border border-slate-200">
+      class="my-auto min-w-0 bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in duration-150 border border-slate-200">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div class="flex items-center space-x-2.5">
           <span
@@ -2045,9 +2047,9 @@
 
   <!-- ================= 학생별 고정 학부모 링크 관리 모달 (1단계) ================= -->
   <div id="modal-parent-link"
-    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
     <div
-      class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in duration-150 border border-slate-200">
+      class="my-auto min-w-0 bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in duration-150 border border-slate-200">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div class="flex items-center space-x-2.5 min-w-0">
           <span
