@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v50.0.0 (분석 탭 추가 · 마이 연습실 탭 숨김)
-const CACHE_NAME = 'fairy-cache-v50';
+// 레슨요정 (Lesson Fairy) Service Worker - v51.0.0 (분석: 진행 중인 기간은 같은 날짜까지만 비교)
+const CACHE_NAME = 'fairy-cache-v51';
 const STATIC_ASSETS = [
   './',
   './index.html',

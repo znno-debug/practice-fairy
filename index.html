@@ -6439,6 +6439,13 @@
       const idx = y * 12 + (m - 1) + delta;
       return `${Math.floor(idx / 12)}-${String((idx % 12) + 1).padStart(2, '0')}`;
     }
+    // 날짜를 n달 옮긴다. 옮긴 달에 그 날짜가 없으면 말일로 맞춘다 (예: 3/31 → 2/28)
+    function anShiftDate(dateStr, delta) {
+      const ym = anShiftMonth(dateStr.slice(0, 7), delta);
+      const [y, m] = ym.split('-').map(Number);
+      const last = new Date(y, m, 0).getDate();
+      return `${ym}-${String(Math.min(Number(dateStr.slice(8, 10)), last)).padStart(2, '0')}`;
+    }
     function anMonthRange(endYm, count) {
       const out = [];
       for (let i = count - 1; i >= 0; i--) out.push(anShiftMonth(endYm, -i));
@@ -6474,7 +6481,7 @@
     }
 
     // 주어진 달 목록의 지표를 계산한다
-    function anComputeMetrics(months, lessons, studentMap) {
+    function anComputeMetrics(months, lessons, studentMap, maxDate) {
       const set = new Set(months);
       const counts = {}; AN_STATUS_GROUPS.forEach(g => counts[g.key] = 0);
       let done = 0, revenue = 0;
@@ -6482,6 +6489,7 @@
       const perStudent = {};
       lessons.forEach(l => {
         if (!l.date || !set.has(l.date.slice(0, 7))) return;
+        if (maxDate && l.date > maxDate) return; // 진행 중인 기간과 견줄 때: 같은 날짜까지만
         const g = AN_STATUS_GROUPS.find(x => x.match(l.status));
         if (!g) return; // 예정·빈 상태는 제외
         counts[g.key]++;
@@ -6501,11 +6509,14 @@
       return { done, revenue, rate, active: active.size, counts, perStudent, recorded: Object.values(counts).reduce((a, b) => a + b, 0) };
     }
 
-    function anCompareMetrics(mode, anchor, compare, lessons, studentMap) {
+    // today가 주어지면(선택한 기간이 진행 중) 비교 기간도 '오늘에 해당하는 날짜'까지만 센다.
+    // 예: 12월 2일에 월간 전월 대비 → 11월 1~2일과 비교
+    function anCompareMetrics(mode, anchor, compare, lessons, studentMap, today) {
       const months = anPeriodMonths(mode, anchor);
-      if (compare === 'yoy') return anComputeMetrics(months.map(m => anShiftMonth(m, -12)), lessons, studentMap);
+      const cut = shift => (today ? anShiftDate(today, -shift) : undefined);
+      if (compare === 'yoy') return anComputeMetrics(months.map(m => anShiftMonth(m, -12)), lessons, studentMap, cut(12));
       if (compare === 'avg3') {
-        const list = [1, 2, 3].map(i => anComputeMetrics([anShiftMonth(anchor, -i)], lessons, studentMap)).filter(x => x.recorded > 0);
+        const list = [1, 2, 3].map(i => anComputeMetrics([anShiftMonth(anchor, -i)], lessons, studentMap, cut(i))).filter(x => x.recorded > 0);
         if (!list.length) return { done: 0, revenue: 0, rate: null, active: 0, recorded: 0 };
         const avg = key => list.reduce((a, x) => a + x[key], 0) / list.length;
         const rates = list.filter(x => x.rate !== null);
@@ -6513,7 +6524,7 @@
           rate: rates.length ? rates.reduce((a, x) => a + x.rate, 0) / rates.length : null };
       }
       const len = months.length;
-      return anComputeMetrics(months.map(m => anShiftMonth(m, -len)), lessons, studentMap);
+      return anComputeMetrics(months.map(m => anShiftMonth(m, -len)), lessons, studentMap, cut(len));
     }
 
     function anDelta(cur, base, kind, hasBase) {
@@ -6589,7 +6600,7 @@
       document.getElementById('an-period-label').innerText = anPeriodLabel(mode, anchor);
       const includesToday = months.includes(thisMonth);
       const isFuture = months[0] > thisMonth;
-      document.getElementById('an-period-note').innerText = isFuture ? '아직 오지 않은 기간이에요' : (includesToday ? `오늘(${Number(today.slice(5, 7))}월 ${Number(today.slice(8, 10))}일)까지 기록 기준` : '');
+      document.getElementById('an-period-note').innerText = isFuture ? '아직 오지 않은 기간이에요' : (includesToday ? `오늘(${Number(today.slice(5, 7))}월 ${Number(today.slice(8, 10))}일)까지 · 비교도 같은 날짜까지` : '');
 
       // 비교 기준 칩
       const chips = document.getElementById('an-compare-chips');
@@ -6598,10 +6609,11 @@
         return `<button type="button" onclick="setAnalyticsCompare('${key}')" aria-pressed="${on}" class="whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] font-bold border transition ${on ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'}">${label}</button>`;
       }).join('');
 
-      const cur = anComputeMetrics(months, lessons, studentMap);
-      const base = anCompareMetrics(mode, anchor, compare, lessons, studentMap);
+      const cur = anComputeMetrics(months, lessons, studentMap, includesToday ? today : undefined);
+      const base = anCompareMetrics(mode, anchor, compare, lessons, studentMap, includesToday ? today : null);
       const hasBase = base.recorded > 0;
       const compareLabel = (AN_COMPARE_OPTIONS[mode].find(o => o[0] === compare) || [, ''])[1];
+      const compareSub = includesToday ? `${compareLabel} · 같은 날짜까지` : compareLabel;
 
       // 재등록 필요: 지금 기준 남은 횟수 0~1회
       const renewNeeded = students.filter(s => Math.max(0, (Number(s.totalPass) || 8) - (Number(s.usedPass) || 0)) <= 1).length;
@@ -6614,8 +6626,8 @@
           ${sub ? `<div class="text-[11px] text-slate-400 mt-0.5">${sub}</div>` : ''}
         </div>`;
       document.getElementById('an-summary').innerHTML = [
-        card('진행한 수업', `${cur.done}<span class="text-sm font-semibold text-slate-400 ml-0.5">회</span>`, anDelta(cur.done, base.done, 'count', hasBase), compareLabel),
-        card('출석률', cur.rate === null ? '-' : `${Math.round(cur.rate)}<span class="text-sm font-semibold text-slate-400 ml-0.5">%</span>`, anDelta(cur.rate, base.rate, 'pp', hasBase), compareLabel),
+        card('진행한 수업', `${cur.done}<span class="text-sm font-semibold text-slate-400 ml-0.5">회</span>`, anDelta(cur.done, base.done, 'count', hasBase), compareSub),
+        card('출석률', cur.rate === null ? '-' : `${Math.round(cur.rate)}<span class="text-sm font-semibold text-slate-400 ml-0.5">%</span>`, anDelta(cur.rate, base.rate, 'pp', hasBase), compareSub),
         card('레슨 수입', anFormatWon(cur.revenue), anDelta(cur.revenue, base.revenue, 'won', hasBase), '소진 기준 추정'),
         card('수업한 학생', `${cur.active}<span class="text-sm font-semibold text-slate-400 ml-0.5">명</span>`, anDelta(cur.active, base.active, 'people', hasBase), `재등록 필요 ${renewNeeded}명`)
       ].join('');
