@@ -1,6 +1,6 @@
 # CONTEXT — 레슨요정 (Lesson Fairy) · 옛 이름 연습요정
 
-> **최종 갱신**: 2026-12-03 (부기 자료 학습 → DESIGN.md·PRD.md·1인 개발 플레이북, 공통 안내·확인 창, 최소 글자 11px, 상단 색 통일) · `sw.js` 캐시 `fairy-cache-v58`
+> **최종 갱신**: 2026-12-03 (새 앱 아이콘 '날개 요정', 서비스 워커 설치 때 새 파일 받기 / 앞서 부기 자료 학습·DESIGN.md·PRD.md) · `sw.js` 캐시 `fairy-cache-v59`
 > **한 줄 요약**: 음악 1:1 레슨 선생님용 출결·수강료·레슨노트 관리 + 수강생 연습일지 PWA. 학부모에게는 카카오톡 카드로 1:1 리포트(`share.html`)를 보냄.
 > **현재 단계**: 기능 시제품 완성, Supabase Auth 연동, GitHub Pages 배포 완료. 지금은 **카카오 공유 마무리와 모바일 다듬기** 단계.
 > 이 문서는 작업 시작 전에 가장 먼저 읽고, 작업이 끝나면 곧바로 갱신한다(→ `CLAUDE.md` / `GEMINI.md` / `AGENTS.md`, 세 파일 같은 내용).
@@ -16,7 +16,7 @@
 | Supabase 프로젝트 | **서울** `https://hpuodvlkkbfvewzlswpo.supabase.co` (`lessonfairy`, `ap-northeast-2`, Free, 12-02 전환). 옛 뭄바이 `zpfcocrqvmrotuiwpkru`(`practice-fairy`)는 2주 보관 후 삭제 예정 (Auth + PostgreSQL + JS SDK v2, 공개 키 `sb_publishable_`) | `index.html` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`), `share.html` |
 | Supabase 테이블 (7개 + 공유 2개) | `fairy_teacher_profile_v1`, `fairy_students_v1`, `fairy_lessons_v1`, `fairy_notes_v1`, `fairy_practice_v1`, `fairy_questions_v1`, `fairy_sessions_v1`, `fairy_shared_reports_v1`, `fairy_parent_links_v1` | `supabase_schema.sql`, `index.html:1950~` (LocalStorage 키와 같은 이름) |
 | 카카오 개발자센터 | 앱 ID `1659300`, JS SDK `2.7.2`, `KAKAO_JS_KEY`는 `index.html:1933` | `index.html:25`, `:1933` |
-| PWA | `sw.js` (현재 `fairy-cache-v58`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
+| PWA | `sw.js` (현재 `fairy-cache-v59`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
 | 로컬 테스트 서버 | `python3 server.py` → `http://localhost:8080` (같은 Wi-Fi 기기용 IP 자동 표시) | `server.py` |
 | 기술 스택 | HTML5 + Vanilla JS + Tailwind CSS(v3.4.19, 미리 만든 `tailwind.css`) + Supabase + Web Audio API(체크 효과음만) + Service Worker + LocalStorage | |
 
@@ -29,9 +29,9 @@
 | `privacy.html` | 개인정보처리방침 및 서비스 이용약관 페이지 | 로그인 화면(`#auth-overlay`) 및 선생님 프로필 모달에서 연결 (스토어 심사 필수) |
 | `sw.js` | 서비스 워커. HTML은 네트워크 우선, `/icons/`는 캐시 우선 | **HTML 수정 시 버전 +1 필수** |
 | `manifest.json` | PWA 매니페스트 (상대 경로) | |
-| `tailwind.css` + `tailwind.config.js` + `tailwind.input.css` + `package.json` | 화면 스타일. HTML 3개가 `tailwind.css?v=7`를 읽음(예전 CDN 대체, 12-01) | **HTML에서 클래스를 바꾸면 `npm run build:css`로 다시 만들기**(처음 한 번 `npm install`, `node_modules/`는 커밋 안 함) |
+| `tailwind.css` + `tailwind.config.js` + `tailwind.input.css` + `package.json` | 화면 스타일. HTML 3개가 `tailwind.css?v=8`를 읽음(예전 CDN 대체, 12-01) | **HTML에서 클래스를 바꾸면 `npm run build:css`로 다시 만들기**(처음 한 번 `npm install`, `node_modules/`는 커밋 안 함) |
 | `supabase_schema.sql` | 7개 테이블 + RLS 정책 SQL | **핵심 자산, 삭제 금지**. ⚠️ 4장 참고 |
-| `build_icons.py` + `icons/` | PWA·파비콘 아이콘 생성 스크립트와 결과물 | **핵심 자산, 삭제 금지** |
+| `build_icons.py` + `icons/` | PWA·파비콘 아이콘 생성 스크립트와 결과물. 12-03 새 디자인 '날개 요정'(`python3 build_icons.py`로 전부 다시 만듦). `icon-square.svg`(모서리 없는 원본)·`icon-1024-appstore.png`(앱스토어 제출용, 투명 없음) 추가. 시안 3개는 `docs/assets/icon_drafts/` | **핵심 자산, 삭제 금지** |
 | `icon-512.png` (루트) | 예전 카카오 카드 썸네일 (지금은 미사용, 예전 카드 표시용으로 보관) | 512×512 |
 | `kakao-card.png` (루트) | 카카오 피드 카드 이미지 (`imageUrl`) | 800×400, 원본 `docs/assets/kakao_card.html` |
 | `server.py` | 로컬 테스트 서버 | |
@@ -106,7 +106,7 @@
 - [x] **⑫ 수강료 없는 '수업 노트' 공유 (2026-12-02 설계 → 같은 날 구현·병합, v55, 푸시 전)**: 지금 공유는 학부모 리포트(`r_`) 하나뿐이고 수강료·계좌·남은 횟수가 항상 들어감. 학생 본인·다른 가족에게 넘어가도 되는 노트를 링크 종류(`n_`)로 따로 만든다. **화면에서 숨기지 않고 payload에서 뺀다**(`get_shared_report`가 payload를 통째로 돌려주기 때문). 운영 DB 변경 없음. 지시문 `docs/prompts/orca_lesson_note_share.md`(결정 4개는 코디네이터가 시작할 때 질문). 다음 후보: 학생별 '노트 모아보기' 고정 링크(새 RPC·SQL 필요), 노트 이미지/PDF 저장, 선생님만 보는 비공개 메모 칸, 공유 종류 기억을 기기 간 동기화(필요 시, DB 변경). 남은 확인: 카톡 실기기 노트 카드(실제 저장 데이터에 돈 관련 항목 없음은 12-02 확인)
 - [x] **앱스토어 심사 대비 회원 탈퇴(`delete_my_account`) & 개인정보처리방침(`privacy.html`) 추가**: `supabase_schema.sql`에 `delete_my_account()` RPC 추가, `index.html` 로그인/프로필 모달 연결, 캐시 `v22`. (2026-11-25 실사이트 탈퇴 테스트로 RPC 동작 확인)
 
-- [ ] **⑬ 부기 자료에서 나온 다음 할 일 (12-03, `docs/research/solo_dev_playbook.md` 5장)**: 앱 포장 때 로컬 알림(수업 전·수강료)·햅틱·공유 시트로 4.2 대비 / 안드로이드 빌드 나오면 바로 비공개 테스트(15~20명, 음악 선생님 지인·피아노 카페) / 스크린샷 1320×2868·ASO 문구 / 출시 직후 Sentry·PostHog·인앱 리뷰 / 아이콘 리뉴얼 여부(사용자 결정, ip-as-logo-skill) / PRD 성공 기준 숫자 확정(사용자)
+- [ ] **⑬ 부기 자료에서 나온 다음 할 일 (12-03, `docs/research/solo_dev_playbook.md` 5장)**: 앱 포장 때 로컬 알림(수업 전·수강료)·햅틱·공유 시트로 4.2 대비 / 안드로이드 빌드 나오면 바로 비공개 테스트(15~20명, 음악 선생님 지인·피아노 카페) / 스크린샷 1320×2868·ASO 문구 / 출시 직후 Sentry·PostHog·인앱 리뷰 / ~~아이콘 리뉴얼~~(12-03 완료) / PRD 성공 기준 숫자 확정(사용자)
 
 ## 5-1. 정식 배포 전 필수 체크 (리마인드)
 
@@ -140,6 +140,7 @@
 
 | 날짜 | 내용 |
 | :--- | :--- |
+| 2026-12-03 | **새 앱 아이콘 '날개 요정'**(Claude, 사용자 요청, 캐시 `v59`, `tailwind.css?v=8`, 카톡 카드 `kakao-card.png?v=3`). 부기 '캐릭터 로고' 가이드 원칙으로 시안 3개(A 음표 요정 rose / B 날개 요정 보라 / C 별 요정) → **사용자 B 선택**. 보라 `#7C3AED` 배경 + 흰 둥근 요정 + 연보라 날개 + 머리 위 노란 별. `build_icons.py` 새로 작성(표준·모서리 없는 정사각·마스커블 SVG 3개 → PNG 7개, 애플 홈 화면·앱스토어용은 투명 없앰, 마스커블은 캐릭터 80%로 안전 영역 안). 새 파일 `icons/icon-square.svg`, `icons/icon-1024-appstore.png`. 화면 로고 4곳(로그인 화면·헤더·share 상단·privacy 상단)의 🧚‍♀️ 그라데이션 상자 → `icons/icon.svg`. `kakao-card.png`를 새 아이콘으로 다시 만듦(헤드리스 Chrome, 800×400). manifest `background_color` → `#7C3AED`. **서비스 워커 수정**: 설치 때 `cache.addAll`이 브라우저 HTTP 캐시의 옛 파일을 담아 아이콘(캐시 우선)이 다음 버전까지 옛것으로 남는 문제를 로컬에서 재현 → `cache: 'reload'`로 서버에서 새로 받게 함. 확인(로컬 375px): 헤더·로그인 화면에 새 아이콘, 콘솔 오류 0. **남은 확인: 실기기 홈 화면 아이콘(이미 설치한 사람은 OS가 아이콘을 늦게 바꾸거나 다시 설치해야 할 수 있음), 카톡 카드 이미지(카카오 서버 캐시는 `?v=3`로 우회).** |
 | 2026-12-03 | **부기(litt.ly/boogios) 자료 학습 → 앱에 적용**(Claude, 어사이드로 노션 가이드 4개·공개 영상·공식 문서 조사, 캐시 `v58`, `tailwind.css?v=7`). 문서: `docs/DESIGN.md`(디자인 가이드 방식으로 지금 코드에서 색·글자·간격·컴포넌트 기준 추출), `docs/PRD.md`(기획 가이드의 PRD 7항목), `docs/research/solo_dev_playbook.md`(가이드 요약 + 출시 실무). 에이전트 규칙 3-2 추가(CLAUDE·GEMINI·AGENTS 같은 내용). 앱: ① 브라우저 기본 `alert` 12곳·`confirm` 5곳 → 앱 모양 공통 창 `appAlert`/`appConfirm`(`#app-dialog`, Promise, 삭제·재발급은 빨간 버튼 + 초점이 '취소'에, Esc·바깥 누르면 취소, 뒤 모달은 안 닫힘) — 앱 심사 4.2 '웹 느낌' 줄이기 ② 토스트: 연달아 띄울 때 앞 타이머가 새 토스트를 일찍 숨기던 문제 수정, 화면낭독기 `role=status` ③ 최소 글자 `text-[10px]` → `text-[11px]`(index 65·share 9곳, 데스크톱 캘린더 `md:text-[10px]` 1곳 제외) ④ 수강생 카드 '수강료 안내 필요' 배지가 두 줄로 꺾이던 것 한 줄로 ⑤ `theme-color`·manifest `theme_color` indigo → `#ffffff`(흰 헤더와 맞춤, share.html은 rose 유지). 확인(로컬 375px): 삭제 확인 창 표시·결과 true/Esc false·안내 창은 버튼 하나, 화면 최소 글자 11px, 가로 넘침 없음, 콘솔 오류 0. **남은 확인: 실기기에서 백업 불러오기·학생 삭제·링크 재발급 확인 창.** AdMob은 넣지 않기로(PRD 6장). |
 | 2026-12-02 | **공유 선택 칸 이름 변경**(사용자 요청: 성인 수강생에게도 리포트를 보내므로 '학부모'를 뺀 범용 이름, 사용자 선택 '레슨 리포트'). Codex 구현(`9793fd2`), Claude 리뷰: 공유 창 두 칸을 굵은 제목 + 작은 설명으로 — '레슨 리포트 / 수강료·남은 횟수 포함', '수업 노트 / 수강료 없음'. 예전 '학부모 리포트 · 수강료 포함'이 휴대폰에서 두 줄로 넘어가던 문제도 해결. 모달 제목·카톡 카드 제목·버튼은 그대로. 확인: Codex 375px Chrome에서 제목·설명 각 한 줄, 라디오 위 정렬, 노트↔리포트 전환 시 링크 `n_`/`r_` 정상, 콘솔 오류 0(스크린샷 확인). Claude: 새로 쓴 클래스가 기존 `tailwind.css`에 모두 있고 다시 만들어도 같은 파일(→ `tailwind.css?v=5` 유지). 캐시 `v56`. 푸시(`79f6b17`, 사용자 승인) 후 실사이트 `sw.js` v56·새 이름 확인(예전 '학부모 리포트 · 수강료 포함' 0건) |
 | 2026-12-02 | **수강료 없는 '수업 노트' 공유 (Orca)** — Codex 구현(`lesson-note-share`, `94c1263`+`3895975`), Claude 결정 받기·리뷰·로컬 확인·병합. 사용자 결정: ① 공유 창 기본은 학생·성인 모두 **수업 노트**, 수강생마다 마지막 선택(노트/리포트)을 기억(이 기기, 계정 uid별 키, 일반 로그아웃 때는 유지·탈퇴/계정 전환 때 정리) ② 학부모 말씀(`parentMsg`)은 학생·성인 모두 노트에서 뺌 ③ 날짜 + 'N회차'(전체 횟수 없음) ④ 응원 스탬프·홈 화면 추가 유지, 하단은 [확인 완료]만. 구현: `toShareNoteId`(`n_`+SHA-256, 리포트 id와 별개), `buildNoteSnapshot`(허용 키만: kind·note{id,studentName,subject,date,sessionNum,piece,technique,badge,feedback,homework,youtubeUrl}·student{name,subject,type}·teacher{name}), `syncSharedReportToSupabase(noteId, kind)`, `sendKakaoNoteCard`(제목 '📒 … N회차 수업 노트', 버튼 '수업 노트 보기'), 공유 창 상단 종류 선택, 노트 카드에 [📒 수업 노트] 버튼, 학생 삭제 시 `n_` 줄도 클라우드에서 삭제. `share.html`: 수강권·출결·학부모 말씀·수강료/계좌 카드·하단 [계좌번호 복사]를 `<template data-report-only>`로 감싸 노트 모드에서는 DOM에 아예 넣지 않음, `n_` id를 못 찾으면 이 기기 노트로 대신 보여 주지 않고 '노트를 찾을 수 없어요'. 리뷰에서 1건 수정 요청(일반 로그아웃 때 선택 기억을 지우던 줄 제거). 확인: Codex — Node·로컬 Chrome으로 학생·성인 노트 payload에 금지 키 없음, 기존 `r_` id·카드 동일, 학생별 기억, 콘솔 오류 0. Claude — 화면 없는 Chrome으로 `share.html#d=` 3가지 열람(보이는 글자만 검사): 노트·**돈 관련 값을 일부러 섞은 노트** 모두 수강료·계좌·금액·잔여 횟수·학부모 말씀 0건, 제목 '수업 노트', '2026.12.02'·'5회차' 표시 / 리포트는 기존대로 금액·계좌·잔여 횟수 표시. `tailwind.css` 다시 만듦(`has-[:checked]`) → 세 HTML·`sw.js`의 `tailwind.css?v=5`, 캐시 `v55`. 운영 DB 변경 없음. **푸시(`76d9bd6`, 사용자 승인) 후 실사이트 확인**: `sw.js` v55·`tailwind.css?v=5` 200, `share.html#d=` 노트·돈 섞은 노트·리포트 3가지 로컬과 같은 결과, 기존 리포트 링크(`r_6a1d…`) 정상(수강료·계좌·잔여 횟수 표시), 없는 `n_` 주소는 '노트를 찾을 수 없어요'. 사용자가 로그인해 [📒 수업 노트] 누름 → 운영 DB 읽기 확인: `n_` 1줄의 payload 항목이 `kind,note,student,teacher` / note `badge,date,feedback,homework,id,piece,sessionNum,studentName,subject,technique,youtubeUrl` / student `name,subject,type` / teacher `name`뿐, 돈 관련 항목 없음. 남은 것: 카톡 실기기 노트 카드 |

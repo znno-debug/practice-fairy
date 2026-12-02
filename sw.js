@@ -1,11 +1,11 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v58.0.0 (공통 안내·확인 창, 최소 글자 11px, 상단 색 통일 — DESIGN.md 적용)
-const CACHE_NAME = 'fairy-cache-v58';
+// 레슨요정 (Lesson Fairy) Service Worker - v59.0.0 (새 아이콘 '날개 요정' — 아이콘 캐시 교체)
+const CACHE_NAME = 'fairy-cache-v59';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './share.html',
   './privacy.html',
-  './tailwind.css?v=7',
+  './tailwind.css?v=8',
   './manifest.json',
   './icon-512.png',
   './icons/icon-192.png',
@@ -14,14 +14,17 @@ const STATIC_ASSETS = [
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon.png',
-  './icons/icon.svg'
+  './icons/icon.svg',
+  './icons/icon-maskable.svg'
 ];
 
 // Install: Cache static resources
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS);
+      // 브라우저 HTTP 캐시(최대 10분)에 남은 옛 파일을 담지 않도록 서버에서 새로 받아 저장
+      // (아이콘은 캐시 우선이라, 옛 파일이 들어가면 다음 버전까지 계속 옛 아이콘이 보임)
+      return cache.addAll(STATIC_ASSETS.map((url) => new Request(url, { cache: 'reload' })));
     }).then(() => self.skipWaiting())
   );
 });

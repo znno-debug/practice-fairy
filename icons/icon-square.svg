@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs><clipPath id="r"><rect width="1024" height="1024" rx="0"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="1024" height="1024" fill="#7C3AED"/>
+    <ellipse cx="770" cy="360" rx="210" ry="135" transform="rotate(-32 770 360)" fill="#DDD6FE"/>
+    <ellipse cx="850" cy="590" rx="160" ry="100" transform="rotate(18 850 590)" fill="#DDD6FE"/>
+    <rect x="430" y="140" width="64" height="160" rx="32" fill="#FFFFFF"/>
+    <path d="M 462.0,30.0 L 496.1,103.1 L 576.1,112.9 L 517.2,167.9 L 532.5,247.1 L 462.0,208.0 L 391.5,247.1 L 406.8,167.9 L 347.9,112.9 L 427.9,103.1 Z" fill="#FBBF24" stroke="#FBBF24" stroke-width="36" stroke-linejoin="round"/>
+    <path d="M 70 1024 L 70 640 C 70 400 250 270 462 270 C 674 270 850 400 850 640 L 850 1024 Z" fill="#FFFFFF"/>
+    <ellipse cx="367.0" cy="600" rx="34" ry="44" fill="#1F2937"/>
+    <ellipse cx="557.0" cy="600" rx="34" ry="44" fill="#1F2937"/>
+    <ellipse cx="297.0" cy="680" rx="44" ry="30" fill="#F9A8D4"/>
+    <ellipse cx="627.0" cy="680" rx="44" ry="30" fill="#F9A8D4"/>
+    <path d="M 422 670 Q 462 712 502 670" stroke="#1F2937" stroke-width="24" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>
