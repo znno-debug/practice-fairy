@@ -1,11 +1,11 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v62.0.0 (아이폰 점검: 계좌번호 숫자만 안내, 은행 칸 넓힘, 창 아래 사파리 도구막대 여유)
-const CACHE_NAME = 'fairy-cache-v62';
+// 레슨요정 (Lesson Fairy) Service Worker - v63.0.0 (계좌 입력칸 안내 글자 짧게, 숫자만 안내는 아래 한 줄로)
+const CACHE_NAME = 'fairy-cache-v63';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './share.html',
   './privacy.html',
-  './tailwind.css?v=11',
+  './tailwind.css?v=12',
   './manifest.json',
   './icon-512.png',
   './icons/icon-192.png',
