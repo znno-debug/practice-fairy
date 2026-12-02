@@ -1985,13 +1985,19 @@
 
       <fieldset class="grid grid-cols-2 gap-2 text-xs font-semibold">
         <legend class="sr-only">공유 종류</legend>
-        <label class="rounded-xl border p-2 cursor-pointer has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
-          <input type="radio" name="share-kind" value="report" onchange="openShareLinkModal(currentShareModalData.noteId, this.value)">
-          학부모 리포트 · 수강료 포함
+        <label class="flex items-start gap-1.5 rounded-xl border p-2 text-left cursor-pointer has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+          <input class="mt-0.5 shrink-0" type="radio" name="share-kind" value="report" onchange="openShareLinkModal(currentShareModalData.noteId, this.value)">
+          <span>
+            <strong class="block font-bold">레슨 리포트</strong>
+            <span class="block text-[11px] font-normal text-slate-600">수강료·남은 횟수 포함</span>
+          </span>
         </label>
-        <label class="rounded-xl border p-2 cursor-pointer has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
-          <input type="radio" name="share-kind" value="note" onchange="openShareLinkModal(currentShareModalData.noteId, this.value)">
-          수업 노트 · 수강료 없음
+        <label class="flex items-start gap-1.5 rounded-xl border p-2 text-left cursor-pointer has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+          <input class="mt-0.5 shrink-0" type="radio" name="share-kind" value="note" onchange="openShareLinkModal(currentShareModalData.noteId, this.value)">
+          <span>
+            <strong class="block font-bold">수업 노트</strong>
+            <span class="block text-[11px] font-normal text-slate-600">수강료 없음</span>
+          </span>
         </label>
       </fieldset>
 
