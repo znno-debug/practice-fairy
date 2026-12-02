@@ -1,11 +1,11 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v51.0.0 (분석: 진행 중인 기간은 같은 날짜까지만 비교)
-const CACHE_NAME = 'fairy-cache-v51';
+// 레슨요정 (Lesson Fairy) Service Worker - v52.0.0 (심사 대비: 예시 데이터 표시·지우기, 화면 확대 허용, SDK 버전 고정)
+const CACHE_NAME = 'fairy-cache-v52';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './share.html',
   './privacy.html',
-  './tailwind.css?v=2',
+  './tailwind.css?v=3',
   './manifest.json',
   './icon-512.png',
   './icons/icon-192.png',
