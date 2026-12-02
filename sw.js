@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v55.0.0 (수강료 없는 수업 노트 공유 n_ 링크, tailwind.css?v=5)
-const CACHE_NAME = 'fairy-cache-v55';
+// 레슨요정 (Lesson Fairy) Service Worker - v56.0.0 (공유 선택 칸 이름: 레슨 리포트 / 수업 노트)
+const CACHE_NAME = 'fairy-cache-v56';
 const STATIC_ASSETS = [
   './',
   './index.html',
