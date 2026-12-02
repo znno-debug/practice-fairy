@@ -1,11 +1,11 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v60.0.0 (과목 여러 개·학년 목록·입금 계좌 여러 개·엑셀용 내보내기·화면 다듬기)
-const CACHE_NAME = 'fairy-cache-v60';
+// 레슨요정 (Lesson Fairy) Service Worker - v61.0.0 (계좌 추가 때 빈 줄 먼저 안내, 한 줄 계좌 비우기)
+const CACHE_NAME = 'fairy-cache-v61';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './share.html',
   './privacy.html',
-  './tailwind.css?v=9',
+  './tailwind.css?v=10',
   './manifest.json',
   './icon-512.png',
   './icons/icon-192.png',
