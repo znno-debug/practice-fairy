@@ -1,11 +1,11 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v56.0.0 (공유 선택 칸 이름: 레슨 리포트 / 수업 노트)
-const CACHE_NAME = 'fairy-cache-v56';
+// 레슨요정 (Lesson Fairy) Service Worker - v57.0.0 (모달 위쪽 잘림·날짜 칸 폭 수정, 노트·리포트 이미지 저장·메모 공유)
+const CACHE_NAME = 'fairy-cache-v57';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './share.html',
   './privacy.html',
-  './tailwind.css?v=5',
+  './tailwind.css?v=6',
   './manifest.json',
   './icon-512.png',
   './icons/icon-192.png',

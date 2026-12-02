@@ -1,6 +1,6 @@
 # CONTEXT — 레슨요정 (Lesson Fairy) · 옛 이름 연습요정
 
-> **최종 갱신**: 2026-12-02 (수강료 없는 '수업 노트' 공유, 공유 칸 이름 '레슨 리포트') · `sw.js` 캐시 `fairy-cache-v56`
+> **최종 갱신**: 2026-12-02 (모달 위쪽 잘림·날짜 칸 폭 수정, 받은 노트·리포트 이미지 저장·메모 공유) · `sw.js` 캐시 `fairy-cache-v57`
 > **한 줄 요약**: 음악 1:1 레슨 선생님용 출결·수강료·레슨노트 관리 + 수강생 연습일지 PWA. 학부모에게는 카카오톡 카드로 1:1 리포트(`share.html`)를 보냄.
 > **현재 단계**: 기능 시제품 완성, Supabase Auth 연동, GitHub Pages 배포 완료. 지금은 **카카오 공유 마무리와 모바일 다듬기** 단계.
 > 이 문서는 작업 시작 전에 가장 먼저 읽고, 작업이 끝나면 곧바로 갱신한다(→ `CLAUDE.md` / `GEMINI.md` / `AGENTS.md`, 세 파일 같은 내용).
@@ -11,11 +11,12 @@
 
 | 항목 | 값 | 소스 위치 |
 | :--- | :--- | :--- |
+| 2026-12-02 | **모달 위쪽 잘림·날짜 칸 폭 수정 + 받은 노트·리포트 이미지 저장·메모 공유**(사용자 제보: 아이폰 사파리에서 노트 작성 창 제목이 위로 잘리고 '수업 날짜' 칸만 넓음). 원인: 모달 바깥이 `flex items-center`라 내용이 길면 위쪽이 스크롤 범위 밖으로 나감(사파리만이 아니라 모든 브라우저 공통) / iOS 사파리 date 입력의 기본 최소 폭. 수정(Codex, Claude 리뷰): index.html 같은 패턴 모달 15곳 + share.html 설치 모달을 `items-start` + 안쪽 `my-auto min-w-0`로, 모바일에선 창 안 스크롤 대신 화면 전체 스크롤(`sm:max-h-[80vh]`). date/time 입력은 `block w-full min-w-0 appearance-none text-left` + 옆 칸과 같은 높이, 날짜 글자 왼쪽 정렬 CSS. iOS 시뮬레이터·Chrome 375/390px에서 날짜 칸 좌우 끝이 다른 칸과 같음(40–335 / 40–350px), 제목·✕ 보임, 데스크톱은 가운데 유지. share.html(?id= 노트·리포트): 본문 끝에 [🖼️ 이미지로 저장](html2canvas 1.4.1 cdnjs+SRI, 누를 때만 로드, 버튼·스탬프·설치 배너·영상 제외, 아이폰은 공유 시트→'이미지 저장', 안 되면 PNG 다운로드+길게 눌러 저장 미리보기)과 [📤 메모·다른 앱으로 보내기](제목·날짜·회차·곡·테크닉·뱃지·코멘트·과제·영상 링크 + 링크, 리포트도 수강료·계좌는 넣지 않고 '수강료 안내는 링크에서 확인' 한 줄, 공유 기능 없으면 클립보드 복사). 모두 기기 안에서 처리. ?p= 화면에는 넣지 않음. 리포트 제목의 학생 이름을 innerHTML→textContent로(XSS 방지). 코디네이터 확인: 노트·금지 키 섞은 노트 화면에 돈 글자 0. 캐시 `v57`, `tailwind.css?v=6`. **남은 확인: 실기기 카톡 인앱 브라우저에서 이미지 저장·메모 보내기.** |
 | 배포 (GitHub Pages) | `https://lessonfairy.kr/` (2026-11-30부터, 옛 `https://znno-debug.github.io/practice-fairy/`는 자동 이동, HTTPS 강제) | `index.html` `buildShareReportUrl()`, `sendKakaoReportCard()` |
 | Supabase 프로젝트 | **서울** `https://hpuodvlkkbfvewzlswpo.supabase.co` (`lessonfairy`, `ap-northeast-2`, Free, 12-02 전환). 옛 뭄바이 `zpfcocrqvmrotuiwpkru`(`practice-fairy`)는 2주 보관 후 삭제 예정 (Auth + PostgreSQL + JS SDK v2, 공개 키 `sb_publishable_`) | `index.html` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`), `share.html` |
 | Supabase 테이블 (7개 + 공유 2개) | `fairy_teacher_profile_v1`, `fairy_students_v1`, `fairy_lessons_v1`, `fairy_notes_v1`, `fairy_practice_v1`, `fairy_questions_v1`, `fairy_sessions_v1`, `fairy_shared_reports_v1`, `fairy_parent_links_v1` | `supabase_schema.sql`, `index.html:1950~` (LocalStorage 키와 같은 이름) |
 | 카카오 개발자센터 | 앱 ID `1659300`, JS SDK `2.7.2`, `KAKAO_JS_KEY`는 `index.html:1933` | `index.html:25`, `:1933` |
-| PWA | `sw.js` (현재 `fairy-cache-v56`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
+| PWA | `sw.js` (현재 `fairy-cache-v57`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
 | 로컬 테스트 서버 | `python3 server.py` → `http://localhost:8080` (같은 Wi-Fi 기기용 IP 자동 표시) | `server.py` |
 | 기술 스택 | HTML5 + Vanilla JS + Tailwind CSS(v3.4.19, 미리 만든 `tailwind.css`) + Supabase + Web Audio API(체크 효과음만) + Service Worker + LocalStorage | |
 
@@ -28,7 +29,7 @@
 | `privacy.html` | 개인정보처리방침 및 서비스 이용약관 페이지 | 로그인 화면(`#auth-overlay`) 및 선생님 프로필 모달에서 연결 (스토어 심사 필수) |
 | `sw.js` | 서비스 워커. HTML은 네트워크 우선, `/icons/`는 캐시 우선 | **HTML 수정 시 버전 +1 필수** |
 | `manifest.json` | PWA 매니페스트 (상대 경로) | |
-| `tailwind.css` + `tailwind.config.js` + `tailwind.input.css` + `package.json` | 화면 스타일. HTML 3개가 `tailwind.css?v=4`를 읽음(예전 CDN 대체, 12-01) | **HTML에서 클래스를 바꾸면 `npm run build:css`로 다시 만들기**(처음 한 번 `npm install`, `node_modules/`는 커밋 안 함) |
+| `tailwind.css` + `tailwind.config.js` + `tailwind.input.css` + `package.json` | 화면 스타일. HTML 3개가 `tailwind.css?v=6`를 읽음(예전 CDN 대체, 12-01) | **HTML에서 클래스를 바꾸면 `npm run build:css`로 다시 만들기**(처음 한 번 `npm install`, `node_modules/`는 커밋 안 함) |
 | `supabase_schema.sql` | 7개 테이블 + RLS 정책 SQL | **핵심 자산, 삭제 금지**. ⚠️ 4장 참고 |
 | `build_icons.py` + `icons/` | PWA·파비콘 아이콘 생성 스크립트와 결과물 | **핵심 자산, 삭제 금지** |
 | `icon-512.png` (루트) | 예전 카카오 카드 썸네일 (지금은 미사용, 예전 카드 표시용으로 보관) | 512×512 |
