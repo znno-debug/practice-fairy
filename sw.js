@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v66.0.0 ('수강료 골든타임' 이름을 '재등록 안내'로)
-const CACHE_NAME = 'fairy-cache-v66';
+// 레슨요정 (Lesson Fairy) Service Worker - v67.0.0 (홈 '재등록 안내' 카드 → 수강생 목록 필터 버튼 강조도 함께)
+const CACHE_NAME = 'fairy-cache-v67';
 const STATIC_ASSETS = [
   './',
   './index.html',

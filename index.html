@@ -5091,9 +5091,9 @@
       }
     }
 
+    // 홈 '재등록 안내' 카드 → 잔여 0~1회 학생만 보기 (위쪽 '수납 현황' 버튼 강조도 함께 바꿈)
     function filterByExpiring() {
-      studentFilterPass = 'expiring';
-      renderStudentsList();
+      setStudentFilterPass('expiring');
     }
 
     function getStudents() {
