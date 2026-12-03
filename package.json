@@ -1,12 +1,25 @@
 {
   "name": "lessonfairy",
   "private": true,
-  "description": "레슨요정 — 화면 스타일(Tailwind) 빌드 도구. 앱 자체는 빌드 없이 HTML 그대로 배포된다.",
+  "description": "레슨요정 — 웹은 빌드 없이 HTML 그대로 배포(GitHub Pages). 앱(아이폰·안드로이드)은 Capacitor로 www/에 모아 포장.",
   "scripts": {
     "build:css": "tailwindcss -c tailwind.config.js -i tailwind.input.css -o tailwind.css --minify",
-    "watch:css": "tailwindcss -c tailwind.config.js -i tailwind.input.css -o tailwind.css --watch"
+    "watch:css": "tailwindcss -c tailwind.config.js -i tailwind.input.css -o tailwind.css --watch",
+    "build:app": "node scripts/build_app_web.mjs && npx cap sync",
+    "open:ios": "npx cap open ios",
+    "open:android": "npx cap open android"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.0.0",
     "tailwindcss": "3.4.19"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
   }
 }

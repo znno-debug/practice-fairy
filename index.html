@@ -28,7 +28,26 @@
   <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"
     integrity="sha384-TiCUE00h649CAMonG018J2ujOgDKW/kVWlChEuu4jK2vxfAAD0eZxzCKakxg55G4"
     crossorigin="anonymous"></script>
+  <script>
+    // 앱(Capacitor, 아이폰·안드로이드)으로 열렸는지. 앱은 이 화면 파일을 앱 안에 담아 열고(www/), window.Capacitor가 먼저 들어온다.
+    // 앱에서는 웹 전용(홈 화면 설치 안내·서비스 워커)을 끄고, <html>에 native-app 표시를 붙여 CSS로 숨긴다.
+    window.IS_NATIVE_APP = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+    if (window.IS_NATIVE_APP) {
+      document.documentElement.classList.add('native-app');
+      // 화면을 상태 표시줄(시계·배터리)·홈 막대 아래까지 쓰고, 그 높이만큼은 CSS의 env(safe-area-inset-*)로 비운다
+      const vp = document.querySelector('meta[name="viewport"]');
+      if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover';
+    }
+  </script>
   <style>
+    .native-app .web-only { display: none !important; }
+    /* 앱: 상태 표시줄 자리는 흰 띠로 덮어 스크롤한 글자가 시계 뒤로 비치지 않게, 화면·창은 그만큼 아래에서 시작 */
+    .native-app body { padding-top: env(safe-area-inset-top, 0px); }
+    .native-app body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #fff; z-index: 90; }
+    .native-app header.sticky { top: env(safe-area-inset-top, 0px); }
+    .native-app #auth-overlay, .native-app .fixed.inset-0.overflow-y-auto[id^="modal-"], .native-app #app-dialog { padding-top: calc(env(safe-area-inset-top, 0px) + 1rem); }
+    .native-app nav.fixed.bottom-0 { padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px)); }
+
     body {
       font-family: 'Pretendard', sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -292,7 +311,7 @@
           onchange="handleBackupFileUpload(event)">
 
         <button id="header-install-btn" onclick="openInstallModal()"
-          class="inline-flex items-center space-x-1 px-2 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold bg-gradient-to-r from-purple-50 to-indigo-50 hover:from-purple-100 hover:to-indigo-100 text-indigo-700 rounded-lg border border-indigo-200 shadow-xs transition cursor-pointer whitespace-nowrap shrink-0">
+          class="web-only inline-flex items-center space-x-1 px-2 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold bg-gradient-to-r from-purple-50 to-indigo-50 hover:from-purple-100 hover:to-indigo-100 text-indigo-700 rounded-lg border border-indigo-200 shadow-xs transition cursor-pointer whitespace-nowrap shrink-0">
           <span class="text-xs sm:text-sm">📲</span>
           <span class="hidden lg:inline">홈 화면에 앱 설치</span>
           <span class="lg:hidden">설치</span>
@@ -1806,7 +1825,7 @@
 
   <!-- ================= PWA 홈 화면 설치 플로팅 배너 ================= -->
   <div id="pwa-floating-banner"
-    class="hidden fixed bottom-20 md:bottom-6 left-4 right-4 max-w-md mx-auto z-40 bg-slate-900/95 text-white p-3 rounded-2xl shadow-2xl backdrop-blur-md flex items-center justify-between border border-slate-700 animate-in fade-in slide-in-from-bottom duration-300">
+    class="web-only hidden fixed bottom-20 md:bottom-6 left-4 right-4 max-w-md mx-auto z-40 bg-slate-900/95 text-white p-3 rounded-2xl shadow-2xl backdrop-blur-md flex items-center justify-between border border-slate-700 animate-in fade-in slide-in-from-bottom duration-300">
     <div class="flex items-center space-x-3 overflow-hidden cursor-pointer" role="button" tabindex="0" onclick="triggerPwaInstall()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();triggerPwaInstall();}">
       <img src="icons/icon-192.png" alt="레슨요정" class="w-10 h-10 rounded-xl shadow-md flex-shrink-0">
       <div class="truncate">
@@ -3073,6 +3092,11 @@
     });
 
     async function handleOAuthLogin(provider) {
+      // 앱에서는 로그인 뒤 앱으로 돌아오는 연결(딥링크)이 아직 없어서 2단계 전까지 이메일 로그인만 쓴다
+      if (window.IS_NATIVE_APP) {
+        await appAlert('앱에서 카카오·Google 로그인은 곧 열려요. 지금은 이메일로 로그인해 주세요.', { title: '준비 중이에요', icon: '🛠️' });
+        return;
+      }
       markPendingLoginMethod(provider);
       const config = OAUTH_PROVIDERS.find(p => p.id === provider);
       const providerName = getOAuthProviderLabel(provider);
@@ -4399,7 +4423,8 @@
       'tuition_modal_open', 'tuition_msg_share', 'tuition_msg_copy', 'tuition_account_copy', 'pass_charge',
       'parent_link_create', 'parent_link_share', 'parent_link_copy', 'csv_export', 'backup_export'
     ]);
-    const IS_LOCAL_DEV = /^(localhost|127\.0\.0\.1|\[::1\]|10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/.test(location.hostname || '');
+    // 앱(Capacitor)도 주소가 localhost라서 앱일 때는 로컬 테스트로 보지 않는다
+    const IS_LOCAL_DEV = !window.IS_NATIVE_APP && /^(localhost|127\.0\.0\.1|\[::1\]|10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/.test(location.hostname || '');
     let trackQueue = [];
     let trackTimer = null;
     let trackDisabled = false;
@@ -6933,7 +6958,7 @@
 
     function buildParentLinkUrl(token, forLocalPreview = false) {
       const encoded = encodeURIComponent(String(token || ''));
-      if (forLocalPreview && window.location && /^(localhost|127\.0\.0\.1|10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/.test(window.location.hostname || '')) {
+      if (forLocalPreview && !window.IS_NATIVE_APP && window.location && /^(localhost|127\.0\.0\.1|10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/.test(window.location.hostname || '')) {
         let dirPath = (window.location.pathname || '/').replace(/\/index\.html$/i, '');
         if (!dirPath.endsWith('/')) dirPath += '/';
         return `${window.location.origin}${dirPath}share.html?p=${encoded}`;
@@ -8340,7 +8365,7 @@
     });
 
     function isAppStandalone() {
-      return (window.matchMedia('(display-mode: standalone)').matches) || (window.navigator.standalone === true);
+      return window.IS_NATIVE_APP || (window.matchMedia('(display-mode: standalone)').matches) || (window.navigator.standalone === true);
     }
 
     function triggerPwaInstall() {
@@ -8407,8 +8432,8 @@
       });
     }
 
-    // 서비스 워커 등록
-    if ('serviceWorker' in navigator) {
+    // 서비스 워커 등록 (웹 전용. 앱은 화면 파일을 앱 안에 담고 있어서 필요 없음)
+    if ('serviceWorker' in navigator && !window.IS_NATIVE_APP) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then((reg) => {
           console.log('레슨요정 Service Worker 등록 성공:', reg.scope);

@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v67.0.0 (홈 '재등록 안내' 카드 → 수강생 목록 필터 버튼 강조도 함께)
-const CACHE_NAME = 'fairy-cache-v67';
+// 레슨요정 (Lesson Fairy) Service Worker - v68.0.0 (앱 포장 1단계: 앱에서만 쓰는 화면 조정, 웹은 변화 없음)
+const CACHE_NAME = 'fairy-cache-v68';
 const STATIC_ASSETS = [
   './',
   './index.html',

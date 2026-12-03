@@ -4,7 +4,8 @@
 부기 '캐릭터 로고' 가이드 원칙(둥근 굵은 실루엣 하나, 색 3개, 크게 채움, 얇은 선·그림자 없음)을 따름.
 시안 비교: docs/assets/icon_drafts/compare.html. 예전 지팡이 아이콘은 git 기록(cc36c5a 이전)에 있음.
 
-실행: python3 build_icons.py  → icons/ 폴더의 SVG·PNG를 모두 다시 만든다 (macOS sips 사용).
+실행: python3 build_icons.py  → icons/ 폴더의 SVG·PNG와 앱용 assets/(아이콘·시작 화면 원본)를 모두 다시 만든다 (macOS sips 사용).
+앱 아이콘 반영: npx @capacitor/assets generate --iconBackgroundColor "#7C3AED" --splashBackgroundColor "#FFFFFF" 후 npm run build:app
 """
 import math
 import os
@@ -98,6 +99,48 @@ def main():
         subprocess.run(['sips', '-s', 'format', 'png', tmp, '--out', dst], capture_output=True)
         os.remove(tmp)
         print(f"Flattened {dst} (no alpha)")
+
+    build_app_assets()
+
+
+def build_app_assets():
+    """앱(Capacitor) 아이콘·시작 화면 원본 → assets/ (npx @capacitor/assets generate 가 읽음, 2026-12-03)
+    - icon-only.png       : 1024 꽉 찬 정사각, 투명 없음 (아이폰 앱 아이콘)
+    - icon-foreground.png : 안드로이드 적응형 아이콘 앞면(배경 없이 캐릭터만, 마스커블과 같은 80% 배치)
+    - icon-background.png : 안드로이드 적응형 아이콘 뒷면(보라 단색)
+    - splash.png / splash-dark.png : 2732 시작 화면(흰 배경 가운데 둥근 아이콘). 앱에 다크 모드가 없어 둘 다 같음
+    """
+    os.makedirs('assets', exist_ok=True)
+    fg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <g transform="translate(512 1024) scale(0.8) translate(-512 -1024)">{artwork()}</g>
+</svg>
+'''
+    bg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><rect width="1024" height="1024" fill="{BG}"/></svg>
+'''
+    size, icon = 2732, 640
+    off = (size - icon) / 2
+    k = icon / 1024
+    splash = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">
+  <defs><clipPath id="r"><rect width="1024" height="1024" rx="225"/></clipPath></defs>
+  <rect width="{size}" height="{size}" fill="#FFFFFF"/>
+  <g transform="translate({off} {off}) scale({k})">
+    <g clip-path="url(#r)"><rect width="1024" height="1024" fill="{BG}"/>{artwork()}</g>
+  </g>
+</svg>
+'''
+    tmp = {'assets/_fg.svg': fg, 'assets/_bg.svg': bg, 'assets/_splash.svg': splash}
+    for path, svg in tmp.items():
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(svg)
+    jobs = [('assets/_fg.svg', 'assets/icon-foreground.png', 1024), ('assets/_bg.svg', 'assets/icon-background.png', 1024),
+            ('assets/_splash.svg', 'assets/splash.png', size), ('assets/_splash.svg', 'assets/splash-dark.png', size)]
+    for src, dst, px in jobs:
+        res = subprocess.run(['sips', '-s', 'format', 'png', '-z', str(px), str(px), src, '--out', dst], capture_output=True, text=True)
+        print(f"Generated {dst}" if res.returncode == 0 else f"Failed {dst}: {res.stderr}")
+    for path in tmp:
+        os.remove(path)
+    subprocess.run(['cp', 'icons/icon-1024-appstore.png', 'assets/icon-only.png'])
+    print("Generated assets/icon-only.png (= icons/icon-1024-appstore.png)")
 
 
 if __name__ == '__main__':
