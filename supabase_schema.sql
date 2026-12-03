@@ -258,13 +258,12 @@ GRANT EXECUTE ON FUNCTION public.get_shared_report(TEXT) TO anon, authenticated;
 -- 🔗 학생별 고정 학부모 링크 실시간 현황 RPC: 활성 토큰 1건에 해당하는 학생 1명의
 -- 허용된(화이트리스트) 항목만 반환. 선생님 내부 메모·연락처·약력·타 학생 정보는 제외.
 -- ============================================================================
-CREATE OR REPLACE FUNCTION public.get_parent_student_status(p_token TEXT)
-RETURNS JSONB
-LANGUAGE plpgsql
-STABLE
-SECURITY DEFINER
-SET search_path = public
-AS $$
+CREATE OR REPLACE FUNCTION public.get_parent_student_status(p_token text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
 DECLARE
   v_link public.fairy_parent_links_v1%ROWTYPE;
   v_prefix TEXT;
@@ -275,6 +274,7 @@ DECLARE
   v_bank_name TEXT := '';
   v_account_number TEXT := '';
   v_account_holder TEXT := '';
+  v_student_acc JSONB := NULL;
   v_next_lesson JSONB := NULL;
   v_recent_lessons JSONB := '[]'::jsonb;
   v_recent_notes JSONB := '[]'::jsonb;
@@ -352,6 +352,25 @@ BEGIN
     FROM public.fairy_teacher_profile_v1
    WHERE user_id = v_link.user_id
    LIMIT 1;
+
+  -- 2026-12-03 수강생별 기본 입금 계좌: 선생님 계좌 목록(accounts)에 이 학생이 지정된 계좌가 있으면 그 계좌를 보여 준다.
+  -- 없으면 위의 대표 계좌 그대로. (앱이 studentIds에 로컬 id를 넣지만, 혹시 몰라 클라우드 id도 함께 찾는다)
+  SELECT a
+    INTO v_student_acc
+    FROM public.fairy_teacher_profile_v1 t,
+         jsonb_array_elements(CASE WHEN jsonb_typeof(t.accounts) = 'array' THEN t.accounts ELSE '[]'::jsonb END) a
+   WHERE t.user_id = v_link.user_id
+     AND nullif(trim(coalesce(a->>'accountNumber', '')), '') IS NOT NULL
+     AND trim(a->>'accountNumber') <> '3333-01-2345678'
+     AND jsonb_typeof(a->'studentIds') = 'array'
+     AND (a->'studentIds') ?| ARRAY[v_local_sid, v_cloud_sid]
+   LIMIT 1;
+
+  IF v_student_acc IS NOT NULL THEN
+    v_bank_name := coalesce(v_student_acc->>'bankName', '');
+    v_account_number := trim(v_student_acc->>'accountNumber');
+    v_account_holder := coalesce(nullif(trim(coalesce(v_student_acc->>'accountHolder', '')), ''), v_teacher_name);
+  END IF;
 
   SELECT jsonb_build_object(
            'date', coalesce(date, ''),
@@ -441,7 +460,7 @@ BEGIN
     'recentNotes', v_recent_notes
   );
 END;
-$$;
+$function$;
 
 REVOKE ALL ON FUNCTION public.get_parent_student_status(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_parent_student_status(TEXT) TO anon, authenticated;

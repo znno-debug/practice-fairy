@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v64.0.0 (이용 통계: 기능 사용·링크 열람 기록, 개인정보처리방침 갱신)
-const CACHE_NAME = 'fairy-cache-v64';
+// 레슨요정 (Lesson Fairy) Service Worker - v65.0.0 (수강생별 기본 입금 계좌: 안내문·리포트·학부모 링크)
+const CACHE_NAME = 'fairy-cache-v65';
 const STATIC_ASSETS = [
   './',
   './index.html',

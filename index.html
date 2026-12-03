@@ -1638,6 +1638,13 @@
           <input type="text" id="form-stud-schedule" placeholder="예: 매주 화/목 오후 4시 (60분)"
             class="w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
         </div>
+        <!-- 입금 계좌가 2개 이상일 때만: 이 수강생의 수강료 안내·리포트·학부모 링크에 들어갈 계좌 -->
+        <div id="stud-account-row" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 mb-1" for="form-stud-account">입금 계좌</label>
+          <select id="form-stud-account"
+            class="w-full text-sm border border-slate-200 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none"></select>
+          <p class="mt-1 text-[11px] text-slate-500">수강료 안내문·레슨 리포트·학부모 링크에 이 계좌가 들어가요.</p>
+        </div>
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
           <button type="button" onclick="closeModal('modal-student')"
             class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">취소</button>
@@ -4244,7 +4251,9 @@
         bankName: String((a && a.bankName) || '').trim(),
         accountNumber: String((a && a.accountNumber) || '').trim(),
         accountHolder: String((a && a.accountHolder) || '').trim(),
-        label: String((a && a.label) || '').trim()
+        label: String((a && a.label) || '').trim(),
+        // 이 계좌를 기본으로 쓰는 수강생(로컬 id). 학부모 링크 DB 함수도 이 목록을 읽는다
+        studentIds: Array.isArray(a && a.studentIds) ? [...new Set(a.studentIds.map(String).filter(Boolean))] : []
       };
     }
 
@@ -4254,7 +4263,8 @@
       // 예전 버전 앱이 대표 계좌 칸만 바꿨다면 그 값을 대표로 본다
       const legacy = normalizeAccount(prof);
       if (legacy.accountNumber && (!list.length || list[0].accountNumber !== legacy.accountNumber || list[0].bankName !== legacy.bankName)) {
-        list = [{ ...legacy, label: (list.find(a => a.accountNumber === legacy.accountNumber) || {}).label || '' },
+        const same = list.find(a => a.accountNumber === legacy.accountNumber) || {};
+        list = [{ ...legacy, label: same.label || '', studentIds: same.studentIds || [] },
           ...list.filter(a => a.accountNumber !== legacy.accountNumber)];
       }
       return list;
@@ -4278,7 +4288,7 @@
       box.innerHTML = list.map((a, i) => {
         const bankOpts = [...BANK_OPTIONS];
         if (a.bankName && !bankOpts.some(([v]) => v === a.bankName)) bankOpts.push([a.bankName, a.bankName]);
-        return `<div data-acc-row class="p-3 bg-white rounded-xl border ${i === 0 ? 'border-brand-200' : 'border-slate-200'} space-y-2">
+        return `<div data-acc-row data-students="${anEsc(JSON.stringify(a.studentIds || []))}" class="p-3 bg-white rounded-xl border ${i === 0 ? 'border-brand-200' : 'border-slate-200'} space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold ${i === 0 ? 'text-brand-700' : 'text-slate-600'}">${i === 0 ? '⭐ 대표 계좌' : `계좌 ${i + 1}`}</span>
             <span class="flex items-center gap-1">
@@ -4307,8 +4317,46 @@
         bankName: row.querySelector('[data-f="bankName"]').value,
         accountNumber: row.querySelector('[data-f="accountNumber"]').value,
         accountHolder: row.querySelector('[data-f="accountHolder"]').value,
-        label: row.querySelector('[data-f="label"]').value
+        label: row.querySelector('[data-f="label"]').value,
+        studentIds: (() => { try { return JSON.parse(row.dataset.students || '[]'); } catch (e) { return []; } })()
       }));
+    }
+
+    // 수강생별 기본 입금 계좌: 그 학생을 지정한 계좌의 순서(없으면 0 = 대표)
+    function getStudentAccountIdx(prof, studentId) {
+      const list = getTeacherAccounts(prof);
+      const idx = list.findIndex(a => a.studentIds.includes(String(studentId)));
+      return idx > 0 ? idx : 0;
+    }
+
+    function teacherForStudent(prof, studentId) {
+      return teacherWithAccount(prof, getStudentAccountIdx(prof, studentId));
+    }
+
+    // 수강생 저장 때: 고른 계좌의 목록에만 그 학생을 넣고 나머지에서는 뺀다 (대표 계좌면 어디에도 넣지 않음)
+    function setStudentAccount(studentId, idx) {
+      const prof = getTeacherProfile();
+      const list = getTeacherAccounts(prof);
+      if (list.length < 2) return;
+      const sid = String(studentId);
+      const before = JSON.stringify(list.map(a => a.studentIds));
+      list.forEach((a, i) => {
+        a.studentIds = a.studentIds.filter(x => x !== sid);
+        if (i === idx && i > 0) a.studentIds.push(sid);
+      });
+      if (JSON.stringify(list.map(a => a.studentIds)) === before) return;
+      saveTeacherProfile({ ...prof, accounts: list });
+    }
+
+    function renderStudentAccountSelect(studentId) {
+      const row = document.getElementById('stud-account-row');
+      const sel = document.getElementById('form-stud-account');
+      if (!row || !sel) return;
+      const prof = getTeacherProfile();
+      const list = getTeacherAccounts(prof);
+      row.classList.toggle('hidden', list.length < 2);
+      sel.innerHTML = list.map((a, i) => `<option value="${i}">${i === 0 ? '대표 · ' : ''}${anEsc(formatAccountShort(a))}</option>`).join('');
+      sel.value = String(studentId ? getStudentAccountIdx(prof, studentId) : 0);
     }
 
     function addTeacherAccountRow() {
@@ -4764,13 +4812,13 @@
       if (subjectEl) subjectEl.innerText = s.subject;
       if (passEl) passEl.innerText = `${s.totalPass}회 (${s.usedPass || 0}회 완료)`;
       if (feeEl) feeEl.innerText = goldFee ? `${goldFee.toLocaleString()}원` : '미입력';
-      currentGoldAccountIdx = 0;
+      currentGoldAccountIdx = getStudentAccountIdx(teacher, studentId); // 수강생 기본 계좌부터
       const accSel = document.getElementById('gold-account-select');
       const goldAccounts = getTeacherAccounts(teacher);
       if (accSel) {
         accSel.innerHTML = goldAccounts.map((a, i) =>
           `<option value="${i}">${i === 0 ? '대표 · ' : ''}${anEsc(formatAccountShort(a))}</option>`).join('');
-        accSel.value = '0';
+        accSel.value = String(currentGoldAccountIdx);
         accSel.classList.toggle('hidden', goldAccounts.length < 2);
       }
       const goldTeacher = teacherWithAccount(teacher, currentGoldAccountIdx);
@@ -6186,6 +6234,7 @@
       // 선생님 지도 분야가 목록의 과목 하나뿐이면 그 과목을 미리 골라 둔다
       const teacherSubjects = parseSubjects(getTeacherProfile().subject).filter(v => SUBJECT_OPTIONS.includes(v));
       initChipPicker('form-stud-subject-picker', teacherSubjects.length === 1 ? teacherSubjects[0] : '');
+      renderStudentAccountSelect(null);
       setGradeValue('');
       toggleStudentTypeForm();
       setPassPreset(8);
@@ -6204,6 +6253,7 @@
       toggleStudentTypeForm();
       document.getElementById('form-stud-name').value = student.name || '';
       initChipPicker('form-stud-subject-picker', student.subject || ''); // 목록에 없는 과목도 그대로 유지
+      renderStudentAccountSelect(student.id);
       const total = Number(student.totalPass) || 8;
       setPassPreset([4, 8, 12].includes(total) ? total : 'custom');
       document.getElementById('form-stud-total').value = total;
@@ -6395,6 +6445,7 @@
           schedule
         });
         saveStudents(students);
+        setStudentAccount(target.id, Number(document.getElementById('form-stud-account')?.value) || 0);
         closeModal('modal-student');
         e.target.reset();
         editingStudentId = null;
@@ -6403,8 +6454,9 @@
         return;
       }
 
+      const newStudentId = 's_' + Date.now();
       students.push({
-        id: 's_' + Date.now(),
+        id: newStudentId,
         type,
         name,
         subject,
@@ -6418,6 +6470,7 @@
       });
 
       saveStudents(students);
+      setStudentAccount(newStudentId, Number(document.getElementById('form-stud-account')?.value) || 0);
       closeModal('modal-student');
       e.target.reset();
       renderStudentsList();
@@ -6529,7 +6582,7 @@
 
     function buildReportSnapshot(noteId) {
       const { note, student } = resolveShareNoteContext(noteId);
-      const teacher = getTeacherProfile();
+      const teacher = teacherForStudent(getTeacherProfile(), (student && student.id) || (note && note.studentId));
       if (!note) return null;
       const totalPass = (student && student.totalPass) || note.totalPass || 8;
       const sessionNum = note.sessionNum || (student && student.usedPass) || 1;
