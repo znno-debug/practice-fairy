@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v65.0.0 (수강생별 기본 입금 계좌: 안내문·리포트·학부모 링크)
-const CACHE_NAME = 'fairy-cache-v65';
+// 레슨요정 (Lesson Fairy) Service Worker - v66.0.0 ('수강료 골든타임' 이름을 '재등록 안내'로)
+const CACHE_NAME = 'fairy-cache-v66';
 const STATIC_ASSETS = [
   './',
   './index.html',

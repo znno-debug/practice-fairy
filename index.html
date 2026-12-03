@@ -422,13 +422,13 @@
         <div
           class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm hover:border-amber-300 transition cursor-pointer"
           onclick="switchTab('students'); filterByExpiring();">
-          <div class="text-xs text-slate-500 font-medium">수강료 골든타임 💰</div>
+          <div class="text-xs text-slate-500 font-medium">재등록 안내 💬</div>
           <div class="mt-1 flex items-baseline space-x-1">
             <span class="text-2xl font-bold text-amber-600" id="stat-expiring-count">2</span>
             <span class="text-xs text-slate-500">명</span>
           </div>
           <div class="mt-2 text-xs text-amber-600 font-medium flex items-center">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5 animate-pulse"></span>잔여 0~1회 (재등록 안내)
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5 animate-pulse"></span>잔여 0~1회 학생
           </div>
         </div>
         <div
@@ -1732,7 +1732,7 @@
           <span
             class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-amber-400 to-yellow-300 text-amber-950 flex items-center justify-center text-lg shadow-sm">💰</span>
           <div>
-            <h3 class="font-bold text-slate-900 text-base">수강료 재등록 골든타임!</h3>
+            <h3 class="font-bold text-slate-900 text-base">재등록 안내 보낼 때예요</h3>
             <p class="text-[11px] text-amber-600 font-semibold" id="gold-modal-subtitle">잔여 횟수가 0회(소진)되었습니다</p>
           </div>
         </div>
@@ -4834,7 +4834,7 @@
         if (remainPass === 0) {
           badgeEl.className = 'text-xs font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-full border border-rose-300 shadow-2xs';
           badgeEl.innerText = '잔여 0회 (전체 소진 완료!)';
-          subtitleEl.innerText = '오늘 수업으로 수강권이 모두 소진되었습니다! 재등록 안내 골든타임입니다.';
+          subtitleEl.innerText = '오늘 수업으로 수강권을 모두 사용했어요. 재등록 안내를 보내 보세요.';
         } else {
           badgeEl.className = 'text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-300 shadow-2xs';
           badgeEl.innerText = '잔여 1회 남음 (사전 안내 타이밍)';
