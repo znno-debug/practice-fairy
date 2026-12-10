@@ -48,5 +48,16 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>kr.lessonfairy.app.auth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>kr.lessonfairy.app</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

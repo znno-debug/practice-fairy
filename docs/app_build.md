@@ -10,7 +10,9 @@
 - 로그인·데이터는 웹과 똑같이 Supabase를 쓴다. 앱 안에서 바뀌는 점은 `index.html` 맨 위 `window.IS_NATIVE_APP`으로 구분:
   - 홈 화면 설치 버튼·배너(`.web-only`) 숨김, 서비스 워커(`sw.js`) 안 씀
   - 화면이 상태 표시줄·홈 막대 아래까지 차지하고, 그 높이만큼 비움(`env(safe-area-inset-*)`, 상태 표시줄 자리는 흰 띠)
-  - 카카오·Google 로그인 버튼은 "준비 중" 안내(2단계에서 로그인 뒤 앱 복귀 연결 후 열기). 이메일 로그인은 됨
+  - 카카오·Google 로그인(12-11~): 휴대폰 브라우저 창(`@capacitor/browser`: 아이폰 Safari 창, 안드로이드 Chrome 창)으로 열고, 끝나면 앱 주소 `kr.lessonfairy.app://auth/callback`으로 돌아와 앱이 로그인을 마무리(PKCE 방식, `handleNativeAuthCallback`). 비밀번호 재설정 메일 링크도 같은 주소로 돌아옴
+  - 앱 주소 등록 위치: 아이폰 `ios/App/App/Info.plist`(`CFBundleURLTypes`), 안드로이드 `android/app/src/main/AndroidManifest.xml`(`intent-filter`, scheme `kr.lessonfairy.app`, host `auth`). **Supabase 대시보드 Auth > URL Configuration > Redirect URLs에 `kr.lessonfairy.app://auth/callback`이 있어야** 앱으로 돌아옴(없으면 웹사이트로 감)
+  - 아이폰에서는 로그인 끝에 '레슨요정에서 열겠습니까?' 확인창이 한 번 뜸(브라우저 창이 앱 주소로 넘어갈 때 iOS가 묻는 것)
   - 이용 통계 `source`가 `app`으로 기록됨
 
 ## 화면을 고친 뒤 앱에 반영하기
@@ -39,9 +41,9 @@ npm run open:android
 ```
 → Android Studio에서 에뮬레이터나 연결한 폰을 고르고 ▶. 명령줄 빌드는 맥에 따로 Java가 없어서 Android Studio에 들어 있는 Java를 쓴다:
 ```bash
-cd android && JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew assembleDebug
+cd android && ANDROID_HOME=~/Library/Android/sdk JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew assembleDebug
 ```
-결과물: `android/app/build/outputs/apk/debug/app-debug.apk` (시험용, 스토어용 아님).
+결과물: `android/app/build/outputs/apk/debug/app-debug.apk` (시험용, 스토어용 아님). `ANDROID_HOME`을 빼면 'SDK location not found' 오류(맥마다 만드는 `android/local.properties`가 없을 때, 12-11 맥미니).
 
 참고: 이 맥(인텔)에서는 최신 안드로이드(API 37) 에뮬레이터가 무거워 시스템 화면이 자주 '응답 없음'이 뜬다. 앱 자체 문제는 아님. 가능하면 실제 안드로이드 폰을 USB로 연결해 시험.
 

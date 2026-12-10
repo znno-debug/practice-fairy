@@ -2398,6 +2398,22 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_Q8Q-qzuB736SvwklYiqYmQ_w8oKy7D7'; // 서울 프로젝트 공개용(publishable) 키 — 웹페이지에 넣어도 되는 키
     let supabaseClient = null;
 
+    // 로그인 뒤 돌아올 주소. 웹은 지금 페이지, 앱(아이폰·안드로이드)은 앱 전용 주소(딥링크)로 돌아와야
+    // 앱이 열린다(앱 안의 화면 주소는 capacitor://localhost 라서 바깥 브라우저가 돌아올 수 없음).
+    // 이 주소는 Supabase 대시보드 Auth > URL Configuration > Redirect URLs에 등록돼 있어야 한다.
+    const APP_AUTH_CALLBACK_URL = 'kr.lessonfairy.app://auth/callback';
+    function getAuthRedirectUrl() {
+      return window.IS_NATIVE_APP ? APP_AUTH_CALLBACK_URL : window.location.origin + window.location.pathname;
+    }
+
+    // Supabase 클라이언트는 여기서만 만든다. 앱은 PKCE 방식(복귀 주소에 1회용 코드만 담기고, 로그인 토큰은 앱이 직접 받아 옴).
+    // 웹은 예전과 같은 방식 그대로(이미 보낸 메일 링크·로그인 흐름이 바뀌지 않게).
+    function createAppSupabaseClient() {
+      return window.IS_NATIVE_APP
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { flowType: 'pkce', detectSessionInUrl: false } })
+        : window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
     // =========================================================================
     // 💬 Kakao JavaScript SDK 초기화 (카카오톡 카드 메시지 공유)
     // =========================================================================
@@ -3048,7 +3064,7 @@
       const { error } = await supabaseClient.auth.resend({
         type: 'signup',
         email,
-        options: { emailRedirectTo: window.location.origin + window.location.pathname }
+        options: { emailRedirectTo: getAuthRedirectUrl() }
       });
       if (error) {
         showAuthAlert(translateAuthError(error), 'error');
@@ -3222,7 +3238,7 @@
         showAuthAlert('Supabase 인증 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로고침해 주세요.', 'error');
         return;
       }
-      if (!supabaseClient) supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      if (!supabaseClient) supabaseClient = createAppSupabaseClient();
       if (!appleLoginPrep) {
         // 미리 준비가 안 됐으면 지금 준비한다(이 경우 브라우저가 로그인 창을 막으면 한 번 더 누르면 된다).
         try { await prepareAppleLogin(); } catch (err) {
@@ -3279,11 +3295,6 @@
     });
 
     async function handleOAuthLogin(provider) {
-      // 앱에서는 로그인 뒤 앱으로 돌아오는 연결(딥링크)이 아직 없어서 2단계 전까지 이메일 로그인만 쓴다
-      if (window.IS_NATIVE_APP) {
-        await appAlert('앱에서 카카오·Google 로그인은 곧 열려요. 지금은 이메일로 로그인해 주세요.', { title: '준비 중이에요', icon: '🛠️' });
-        return;
-      }
       markPendingLoginMethod(provider);
       const config = OAUTH_PROVIDERS.find(p => p.id === provider);
       const providerName = getOAuthProviderLabel(provider);
@@ -3297,7 +3308,7 @@
         return;
       }
       if (!supabaseClient) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        supabaseClient = createAppSupabaseClient();
       }
 
       const btn = document.getElementById(`auth-oauth-${provider}`);
@@ -3307,7 +3318,7 @@
       if (labelEl) labelEl.innerText = `${providerName} 로그인 화면으로 이동 중...`;
 
       try {
-        const options = { redirectTo: window.location.origin + window.location.pathname, skipBrowserRedirect: true };
+        const options = { redirectTo: getAuthRedirectUrl(), skipBrowserRedirect: true };
         if (config?.scopes) options.scopes = config.scopes;
         if (config?.queryParams) options.queryParams = config.queryParams;
         const { data, error } = await supabaseClient.auth.signInWithOAuth({ provider, options });
@@ -3329,6 +3340,13 @@
           }
         }
 
+        if (window.IS_NATIVE_APP) {
+          // 앱: 휴대폰이 관리하는 브라우저 창(아이폰 Safari 창, 안드로이드 Chrome 창)으로 연다.
+          // Google은 앱 안 화면(WebView)에서의 로그인을 막는다. 로그인이 끝나면 앱 주소로 돌아와 handleNativeAuthCallback()이 이어받는다.
+          await openNativeAuthBrowser(data.url);
+          renderSocialLoginButtons(); // 사용자가 브라우저 창을 그냥 닫았을 때 버튼이 잠긴 채 남지 않게
+          return;
+        }
         // 카카오/구글 로그인 페이지로 이동 → 로그인 후 이 페이지로 돌아오면
         // initSupabaseClient() → onAuthSessionEstablished()가 세션 처리와 클라우드 동기화를 이어받습니다.
         window.location.assign(data.url);
@@ -3339,6 +3357,88 @@
         showToast(errText);
         renderSocialLoginButtons();
       }
+    }
+
+    // ================= 📱 앱: 소셜 로그인·메일 링크 뒤 앱으로 돌아오기 =================
+    function getNativePlugin(name) {
+      return (window.IS_NATIVE_APP && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[name]) || null;
+    }
+
+    async function openNativeAuthBrowser(url) {
+      const browser = getNativePlugin('Browser');
+      if (!browser) throw new Error('로그인 창을 열지 못했어요. 앱을 최신 버전으로 업데이트해 주세요.');
+      await browser.open({ url, presentationStyle: 'popover' });
+    }
+
+    function closeNativeAuthBrowser() {
+      const browser = getNativePlugin('Browser');
+      if (!browser) return;
+      try {
+        const r = browser.close();
+        if (r && r.catch) r.catch(() => { }); // 이미 닫혀 있으면 무시
+      } catch (e) { }
+    }
+
+    let nativeAuthCallbackBusy = '';
+    async function handleNativeAuthCallback(rawUrl) {
+      if (!rawUrl || !rawUrl.startsWith(APP_AUTH_CALLBACK_URL)) return;
+      if (nativeAuthCallbackBusy === rawUrl) return; // 같은 주소가 두 번 들어와도(시작 주소 + 이벤트) 한 번만 처리
+      nativeAuthCallbackBusy = rawUrl;
+      closeNativeAuthBrowser();
+
+      const url = new URL(rawUrl.replace(/^kr\.lessonfairy\.app:\/\//, 'https://app.invalid/'));
+      const params = new URLSearchParams(url.search);
+      new URLSearchParams((url.hash || '').replace(/^#/, '')).forEach((v, k) => { if (!params.has(k)) params.set(k, v); });
+      const overlay = document.getElementById('auth-overlay');
+
+      const err = params.get('error_description') || params.get('error');
+      if (err) {
+        if (overlay) overlay.classList.remove('hidden');
+        const errText = translateOAuthError(err);
+        showAuthAlert(errText, 'error');
+        showToast(errText);
+        renderSocialLoginButtons();
+        return;
+      }
+      const code = params.get('code');
+      if (!code) return;
+      try {
+        if (!supabaseClient) supabaseClient = createAppSupabaseClient();
+        const { data, error } = await supabaseClient.auth.exchangeCodeForSession(code);
+        if (error) throw error;
+        if (data?.redirectType === 'PASSWORD_RECOVERY' || params.get('type') === 'recovery') {
+          // 비밀번호 재설정 메일 링크로 돌아온 경우: 새 비밀번호 화면 (onAuthStateChange도 같은 화면을 띄움)
+          if (overlay) overlay.classList.remove('hidden');
+          switchAuthMode('update_password');
+          showAuthAlert('이메일 인증이 확인되었습니다. 새로 사용할 비밀번호를 입력해 주세요.', 'success');
+          return;
+        }
+        if (!data?.session?.user) throw new Error('로그인 정보를 받지 못했습니다.');
+        if (!(await onAuthSessionEstablished(data.session))) return;
+        const provider = getOAuthProviderLabel(data.session.user.app_metadata?.provider || '');
+        showToast(`${provider} 계정으로 로그인되었습니다! 🧚‍♀️`);
+      } catch (e) {
+        console.error('[앱 로그인 복귀 실패]', e);
+        if (overlay) overlay.classList.remove('hidden');
+        const msg = /code[ _]verifier|flow[ _]state|invalid.*grant|expired/i.test(e?.message || '')
+          ? '로그인 확인 시간이 지났거나 다른 기기에서 시작한 링크예요. 이 앱에서 다시 시도해 주세요.'
+          : translateOAuthError(e?.message || String(e));
+        showAuthAlert(msg, 'error');
+        showToast(msg);
+        renderSocialLoginButtons();
+      }
+    }
+
+    // 앱이 켜져 있을 때 돌아온 주소(appUrlOpen) + 앱이 꺼져 있다가 그 주소로 켜진 경우(getLaunchUrl)
+    function initNativeAuthDeepLinks() {
+      const app = getNativePlugin('App');
+      if (!app) return;
+      try {
+        const r = app.addListener('appUrlOpen', (ev) => { handleNativeAuthCallback(ev && ev.url); });
+        if (r && r.catch) r.catch(() => { });
+        const launch = app.getLaunchUrl && app.getLaunchUrl();
+        if (launch && launch.then) launch.then(res => { if (res && res.url) handleNativeAuthCallback(res.url); }).catch(() => { });
+      } catch (e) { console.warn('[앱 링크 연결 실패]', e); }
     }
 
     function translateOAuthError(rawMsg, providerName = '소셜') {
@@ -3440,7 +3540,7 @@
       }
 
       if (!supabaseClient) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        supabaseClient = createAppSupabaseClient();
       }
 
       const email = (document.getElementById('auth-email')?.value || '').trim();
@@ -3481,7 +3581,7 @@
 
       try {
         if (currentAuthMode === 'reset') {
-          const redirectTo = window.location.origin + window.location.pathname;
+          const redirectTo = getAuthRedirectUrl();
           const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
           if (error) throw error;
           showAuthAlert(
@@ -3509,7 +3609,7 @@
             password,
             options: {
               data: { teacher_name: teacherName, ...buildTermsMetadata() },
-              emailRedirectTo: window.location.origin + window.location.pathname
+              emailRedirectTo: getAuthRedirectUrl()
             }
           });
           if (error) throw error;
@@ -3550,7 +3650,7 @@
             const { error: resendErr } = await supabaseClient.auth.resend({
               type: 'signup',
               email,
-              options: { emailRedirectTo: window.location.origin + window.location.pathname }
+              options: { emailRedirectTo: getAuthRedirectUrl() }
             });
             showOtpVerifyStep(email, '', resendErr
               ? '아직 이메일 인증이 끝나지 않았어요. 앞서 받은 메일의 인증번호를 입력하거나, 잠시 후 [인증번호 다시 받기]를 눌러 주세요.'
@@ -4102,7 +4202,7 @@
       }
       try {
         const hadOAuthError = consumeOAuthRedirectError();
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        supabaseClient = createAppSupabaseClient();
         const isRecoveryHash = (window.location.hash || '').includes('type=recovery');
         const isOAuthReturn = /access_token=|[?&]code=/.test(window.location.hash + window.location.search);
 
@@ -4244,7 +4344,7 @@
     async function pullAllFromSupabase(isManual = false) {
       if (!supabaseClient) {
         if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
-          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          supabaseClient = createAppSupabaseClient();
         } else {
           return;
         }
@@ -7037,7 +7137,7 @@
     async function syncSharedReportToSupabase(noteId, kind = 'report') {
       try {
         if (!supabaseClient && window.supabase) {
-          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          supabaseClient = createAppSupabaseClient();
         }
         if (!supabaseClient) return false;
         const snapshot = kind === 'note' ? buildNoteSnapshot(noteId) : buildReportSnapshot(noteId);
@@ -8818,7 +8918,8 @@
       renderMakeupQueue();
       renderNotesList();
       renderStudentsList();
-      initSupabaseClient();
+      // 앱: 로그인 상태 확인이 끝난 뒤 복귀 주소를 처리해야 세션이 겹치지 않음
+      initSupabaseClient().finally(initNativeAuthDeepLinks);
 
       // 모바일 첫 방문 시 홈화면 설치 플로팅 배너 노출
       if (!isAppStandalone() && !localStorage.getItem('fairy_pwa_banner_dismissed')) {

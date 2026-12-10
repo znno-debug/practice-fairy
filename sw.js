@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v69.0.0 (시작 화면·처음 소개·가입 직후 첫 설정 추가)
-const CACHE_NAME = 'fairy-cache-v69';
+// 레슨요정 (Lesson Fairy) Service Worker - v70.0.0 (앱: 카카오·Google 로그인 뒤 앱으로 돌아오기, 웹은 변화 없음)
+const CACHE_NAME = 'fairy-cache-v70';
 const STATIC_ASSETS = [
   './',
   './index.html',
