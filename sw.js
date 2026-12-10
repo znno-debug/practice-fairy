@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v70.0.0 (앱: 카카오·Google 로그인 뒤 앱으로 돌아오기, 웹은 변화 없음)
-const CACHE_NAME = 'fairy-cache-v70';
+// 레슨요정 (Lesson Fairy) Service Worker - v71.0.0 (앱: 비밀번호 재설정 메일로 돌아오면 새 비밀번호 화면, 웹은 변화 없음)
+const CACHE_NAME = 'fairy-cache-v71';
 const STATIC_ASSETS = [
   './',
   './index.html',

@@ -3406,7 +3406,8 @@
         if (!supabaseClient) supabaseClient = createAppSupabaseClient();
         const { data, error } = await supabaseClient.auth.exchangeCodeForSession(code);
         if (error) throw error;
-        if (data?.redirectType === 'PASSWORD_RECOVERY' || params.get('type') === 'recovery') {
+        // supabase-js는 재설정 메일 복귀를 redirectType 'recovery'로 알려 준다(PKCE 주소엔 type= 이 없음)
+        if (['recovery', 'PASSWORD_RECOVERY'].includes(data?.redirectType) || params.get('type') === 'recovery') {
           // 비밀번호 재설정 메일 링크로 돌아온 경우: 새 비밀번호 화면 (onAuthStateChange도 같은 화면을 띄움)
           if (overlay) overlay.classList.remove('hidden');
           switchAuthMode('update_password');
