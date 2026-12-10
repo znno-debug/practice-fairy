@@ -5,13 +5,14 @@
 시안 비교: docs/assets/icon_drafts/compare.html. 예전 지팡이 아이콘은 git 기록(cc36c5a 이전)에 있음.
 
 실행: python3 build_icons.py  → icons/ 폴더의 SVG·PNG와 앱용 assets/(아이콘·시작 화면 원본)를 모두 다시 만든다 (macOS sips 사용).
-앱 아이콘 반영: npx @capacitor/assets generate --iconBackgroundColor "#7C3AED" --splashBackgroundColor "#FFFFFF" 후 npm run build:app
+앱 아이콘 반영: npx @capacitor/assets generate --iconBackgroundColor "#7C3AED" --splashBackgroundColor "#6D28D9" 후 npm run build:app
 """
 import math
 import os
 import subprocess
 
 BG = '#7C3AED'      # 배경 보라 (violet-600)
+SPLASH_BG = '#6D28D9'  # 앱 시작 화면 배경 (violet-700, 아이콘 타일보다 한 단계 진하게 → 둥근 타일이 보임. index.html #app-splash와 같은 값)
 BODY = '#FFFFFF'    # 요정 몸
 WING = '#DDD6FE'    # 날개 (violet-200)
 STAR = '#FBBF24'    # 머리 위 별 (amber-400)
@@ -108,7 +109,8 @@ def build_app_assets():
     - icon-only.png       : 1024 꽉 찬 정사각, 투명 없음 (아이폰 앱 아이콘)
     - icon-foreground.png : 안드로이드 적응형 아이콘 앞면(배경 없이 캐릭터만, 마스커블과 같은 80% 배치)
     - icon-background.png : 안드로이드 적응형 아이콘 뒷면(보라 단색)
-    - splash.png / splash-dark.png : 2732 시작 화면(흰 배경 가운데 둥근 아이콘). 앱에 다크 모드가 없어 둘 다 같음
+    - splash.png / splash-dark.png : 2732 시작 화면(진한 보라 배경 가운데 둥근 아이콘, 2026-12-11 흰 배경 → 보라). 앱에 다크 모드가 없어 둘 다 같음
+      요정 크기(400/2732)는 index.html 시작 화면(#app-splash)의 요정 크기와 맞춰 둠 → 바꾸면 두 곳을 함께 바꿀 것
     """
     os.makedirs('assets', exist_ok=True)
     fg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
@@ -117,12 +119,12 @@ def build_app_assets():
 '''
     bg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><rect width="1024" height="1024" fill="{BG}"/></svg>
 '''
-    size, icon = 2732, 640
+    size, icon = 2732, 400
     off = (size - icon) / 2
     k = icon / 1024
     splash = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">
   <defs><clipPath id="r"><rect width="1024" height="1024" rx="225"/></clipPath></defs>
-  <rect width="{size}" height="{size}" fill="#FFFFFF"/>
+  <rect width="{size}" height="{size}" fill="{SPLASH_BG}"/>
   <g transform="translate({off} {off}) scale({k})">
     <g clip-path="url(#r)"><rect width="1024" height="1024" fill="{BG}"/>{artwork()}</g>
   </g>

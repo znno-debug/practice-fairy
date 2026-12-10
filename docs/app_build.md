@@ -48,7 +48,7 @@ cd android && JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/
 ## 아이콘·시작 화면 바꾸기
 
 1. `python3 build_icons.py` → `icons/`(웹)와 `assets/`(앱 원본: `icon-only`, `icon-foreground`, `icon-background`, `splash`) 다시 만듦
-2. `npx @capacitor/assets generate --iconBackgroundColor "#7C3AED" --iconBackgroundColorDark "#7C3AED" --splashBackgroundColor "#FFFFFF" --splashBackgroundColorDark "#FFFFFF" --ios --android`
+2. `npx @capacitor/assets generate --iconBackgroundColor "#7C3AED" --iconBackgroundColorDark "#7C3AED" --splashBackgroundColor "#6D28D9" --splashBackgroundColorDark "#6D28D9" --ios --android`
 3. `npm run build:app`
 
 ## 저장소에 올리는 것 / 안 올리는 것

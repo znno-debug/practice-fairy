@@ -1,11 +1,11 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v68.0.0 (앱 포장 1단계: 앱에서만 쓰는 화면 조정, 웹은 변화 없음)
-const CACHE_NAME = 'fairy-cache-v68';
+// 레슨요정 (Lesson Fairy) Service Worker - v69.0.0 (시작 화면·처음 소개·가입 직후 첫 설정 추가)
+const CACHE_NAME = 'fairy-cache-v69';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './share.html',
   './privacy.html',
-  './tailwind.css?v=12',
+  './tailwind.css?v=13',
   './manifest.json',
   './icon-512.png',
   './icons/icon-192.png',

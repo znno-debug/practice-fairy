@@ -18,5 +18,7 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <!-- 안드로이드 12 이상 시스템 시작 화면 배경: 웹 시작 화면(#app-splash)과 같은 진한 보라 -->
+        <item name="windowSplashScreenBackground">#6D28D9</item>
     </style>
 </resources>
