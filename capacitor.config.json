@@ -17,6 +17,10 @@
       "launchFadeOutDuration": 150,
       "backgroundColor": "#6D28D9",
       "showSpinner": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_fairy",
+      "iconColor": "#6D28D9"
     }
   }
 }

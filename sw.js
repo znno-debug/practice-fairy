@@ -1,11 +1,11 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v71.0.0 (앱: 비밀번호 재설정 메일로 돌아오면 새 비밀번호 화면, 웹은 변화 없음)
-const CACHE_NAME = 'fairy-cache-v71';
+// 레슨요정 (Lesson Fairy) Service Worker - v72.0.0 (앱: 휴대폰 알림(수업 전·수강료)·진동·공유 창, 웹은 변화 없음)
+const CACHE_NAME = 'fairy-cache-v72';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './share.html',
   './privacy.html',
-  './tailwind.css?v=13',
+  './tailwind.css?v=14',
   './manifest.json',
   './icon-512.png',
   './icons/icon-192.png',
