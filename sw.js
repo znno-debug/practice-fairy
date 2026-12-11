@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v72.0.0 (앱: 휴대폰 알림(수업 전·수강료)·진동·공유 창, 웹은 변화 없음)
-const CACHE_NAME = 'fairy-cache-v72';
+// 레슨요정 (Lesson Fairy) Service Worker - v73.0.0 (학생 요일·시간으로 앞으로 4주 수업 자동 만들기)
+const CACHE_NAME = 'fairy-cache-v73';
 const STATIC_ASSETS = [
   './',
   './index.html',

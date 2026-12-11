@@ -1862,9 +1862,16 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">레슨 요일 & 시간 메모</label>
-          <input type="text" id="form-stud-schedule" placeholder="예: 매주 화/목 오후 4시 (60분)"
+        <!-- 매주 레슨 요일·시간: 고르면 앞으로 4주 '예정' 수업이 캘린더에 자동으로 생김 (저장은 schedule 글자 칸 하나에 '화·목 15:30 (메모)' 모양으로) -->
+        <div class="space-y-2">
+          <span class="block text-xs font-bold text-slate-700" id="label-stud-days">매주 레슨 요일 · 시간 <span class="font-normal text-slate-500">(고르면 캘린더에 4주치 수업이 자동으로 생겨요)</span></span>
+          <div id="form-stud-days" role="group" aria-labelledby="label-stud-days" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex items-center gap-2">
+            <label for="form-stud-time" class="shrink-0 text-[11px] font-bold text-slate-600">시작 시간</label>
+            <input type="time" id="form-stud-time" step="300"
+              class="w-36 text-sm border border-slate-200 rounded-lg p-2 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+          </div>
+          <input type="text" id="form-stud-schedule" placeholder="메모 (선택) 예: 60분, 방문 레슨"
             class="w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
         </div>
         <!-- 입금 계좌가 2개 이상일 때만: 이 수강생의 수강료 안내·리포트·학부모 링크에 들어갈 계좌 -->
@@ -3477,6 +3484,150 @@
       } catch (e) { console.warn('[앱 링크 연결 실패]', e); }
     }
 
+    // ================= 📅 매주 레슨 요일·시간 → 앞으로 4주 '예정' 수업 자동 만들기 =================
+    // 요일·시간은 학생의 schedule 글자 칸 하나에 저장한다(클라우드 표에 칸을 새로 만들지 않기 위해).
+    // 화면에서 고르면 '화·목 15:30 (메모)' 모양으로 저장하고, 예전에 글로 적은 '매주 화/목 오후 4시'도 읽는다.
+    // 자동 수업 ID는 'r_<학생ID>_<날짜>'로 정해져 있어 여러 기기에서 만들어도 하나로 합쳐진다.
+    // 그날 그 학생 수업이 이미 있으면(직접 넣은 수업·보강·순연 등) 만들지 않는다. 지난 날짜는 만들지 않는다.
+    const RECURRING_WEEKS = 4;
+    const WEEKDAY_CHARS = '일월화수목금토';
+    const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // 화면은 월요일부터
+
+    function parseStudentSchedule(text) {
+      const raw = String(text || '');
+      if (!raw.trim() || /격주|2주|비정기|협의|미정|매일/.test(raw)) return null;
+      const main = raw.replace(/\([^)]*\)/g, ' ');
+      const days = new Set();
+      const run = /(?:^|[^가-힣]|매주)([월화수목금토일](?:요일)?(?:[\s·,\/.~\-]*[월화수목금토일](?:요일)?)*)(?![가-힣])/g;
+      let m;
+      while ((m = run.exec(main))) {
+        m[1].replace(/요일/g, '').split('').forEach(ch => { const i = WEEKDAY_CHARS.indexOf(ch); if (i >= 0) days.add(i); });
+      }
+      if (!days.size) return null;
+      let h = null, min = 0;
+      const hm = main.match(/(오전|오후|저녁|밤|낮)?\s*(\d{1,2}):(\d{2})/);
+      const hk = main.match(/(오전|오후|저녁|밤|낮)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분|\s*(반))?/);
+      let ampm = null;
+      if (hm) { ampm = hm[1] || null; h = Number(hm[2]); min = Number(hm[3]); }
+      else if (hk) { ampm = hk[1] || null; h = Number(hk[2]); min = hk[3] ? Number(hk[3]) : (hk[4] ? 30 : 0); }
+      if (h === null || h > 23 || min > 59) return null;
+      if (ampm && ampm !== '오전' && h < 12) h += 12;
+      else if (!ampm && !hm && h >= 1 && h <= 8) h += 12; // '4시'처럼 오전·오후 없이 쓰면 레슨은 보통 오후
+      const pad = n => String(n).padStart(2, '0');
+      return { days: WEEKDAY_ORDER.filter(d => days.has(d)), time: `${pad(h)}:${pad(min)}` };
+    }
+    function formatScheduleCore(parsed) {
+      return `${parsed.days.map(d => WEEKDAY_CHARS[d]).join('·')} ${parsed.time}`;
+    }
+    // 요일·시간이 바뀌었는지 비교할 때 쓰는 값 (메모만 바뀐 건 무시)
+    function scheduleKey(text) {
+      const p = parseStudentSchedule(text);
+      return p ? formatScheduleCore(p) : '';
+    }
+
+    // 학생 등록·수정 창의 요일 칩 / 시간 / 메모
+    let studentFormDays = [];
+    function renderStudentDayChips() {
+      const el = document.getElementById('form-stud-days');
+      if (!el) return;
+      el.innerHTML = WEEKDAY_ORDER.map(d => {
+        const on = studentFormDays.includes(d);
+        return `<button type="button" role="checkbox" aria-checked="${on}" onclick="toggleStudentFormDay(${d})" class="${on ? CHIP_ON : CHIP_OFF}">${on ? '✓ ' : ''}${WEEKDAY_CHARS[d]}</button>`;
+      }).join('');
+    }
+    function toggleStudentFormDay(d) {
+      studentFormDays = studentFormDays.includes(d) ? studentFormDays.filter(x => x !== d) : [...studentFormDays, d];
+      renderStudentDayChips();
+    }
+    function fillStudentScheduleForm(text) {
+      const parsed = parseStudentSchedule(text);
+      studentFormDays = parsed ? parsed.days.slice() : [];
+      const timeEl = document.getElementById('form-stud-time');
+      if (timeEl) timeEl.value = parsed ? parsed.time : '';
+      const memoEl = document.getElementById('form-stud-schedule');
+      if (memoEl) {
+        if (parsed) {
+          const memo = (String(text).match(/\(([^)]*)\)/g) || []).map(x => x.slice(1, -1).trim()).filter(Boolean).join(', ');
+          memoEl.value = memo;
+        } else {
+          memoEl.value = String(text || '').replace(/^\((.*)\)$/, '$1');
+        }
+      }
+      renderStudentDayChips();
+    }
+    // 저장할 schedule 글자. 요일은 골랐는데 시간이 없으면 null
+    function readStudentScheduleForm() {
+      const memo = (document.getElementById('form-stud-schedule')?.value || '').trim().replace(/[()]/g, '');
+      const time = (document.getElementById('form-stud-time')?.value || '').trim();
+      if (studentFormDays.length && !/^\d{2}:\d{2}$/.test(time)) return null;
+      if (studentFormDays.length) {
+        const core = formatScheduleCore({ days: WEEKDAY_ORDER.filter(d => studentFormDays.includes(d)), time });
+        return memo ? `${core} (${memo})` : core;
+      }
+      // 요일을 안 골랐는데 메모가 요일·시간처럼 읽히면 괄호로 감싸 자동 수업이 생기지 않게
+      return memo && parseStudentSchedule(memo) ? `(${memo})` : memo;
+    }
+
+    // 앞으로 4주 '예정' 수업 채우기. 반환: { created: 새로 만든 수업 수, students: 그 학생 수 }
+    function ensureRecurringLessons() {
+      const result = { created: 0, students: 0 };
+      try {
+        const students = getStudents();
+        const lessons = getLessons();
+        const byStudentDate = new Set(lessons.map(l => `${l.studentId}|${l.date}`));
+        const ids = new Set(lessons.map(l => l.id));
+        const today = getKoreaTodayStr();
+        const now = Date.now();
+        const added = [];
+        students.forEach(s => {
+          if (!s || isSampleStudent(s)) return;
+          const plan = parseStudentSchedule(s.schedule);
+          if (!plan) return;
+          let upcoming = lessons.filter(l => l.studentId === s.id && l.status === '예정' && l.date >= today).length;
+          let madeForStudent = 0;
+          for (let i = 0; i < RECURRING_WEEKS * 7; i++) {
+            const date = shiftKoreaDateStr(today, i);
+            const weekday = dateFromYmd(date).getDay();
+            if (!plan.days.includes(weekday)) continue;
+            if (byStudentDate.has(`${s.id}|${date}`)) continue;
+            const at = koreaDateTime(date, plan.time);
+            if (!at || at.getTime() <= now) continue; // 오늘 이미 지난 시간은 만들지 않음
+            const id = `r_${s.id}_${date.replace(/-/g, '')}`;
+            if (ids.has(id)) continue;
+            upcoming += 1;
+            added.push({ id, studentId: s.id, date, time: plan.time, type: '정규', status: '예정', sessionNum: (Number(s.usedPass) || 0) + upcoming });
+            byStudentDate.add(`${s.id}|${date}`);
+            ids.add(id);
+            madeForStudent += 1;
+          }
+          if (madeForStudent) result.students += 1;
+        });
+        if (added.length) {
+          saveLessons([...lessons, ...added]);
+          result.created = added.length;
+        }
+      } catch (e) { console.warn('[반복 수업 만들기 실패]', e); }
+      return result;
+    }
+
+    // 요일·시간을 바꾸면: 자동으로 만든 앞으로의 '예정' 수업만 지운다(출결 처리했거나 직접 넣은 수업은 그대로)
+    async function removeFutureAutoLessons(studentId) {
+      const now = Date.now();
+      const lessons = getLessons();
+      const isFutureAuto = l => l.studentId === studentId && String(l.id).startsWith('r_') && l.status === '예정'
+        && (koreaDateTime(l.date, l.time)?.getTime() || 0) > now;
+      const removing = lessons.filter(isFutureAuto);
+      if (!removing.length) return;
+      saveLessons(lessons.filter(l => !isFutureAuto(l)));
+      if (supabaseClient && currentAuthUser) {
+        try {
+          const { error } = await supabaseClient.from(STORAGE_KEY_LESSONS).delete()
+            .eq('user_id', currentAuthUser.id).in('id', removing.map(l => toCloudId(l.id)));
+          if (error) throw error;
+        } catch (e) { console.warn('[바뀐 요일의 옛 수업 지우기 실패]', e); }
+      }
+    }
+
     // ================= 📱 앱: 휴대폰 알림(수업 전·수강료) · 진동 · 공유 창 =================
     // 서버 없이 휴대폰이 스스로 울리는 '로컬 알림'. 설정은 이 기기에만 저장한다(기기마다 따로 켜고 끔).
     // 예약은 매번 '전부 지우고 지금 데이터로 다시' 한다 → 수업 ID가 글자여도 되고, 지운 수업 알림이 남지 않음.
@@ -3663,7 +3814,10 @@
       const app = getNativePlugin('App');
       if (app) {
         try {
-          const r = app.addListener('resume', () => refreshNativeReminders(300));
+          const r = app.addListener('resume', () => {
+            if (ensureRecurringLessons().created > 0) { renderCalendar(); renderDashboardStats(); }
+            refreshNativeReminders(300);
+          });
           if (r && r.catch) r.catch(() => { });
         } catch (e) { }
       }
@@ -4798,6 +4952,15 @@
 
         // 학생별 고정 학부모 링크(fairy_parent_links_v1) 불러오기 (테이블 미적용 DB에서도 기존 동기화가 멈추지 않도록 독립 처리)
         await fetchParentLinksFromSupabase();
+        // 학생 요일·시간으로 앞으로 4주 '예정' 수업 채우기 (처음 한 번은 몇 명에게 만들었는지 알려 줌)
+        const recurring = ensureRecurringLessons();
+        if (recurring.created > 0) {
+          const introKey = `fairy_recurring_intro_v1|${currentAuthUser?.id || 'local'}`;
+          if (!localStorage.getItem(introKey)) {
+            localStorage.setItem(introKey, '1');
+            setTimeout(() => showToast(`📅 ${recurring.students}명 학생의 요일·시간으로 앞으로 4주 수업을 캘린더에 넣었어요.`), 600);
+          }
+        }
         refreshNativeReminders(); // 앱: 클라우드에서 받은 수업으로 알림 다시 예약
 
         renderTeacherProfileHeader();
@@ -7088,6 +7251,7 @@
       setGradeValue('');
       toggleStudentTypeForm();
       setPassPreset(8);
+      fillStudentScheduleForm('');
       openModal('modal-student');
     }
 
@@ -7110,7 +7274,7 @@
       const fee = getStudentFee(student);
       document.getElementById('form-stud-fee').value = fee ? fee : '';
       document.getElementById('form-stud-phone').value = student.phone || '';
-      document.getElementById('form-stud-schedule').value = student.schedule || '';
+      fillStudentScheduleForm(student.schedule || '');
       openModal('modal-student');
     }
 
@@ -7268,7 +7432,12 @@
       const totalPass = parseInt(document.getElementById('form-stud-total').value) || 8;
       const fee = Math.max(0, parseInt(document.getElementById('form-stud-fee').value) || 0); // 비우면 0(미입력)
       const phone = document.getElementById('form-stud-phone').value.trim();
-      const schedule = document.getElementById('form-stud-schedule').value.trim();
+      const schedule = readStudentScheduleForm();
+      if (schedule === null) {
+        await appAlert('레슨 요일을 골랐다면 시작 시간도 넣어 주세요. 그 시간으로 캘린더에 수업이 생겨요.', { title: '레슨 시작 시간' });
+        document.getElementById('form-stud-time')?.focus();
+        return;
+      }
 
       const students = getStudents();
 
@@ -7285,6 +7454,7 @@
           showToast(`이미 ${used}회 진행해서 수강권 회차를 ${used}회보다 적게 정할 수 없어요.`);
           return;
         }
+        const scheduleChanged = scheduleKey(target.schedule) !== scheduleKey(schedule);
         // 진행 횟수·연습곡·id 등 기록은 그대로 두고, 입력한 정보만 바꾼다
         Object.assign(target, {
           type,
@@ -7298,6 +7468,9 @@
         });
         saveStudents(students);
         setStudentAccount(target.id, Number(document.getElementById('form-stud-account')?.value) || 0);
+        // 요일·시간이 바뀌면 앞으로 자동으로 만든 '예정' 수업을 지우고 새 요일로 다시 만든다
+        if (scheduleChanged) await removeFutureAutoLessons(target.id);
+        ensureRecurringLessons();
         closeModal('modal-student');
         e.target.reset();
         editingStudentId = null;
@@ -7323,10 +7496,12 @@
 
       saveStudents(students);
       setStudentAccount(newStudentId, Number(document.getElementById('form-stud-account')?.value) || 0);
+      ensureRecurringLessons();
       closeModal('modal-student');
       e.target.reset();
       renderStudentsList();
       renderCalendar();
+      renderDashboardStats();
       showToast(`${name} ${type === 'adult' ? '수강생님이' : '학생이'} 새로 등록되었습니다. (수강권: ${totalPass}회)`);
       appHaptic('success');
       trackEvent('student_add', { type });
