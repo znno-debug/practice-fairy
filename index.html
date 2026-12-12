@@ -5854,46 +5854,85 @@
       openModal('modal-tuition-golden');
     }
 
+    // 재등록(수강료) 안내 카톡 공유 (2026-12-12 수정)
+    // 예전엔 휴대폰 공유 창/navigator.share로 '글'만 보내서, 맥 브라우저에선 카톡이 없는 맥 공유 창이 떴다.
+    // 이제 다른 카톡 버튼과 같이 Kakao 카드로 보내고, 버튼 링크는 수강료·계좌가 보이는 페이지
+    // (학부모 고정 링크가 켜져 있으면 그것, 없으면 최근 레슨 리포트 r_ 링크)로 연결한다.
+    // 전체 안내문은 함께 복사해 두어 카드 아래에 붙여넣을 수 있게 한다.
+    function getTuitionCardLink(s) {
+      const link = getParentLinksMap()[s.id];
+      if (link && link.token && link.is_active !== false) return { url: buildParentLinkUrl(link.token, false), kind: 'parent' };
+      const notes = getNotes().filter(n => n.studentId === s.id)
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      if (notes.length) return { url: buildShareReportUrl(notes[0].id, 'report'), kind: 'report', noteId: notes[0].id };
+      return null;
+    }
+
+    function copyTuitionTextQuietly(msg) {
+      if (copyTextWithFallback(msg)) { trackEvent('tuition_msg_copy'); return true; }
+      return false;
+    }
+
     async function executeShareKakaoTuition() {
       if (!currentGoldStudentId) return;
-      const students = getStudents();
-      const s = students.find(st => st.id === currentGoldStudentId);
+      const s = getStudents().find(st => st.id === currentGoldStudentId);
       const msg = document.getElementById('gold-msg-preview').value;
-      if (!msg) return;
+      if (!s || !msg) return;
+      const shareTitle = `[레슨요정] ${s.name} 다음 회차 수강료 안내`;
 
-      // 0. 앱: 휴대폰 기본 공유 창 (카톡·문자 등 고르기)
-      if (await openNativeShareSheet({ title: `[레슨요정] ${s ? s.name : ''} 다음 회차 수강료 안내`, text: msg })) {
-        trackEvent('tuition_msg_share');
+      // 0. 앱 안: 휴대폰 기본 공유 창 (카톡·문자 등 고르기) — 앱 웹뷰의 카톡 카드는 실기기 확인 전이라 유지
+      if (getNativePlugin('Share')) {
+        if (await openNativeShareSheet({ title: shareTitle, text: msg })) trackEvent('tuition_msg_share');
         return;
       }
 
-      // 1. 모바일 Web Share API 시도 (스마트폰 크롬/사파리에서 카카오톡 바로 띄우기)
-      if (navigator.share) {
+      // 1. 웹: 카카오톡 카드 (await 없이 바로 열어야 사파리 팝업 차단에 안 걸림)
+      const target = getTuitionCardLink(s);
+      if (target && ensureKakaoInitialized() && window.Kakao && window.Kakao.Share) {
+        if (target.kind === 'report') syncSharedReportToSupabase(target.noteId, 'report');
+        const teacher = teacherWithAccount(getTeacherProfile(), currentGoldAccountIdx);
+        const fee = getStudentFee(s);
+        const isAdult = s.type === 'adult';
+        const unifiedLink = { mobileWebUrl: target.url, webUrl: target.url };
+        const description = [
+          `[${s.subject || '레슨'}] 다음 ${s.totalPass || 8}회${fee ? ` · ${fee.toLocaleString()}원` : ''}`,
+          hasBankAccount(teacher) ? `🏦 ${teacher.bankName || ''} ${teacher.accountNumber} (${teacher.accountHolder || teacher.name})` : '',
+          '자세한 안내는 아래 버튼에서 확인해 주세요.'
+        ].filter(Boolean).join('\n');
+        const payload = {
+          objectType: 'feed',
+          content: {
+            title: isAdult ? `🧚‍♀️ ${s.name}님 • 다음 회차 수강료 안내` : `🧚‍♀️ ${s.name} 학생 • 다음 달 레슨비 안내`,
+            description,
+            imageUrl: 'https://lessonfairy.kr/kakao-card.png?v=3',
+            imageWidth: 800,
+            imageHeight: 400,
+            link: unifiedLink
+          },
+          buttons: [{ title: '수강료·입금 안내 보기', link: unifiedLink }]
+        };
+        console.log('[KAKAO TUITION PAYLOAD]', JSON.stringify(payload));
         try {
-          await navigator.share({
-            title: `[레슨요정] ${s ? s.name : ''} 다음 회차 수강료 안내`,
-            text: msg
-          });
-          showToast('카카오톡으로 수강료 안내를 공유했습니다! 💬');
+          window.Kakao.Share.sendDefault(payload);
+          const copied = copyTuitionTextQuietly(msg);
+          showToast(copied
+            ? '카톡 카드 공유 창을 열었어요. 전체 안내문도 복사해 두었어요 💬'
+            : '카카오톡 카드 공유 창을 열었습니다! 💬');
           trackEvent('tuition_msg_share');
-          closeModal('modal-tuition-golden');
           return;
-        } catch (err) {
-          if (err.name === 'AbortError') return; // 사용자가 취소
-          console.log('Web Share fallback:', err);
+        } catch (kakaoErr) {
+          console.error('[Kakao.Share.sendDefault Tuition Error]', kakaoErr);
         }
       }
 
-      // 2. 데스크톱 또는 Fallback: 클립보드 복사 후 토스트
-      if (copyTextWithFallback(msg)) {
-        showToast('카톡 안내 문구가 복사되었습니다! 카카오톡 대화방에 붙여넣기 하세요.');
-        trackEvent('tuition_msg_copy');
+      // 2. 카드로 보낼 링크가 없거나 Kakao를 못 쓸 때: 안내문 복사
+      if (copyTuitionTextQuietly(msg)) {
+        appAlert('카카오톡 대화방을 열고 붙여넣기(⌘V / 길게 눌러 붙여넣기) 해 주세요.' +
+          (target ? '' : '\n\n학부모 고정 링크를 만들거나 레슨 노트를 한 번 쓰면, 다음부터는 카톡 카드로 바로 보낼 수 있어요.'),
+          { title: '안내문을 복사했어요', icon: '📋' });
       } else {
         const msgArea = document.getElementById('gold-msg-preview');
-        if (msgArea) {
-          msgArea.focus();
-          msgArea.select();
-        }
+        if (msgArea) { msgArea.focus(); msgArea.select(); }
         showToast('안내 문구가 선택되었습니다. 복사하여 카카오톡에 전송하세요.');
       }
     }

@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v73.0.0 (학생 요일·시간으로 앞으로 4주 수업 자동 만들기)
-const CACHE_NAME = 'fairy-cache-v73';
+// 레슨요정 (Lesson Fairy) Service Worker - v74.0.0 (재등록 안내 카톡 버튼을 카톡 카드로)
+const CACHE_NAME = 'fairy-cache-v74';
 const STATIC_ASSETS = [
   './',
   './index.html',
