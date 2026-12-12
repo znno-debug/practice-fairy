@@ -5,3 +5,7 @@ node_modules/
 .claude/
 docs/qa/img/
 www/
+
+# 데모 계정 복원용 백업(이 맥에만 보관, 공개 저장소에 올리지 않음)
+docs/demo/
+docs/stats/exclude.local

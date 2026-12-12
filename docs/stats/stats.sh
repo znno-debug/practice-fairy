@@ -5,6 +5,7 @@
 #   bash docs/stats/stats.sh                 # 최근 28일
 #   DAYS=7 bash docs/stats/stats.sh          # 최근 7일
 #   STATS_EXCLUDE="me@a.com,test@b.com" bash docs/stats/stats.sh   # 운영자·테스트 계정 빼고 보기
+#   (또는 docs/stats/exclude.local 파일에 한 줄에 하나씩 적어 두면 자동 적용)
 #
 # 출력에는 숫자만 나오고 이메일·이름은 나오지 않는다.
 # 비밀번호: 백업 스크립트(docs/backup/backup_db.sh)가 키체인에 저장한 것을 같이 쓴다.
@@ -15,7 +16,15 @@ HOST="${LESSONFAIRY_DB_HOST:-aws-0-ap-northeast-2.pooler.supabase.com}"
 USER_NAME="${LESSONFAIRY_DB_USER:-postgres.hpuodvlkkbfvewzlswpo}"
 PORT="${LESSONFAIRY_DB_PORT:-5432}"
 DAYS="${DAYS:-28}"
+# 제외할 계정: ① 터미널에서 STATS_EXCLUDE="a@a.com,b@b.com" 로 직접 넣거나
+#            ② 이 맥에만 두는 파일 docs/stats/exclude.local 에 한 줄에 하나씩 적어 둠(깃에 안 올라감, # 줄은 무시).
+# 둘 다 있으면 합쳐서 적용한다.
 EXCLUDE="${STATS_EXCLUDE:-}"
+EXCLUDE_FILE="$(cd "$(dirname "$0")" && pwd)/exclude.local"
+if [ -f "$EXCLUDE_FILE" ]; then
+  FROM_FILE=$(grep -v '^[[:space:]]*#' "$EXCLUDE_FILE" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep . | paste -sd, - || true)
+  [ -n "$FROM_FILE" ] && EXCLUDE="${EXCLUDE:+$EXCLUDE,}$FROM_FILE"
+fi
 
 for d in /Applications/Postgres.app/Contents/Versions/latest/bin /Applications/Postgres.app/Contents/Versions/*/bin; do
   if [ -x "$d/psql" ]; then PGBIN="$d"; break; fi
