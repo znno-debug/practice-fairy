@@ -559,7 +559,7 @@
         : '');
       const embedUrl = getYouTubeEmbedUrl(note.youtubeUrl);
       const videoId = embedUrl ? embedUrl.match(/embed\/([^?]+)/)[1] : '';
-      const att = isNote ? null : getAttendanceBadgeInfo(note.attendanceStatus);
+      const att = isNote ? null : getAttendanceBadgeInfo(note.attendanceStatus, note.makeupResolved);
       return `
         <article class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-xs space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-1.5">
@@ -685,7 +685,11 @@
           attBadge.innerText = '✓ 보강 수업 완료 (1회 차감)';
         } else if (attStatus === '결석') {
           attBadge.className = 'text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full font-semibold border border-rose-200';
-          attBadge.innerText = '⚠️ 결석 (추후 보강 예정 / 차감 없음)';
+          attBadge.innerText = note.makeupResolved ? '결석 (보강 완료)' : '⚠️ 결석 (추후 보강 예정 / 차감 없음)';
+        } else if (attStatus !== '출석') {
+          // 기타: 선생님이 직접 적은 사유 (차감 없음)
+          attBadge.className = 'text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full font-semibold border border-purple-200';
+          attBadge.innerText = `${attStatus} (차감 없음)`;
         } else {
           attBadge.className = 'text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full font-semibold border border-emerald-200';
           attBadge.innerText = '✓ 오늘 수업 출석 완료 (1회 차감)';

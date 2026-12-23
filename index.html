@@ -6684,6 +6684,9 @@
       });
     }
 
+    // 횟수 차감 규칙: '출석', '당일취소', '보강'은 1회 차감 / '결석', '순연', '스킵', 기타는 미차감
+    const isDeducted = (st) => ['출석', '당일취소', '보강'].includes(st);
+
     // 출결 업데이트 (차감 룰 연동 & 수강료 골든타임 자동 팝업)
     function updateAttendance(lessonId, status) {
       const lessons = getLessons();
@@ -6693,9 +6696,6 @@
       const prevStatus = target.status;
       if (prevStatus === status) return; // 동일 상태 클릭 시 무시
       target.status = status;
-
-      // 횟수 차감 규칙: '출석', '당일취소', '보강'은 1회 차감 / '결석', '순연', '스킵', 기타는 미차감
-      const isDeducted = (st) => ['출석', '당일취소', '보강'].includes(st);
 
       const students = getStudents();
       const student = students.find(s => s.id === target.studentId);
@@ -7267,7 +7267,10 @@
       document.getElementById(id).classList.add('hidden');
     }
 
+    let noteFormLessonId = ''; // 캘린더의 수업에서 [+ 노트 작성]을 눌렀을 때 그 수업
+
     function openNewNoteModal() {
+      noteFormLessonId = '';
       const students = getStudents();
       const select = document.getElementById('form-note-student');
       select.innerHTML = students.map(s => `<option value="${s.id}">${s.name} (${s.subject}) - 잔여 ${s.totalPass - s.usedPass}회</option>`).join('');
@@ -7418,6 +7421,7 @@
 
     function openNoteForLesson(lessonId, studentId, date) {
       openNewNoteModal();
+      noteFormLessonId = lessonId;
       document.getElementById('form-note-student').value = studentId;
       document.getElementById('form-note-date').value = date;
       handleNoteStudentChange();
@@ -7434,6 +7438,17 @@
       switchTab('notes');
       document.getElementById('note-filter-student').value = studentId;
       filterNotes();
+    }
+
+    // 노트를 쓰는 날 이미 있는 수업 찾기 (2026-12-23: 새 수업을 또 만들어 횟수가 두 번 차감되던 문제 수정)
+    // 직접 고른 수업 → 아직 노트가 없는 수업(차감된 수업, 예정, 그 밖의 출결 순). 없으면 null
+    function findLessonForNote(lessons, studentId, date) {
+      const sameDay = lessons.filter(l => l.studentId === studentId && l.date === date);
+      const picked = sameDay.find(l => l.id === noteFormLessonId);
+      if (picked) return picked;
+      const noted = new Set(getNotes().filter(n => n.studentId === studentId).map(n => n.lessonId));
+      const rank = l => (isDeducted(l.status) ? 0 : (!l.status || l.status === '예정') ? 1 : 2);
+      return sameDay.filter(l => !noted.has(l.id)).sort((a, b) => rank(a) - rank(b))[0] || null;
     }
 
     // 폼 저장 핸들러들
@@ -7455,15 +7470,30 @@
       const badgeInput = document.querySelector('input[name="badge"]:checked');
       const badge = badgeInput ? badgeInput.value : '🎹 터치감 & 소리 최고';
 
-      // 세션 차감 및 회차 계산
-      const sessionNum = (student.usedPass || 0) + 1;
-      student.usedPass = sessionNum;
+      // 그날 수업에 노트를 연결한다. 이미 출결을 표시한 수업이면 횟수는 그대로, '예정'이거나 수업이 없으면 1회 차감
+      const stamp = Date.now();
+      const lessons = getLessons();
+      let lesson = findLessonForNote(lessons, studentId, date);
+      const markedStatus = lesson && lesson.status && lesson.status !== '예정' ? lesson.status : '';
+      if (!markedStatus) student.usedPass = (student.usedPass || 0) + 1;
+      if (!lesson) {
+        lesson = { id: 'l_' + stamp, studentId, date, time: '15:00', type: '정규', status: '출석', sessionNum: student.usedPass };
+        lessons.push(lesson);
+      } else if (!markedStatus) {
+        lesson.status = lesson.type === '보강' ? '보강' : '출석';
+      }
+      // 회차: 지금까지 쓴 횟수에서 이 수업보다 뒤에 차감된 수업 수를 뺀다 (지난 수업 노트를 나중에 써도 맞게)
+      const isNew = lesson.id === 'l_' + stamp; // 새로 만든 수업의 시간(15:00)은 임시값이라 날짜만 비교
+      const at = l => (isNew ? l.date : `${l.date} ${l.time || ''}`);
+      const later = lessons.filter(l => l.studentId === studentId && l !== lesson && isDeducted(l.status) && at(l) > at(lesson)).length;
+      const counted = (student.usedPass || 0) - later;
+      const sessionNum = counted > 0 ? counted : (lesson.sessionNum || 1);
       student.currentPiece = piece;
       saveStudents(students);
 
       const newNote = {
-        id: 'n_' + Date.now(),
-        lessonId: 'l_' + Date.now(),
+        id: 'n_' + stamp,
+        lessonId: lesson.id,
         studentId,
         studentName: student.name,
         subject: getNoteSubjectForStudent(student),
@@ -7485,26 +7515,17 @@
       trackEvent('note_save', { sample: isSampleStudent(student) });
 
       // 수업 출결 캘린더에도 동기화
-      const lessons = getLessons();
-      lessons.push({
-        id: newNote.lessonId,
-        studentId,
-        date,
-        time: '15:00',
-        type: '정규',
-        status: '출석',
-        sessionNum
-      });
       saveLessons(lessons);
 
       closeModal('modal-new-note');
       e.target.reset();
       renderCalendar();
       renderNotesList();
-      const isAdult = student && student.type === 'adult';
-      showToast(isAdult
-        ? '레슨 리포트가 등록되었습니다. 수강생 1:1 링크가 활성화되었습니다.'
-        : '레슨 노트가 등록되었습니다. 학부모 공유 링크가 활성화되었습니다.');
+      renderStudentsList();
+      renderDashboardStats();
+      showToast(markedStatus
+        ? `노트를 저장했어요. 이미 '${markedStatus}' 처리한 수업이라 횟수는 그대로예요.`
+        : `노트를 저장했어요. ${lesson.status}으로 1회 차감했어요.`);
       appHaptic('success');
     }
 
@@ -7726,6 +7747,20 @@
       return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
     }
 
+    // 리포트에 넣을 출결: 노트에는 출결이 저장되지 않으므로 캘린더의 그 수업에서 찾는다 (2026-12-23 수정, 전엔 항상 '출석')
+    function getNoteAttendance(note) {
+      const mine = getLessons().filter(l => l.studentId === note.studentId);
+      const linked = mine.find(l => l.id === note.lessonId);
+      const marked = mine.filter(l => l.date === note.date && l.status && l.status !== '예정');
+      let lesson = linked || marked.find(l => l.sessionNum === note.sessionNum) || marked[0];
+      // 노트를 저장하면 '출석' 수업이 하나 자동으로 생긴다. 같은 날 선생님이 직접 표시한 수업이 하나 있으면 그 출결을 쓴다
+      const others = marked.filter(l => l !== linked);
+      const autoMade = linked && linked.status === '출석' && String(note.id).replace(/^n_/, 'l_') === linked.id;
+      if (others.length === 1 && (autoMade || linked?.status === '예정')) lesson = others[0];
+      const status = lesson && lesson.status && lesson.status !== '예정' ? lesson.status : '출석';
+      return { attendanceStatus: status, makeupResolved: status === '결석' && !!lesson.makeupResolved };
+    }
+
     function buildReportSnapshot(noteId) {
       const { note, student } = resolveShareNoteContext(noteId);
       const teacher = teacherForStudent(getTeacherProfile(), (student && student.id) || (note && note.studentId));
@@ -7751,7 +7786,7 @@
           homework: note.homework || '',
           parentMsg: note.parentMsg || '',
           youtubeUrl: note.youtubeUrl || '',
-          attendanceStatus: note.attendanceStatus || '출석'
+          ...getNoteAttendance(note)
         },
         student: {
           name: studentName,

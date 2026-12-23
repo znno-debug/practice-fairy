@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v75.0.0 (여러 수업을 기간으로 묶어 보내기)
-const CACHE_NAME = 'fairy-cache-v75';
+// 레슨요정 (Lesson Fairy) Service Worker - v76.0.0 (노트 저장 때 이중 차감 수정, 리포트 출결을 캘린더와 같게)
+const CACHE_NAME = 'fairy-cache-v76';
 const STATIC_ASSETS = [
   './',
   './index.html',
