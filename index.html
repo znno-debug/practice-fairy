@@ -105,7 +105,7 @@
     }
   </style>
   <!-- Tailwind CSS: 미리 만든 파일 (원본 tailwind.input.css + tailwind.config.js → npm run build:css). 직접 만든 <style>보다 뒤에 둬서 예전 CDN과 같은 우선순위 -->
-  <link rel="stylesheet" href="tailwind.css?v=14">
+  <link rel="stylesheet" href="tailwind.css?v=15">
 </head>
 
 <body class="bg-slate-50 text-slate-900 min-h-screen pb-32 md:pb-12">
@@ -796,13 +796,15 @@
           <h2 class="text-xl font-bold text-slate-900">레슨 노트 & 리포트 공유</h2>
           <p class="text-xs text-slate-500 mt-0.5">작성된 수업 일지를 확인하고, 성인 수강생 및 학부모 카카오톡용 웹 리포트 링크를 전송할 수 있습니다.</p>
         </div>
-        <div class="flex items-center space-x-2">
+        <div class="flex flex-wrap items-center gap-2">
           <!-- 필터 -->
           <select id="note-filter-student" onchange="filterNotes()"
             class="text-xs font-medium px-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
             <option value="all">전체 수강생 보기</option>
             <!-- JS 동적 옵션 -->
           </select>
+          <button type="button" id="btn-open-share-bundle" onclick="openShareBundleModal(document.getElementById('note-filter-student').value)"
+            class="px-3.5 py-2 text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg transition whitespace-nowrap cursor-pointer">📚 기간 묶어 보내기</button>
           <button onclick="openNewNoteModal()"
             class="px-3.5 py-2 text-xs font-semibold bg-brand-500 hover:bg-brand-600 text-white rounded-lg transition flex items-center space-x-1 cursor-pointer">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2224,6 +2226,9 @@
         </label>
       </fieldset>
 
+      <button type="button" onclick="openShareBundleFromSingle()"
+        class="w-full min-h-[44px] px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100 font-bold text-xs rounded-xl transition cursor-pointer">📚 여러 수업을 기간으로 묶어 보내기</button>
+
       <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2">
         <div class="flex items-center justify-between text-xs">
           <span class="font-bold text-slate-800" id="share-modal-target-desc">이지우 학생 • 5회차 레슨 리포트</span>
@@ -2267,6 +2272,79 @@
             닫기
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 기간·수업을 골라 묶어 보내기 모달 (2026-12-23) ================= -->
+  <div id="modal-share-bundle" role="dialog" aria-modal="true" aria-labelledby="bundle-title"
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
+    <div class="my-auto min-w-0 bg-white w-full max-w-md rounded-2xl shadow-2xl p-5 space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="font-bold text-slate-900 text-base" id="bundle-title">📚 기간 묶어 보내기</h3>
+          <p class="text-xs text-slate-500 mt-0.5">여러 수업을 링크 하나로 보내요.</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-share-bundle')"
+          class="text-slate-400 hover:text-slate-600 p-2 text-sm font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div>
+        <label for="bundle-student" class="block text-xs font-bold text-slate-700 mb-1.5">수강생</label>
+        <select id="bundle-student" onchange="selectBundleStudent(this.value)"
+          class="w-full text-sm bg-white border border-slate-200 rounded-xl p-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-slate-700">기간</div>
+        <div id="bundle-presets" class="grid grid-cols-4 gap-1.5"></div>
+        <div class="flex items-center gap-2">
+          <input type="date" id="bundle-from" aria-label="시작 날짜" onchange="changeBundleDate('from')"
+            class="block flex-1 w-full min-w-0 appearance-none text-left text-sm bg-white border border-slate-200 rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <span class="text-xs text-slate-500">~</span>
+          <input type="date" id="bundle-to" aria-label="끝 날짜" onchange="changeBundleDate('to')"
+            class="block flex-1 w-full min-w-0 appearance-none text-left text-sm bg-white border border-slate-200 rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500">
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-700">보낼 수업 <span id="bundle-count" class="text-brand-600" aria-live="polite"></span></span>
+          <button type="button" id="bundle-toggle-all" onclick="toggleAllBundleNotes()"
+            class="text-xs font-semibold text-indigo-700 px-2 py-1 cursor-pointer"></button>
+        </div>
+        <div id="bundle-list" class="max-h-56 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100"></div>
+      </div>
+
+      <fieldset class="grid grid-cols-2 gap-2 text-xs font-semibold">
+        <legend class="sr-only">보낼 내용</legend>
+        <label class="flex items-start gap-1.5 rounded-xl border p-2 text-left cursor-pointer has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+          <input class="mt-0.5 shrink-0" type="radio" name="bundle-kind" value="report">
+          <span>
+            <strong class="block font-bold">레슨 리포트</strong>
+            <span class="block text-[11px] font-normal text-slate-600">수강료·남은 횟수 포함</span>
+          </span>
+        </label>
+        <label class="flex items-start gap-1.5 rounded-xl border p-2 text-left cursor-pointer has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+          <input class="mt-0.5 shrink-0" type="radio" name="bundle-kind" value="note">
+          <span>
+            <strong class="block font-bold">수업 노트</strong>
+            <span class="block text-[11px] font-normal text-slate-600">수강료 없음</span>
+          </span>
+        </label>
+      </fieldset>
+
+      <div id="bundle-actions" class="space-y-2">
+        <button type="button" onclick="sendBundleKakaoCard()"
+          class="w-full py-3 px-3 bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] font-bold text-sm rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">💬 카카오톡 공유</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="copyBundleLink()"
+            class="py-3 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">📋 링크 복사</button>
+          <button type="button" onclick="previewBundle()"
+            class="py-3 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">👀 미리보기</button>
+        </div>
+        <button type="button" onclick="shareBundleNative()"
+          class="app-only w-full py-3 px-3 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-xs rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">📤 다른 앱으로 보내기 (문자·메일 등)</button>
       </div>
     </div>
   </div>
@@ -7067,7 +7145,8 @@
               .then(r => (r.error && /relation|does not exist|schema cache/i.test(r.error.message || '') ? { error: null } : r)),
             noteIds.length
               ? supabaseClient.from(SHARED_REPORT_TABLE).delete().eq('user_id', uid).in('id', noteIds.flatMap(id => [id, toCloudId(id), toShareReportId(id), toShareNoteId(id)]))
-              : Promise.resolve({ error: null })
+              : Promise.resolve({ error: null }),
+            ...studentIds.map(id => supabaseClient.from(SHARED_REPORT_TABLE).delete().eq('user_id', uid).like('id', `${bundleIdPrefix(id)}%`))
           ]);
           const failed = results.find(r => r.error);
           if (failed) throw failed.error;
@@ -7711,16 +7790,26 @@
 
     async function syncSharedReportToSupabase(noteId, kind = 'report') {
       try {
+        const snapshot = kind === 'note' ? buildNoteSnapshot(noteId) : buildReportSnapshot(noteId);
+        if (!snapshot) return false;
+        return await saveSharedSnapshot(
+          kind === 'note' ? toShareNoteId(snapshot.note.id) : toShareReportId(snapshot.note.id), snapshot);
+      } catch (e) {
+        console.warn('syncSharedReportToSupabase error:', e);
+        return false;
+      }
+    }
+
+    async function saveSharedSnapshot(id, payload) {
+      try {
         if (!supabaseClient && window.supabase) {
           supabaseClient = createAppSupabaseClient();
         }
         if (!supabaseClient) return false;
-        const snapshot = kind === 'note' ? buildNoteSnapshot(noteId) : buildReportSnapshot(noteId);
-        if (!snapshot) return false;
         const row = {
-          id: kind === 'note' ? toShareNoteId(snapshot.note.id) : toShareReportId(snapshot.note.id),
+          id,
           user_id: currentAuthUser ? currentAuthUser.id : null,
-          payload: snapshot,
+          payload,
           updated_at: new Date().toISOString()
         };
         const { error } = await supabaseClient.from(SHARED_REPORT_TABLE).upsert(row);
@@ -7730,7 +7819,7 @@
         }
         return true;
       } catch (e) {
-        console.warn('syncSharedReportToSupabase error:', e);
+        console.warn('saveSharedSnapshot error:', e);
         return false;
       }
     }
@@ -7816,6 +7905,10 @@
     function sendLessonKakaoCard(meta, buttonTitle) {
       rememberShareKind(meta.studentId, meta.kind);
       syncSharedReportToSupabase(meta.noteId, meta.kind);
+      openLessonKakaoCard(meta, buttonTitle, meta.kind === 'note' ? 'note' : 'report');
+    }
+
+    function openLessonKakaoCard(meta, buttonTitle, trackKind) {
       const shareUrl = meta.url;
       const unifiedLink = { mobileWebUrl: shareUrl, webUrl: shareUrl };
 
@@ -7847,7 +7940,7 @@
       try {
         window.Kakao.Share.sendDefault(payload);
         showToast('카카오톡 카드 메시지 공유 창을 열었습니다! 💬');
-        trackEvent('lesson_card_send', { kind: meta.kind === 'note' ? 'note' : 'report' });
+        trackEvent('lesson_card_send', { kind: trackKind });
       } catch (kakaoErr) {
         console.error('[Kakao.Share.sendDefault Error]', kakaoErr);
         appAlert('카카오톡 카드 공유 오류: ' + (kakaoErr?.message || String(kakaoErr)));
@@ -7971,6 +8064,229 @@
     function previewShareReport(noteId) {
       syncSharedReportToSupabase(noteId);
       window.open(withTeacherPreviewFlag(buildShareReportUrl(noteId)), '_blank');
+    }
+
+    // ================= 기간·수업을 골라 묶어 보내기 (2026-12-23) =================
+    // 링크 하나(b_)에 한 수강생의 여러 수업을 담는다. 같은 fairy_shared_reports_v1 표를 쓰므로 DB 변경 없음.
+    // 수업 노트 묶음은 buildNoteSnapshot(허용 키만)을 그대로 모아, 돈·학부모 말씀이 저장 데이터에 들어가지 않는다.
+    let bundleState = { studentId: '', from: '', to: '', preset: '', checked: new Set() };
+
+    // 링크 앞부분은 수강생별로 같다 → 수강생을 삭제할 때 그 수강생의 묶음 링크를 한 번에 지운다
+    function bundleIdPrefix(studentId) {
+      const base = String(fromCloudId(studentId) || studentId || '');
+      return 'b_' + sha256Hex(getShareSecret() + '|' + base + '|bundle-student').slice(0, 16);
+    }
+
+    function toShareBundleId(studentId, kind, noteIds) {
+      const ids = noteIds.map(id => String(fromCloudId(id) || id)).sort();
+      return bundleIdPrefix(studentId) + sha256Hex([getShareSecret(), 'bundle', kind, ...ids].join('|')).slice(0, 32);
+    }
+
+    function getBundleNotes(studentId) {
+      return getNotes().filter(n => n.studentId === studentId)
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.sessionNum) || 0) - (Number(a.sessionNum) || 0));
+    }
+
+    function getBundlePresetRange(preset, notes) {
+      const monthStart = todayStr.slice(0, 7) + '-01';
+      const prevEnd = shiftKoreaDateStr(monthStart, -1);
+      if (preset === 'month') return [monthStart, shiftKoreaDateStr(shiftKoreaDateStr(monthStart, 31).slice(0, 7) + '-01', -1)];
+      if (preset === 'prev') return [prevEnd.slice(0, 7) + '-01', prevEnd];
+      const list = preset === 'recent' ? notes.slice(0, 4) : notes;
+      return list.length ? [list[list.length - 1].date || '', list[0].date || ''] : ['', ''];
+    }
+
+    function getBundleNotesInRange() {
+      const { studentId, from, to, preset } = bundleState;
+      const notes = getBundleNotes(studentId);
+      if (preset === 'recent') return notes.slice(0, 4);
+      return notes.filter(n => (!from || n.date >= from) && (!to || n.date <= to));
+    }
+
+    function openShareBundleModal(studentId, kind) {
+      const noted = new Set(getNotes().map(n => n.studentId));
+      const students = getStudents().filter(s => noted.has(s.id));
+      if (!students.length) {
+        appAlert('레슨 노트를 먼저 작성하면 여러 수업을 묶어 보낼 수 있어요.', { title: '보낼 노트가 없어요' });
+        return;
+      }
+      if (studentId && studentId !== 'all' && !noted.has(studentId)) {
+        appAlert('이 수강생은 아직 작성한 레슨 노트가 없어요.', { title: '보낼 노트가 없어요' });
+        return;
+      }
+      const picked = students.find(s => s.id === studentId) || students[0];
+      const select = document.getElementById('bundle-student');
+      select.innerHTML = students.map(s => `<option value="${anEsc(s.id)}">${anEsc(s.name)} (${anEsc(s.subject)})</option>`).join('');
+      select.value = picked.id;
+      selectBundleStudent(picked.id, kind);
+      openModal('modal-share-bundle');
+    }
+
+    function openShareBundleFromSingle() {
+      closeModal('modal-share-link');
+      openShareBundleModal(currentShareModalData.studentId, currentShareModalData.kind);
+    }
+
+    function selectBundleStudent(studentId, kind) {
+      bundleState.studentId = studentId;
+      const selected = kind || getShareKinds()[shareKindKey(studentId)] || 'note';
+      document.querySelectorAll('input[name="bundle-kind"]').forEach(input => { input.checked = input.value === selected; });
+      // 이번 달 노트가 2개 이상이면 이번 달, 아니면(월초 등) 최근 4회부터 보여 준다
+      const [from, to] = getBundlePresetRange('month');
+      const monthCount = getBundleNotes(studentId).filter(n => n.date >= from && n.date <= to).length;
+      applyBundlePreset(monthCount >= 2 ? 'month' : 'recent');
+    }
+
+    function applyBundlePreset(preset) {
+      const [from, to] = getBundlePresetRange(preset, getBundleNotes(bundleState.studentId));
+      Object.assign(bundleState, { preset, from, to });
+      bundleState.checked = new Set(getBundleNotesInRange().map(n => n.id));
+      renderBundle();
+    }
+
+    function changeBundleDate(which) {
+      const value = document.getElementById(`bundle-${which}`).value;
+      bundleState[which] = value;
+      bundleState.preset = '';
+      // 시작이 끝보다 늦으면 다른 쪽을 같은 날로 맞춘다
+      if (bundleState.from && bundleState.to && bundleState.from > bundleState.to) {
+        bundleState[which === 'from' ? 'to' : 'from'] = value;
+      }
+      bundleState.checked = new Set(getBundleNotesInRange().map(n => n.id));
+      renderBundle();
+    }
+
+    function toggleBundleNote(noteId, on) {
+      if (on) bundleState.checked.add(noteId);
+      else bundleState.checked.delete(noteId);
+      updateBundleCount();
+    }
+
+    function toggleAllBundleNotes() {
+      const notes = getBundleNotesInRange();
+      const all = notes.every(n => bundleState.checked.has(n.id));
+      bundleState.checked = new Set(all ? [] : notes.map(n => n.id));
+      renderBundle();
+    }
+
+    function bundleDateLabel(date) {
+      const [y, m, d] = String(date || '').split('-').map(Number);
+      return y ? `${m}월 ${d}일(${['일', '월', '화', '수', '목', '금', '토'][new Date(y, m - 1, d).getDay()]})` : '날짜 없음';
+    }
+
+    function renderBundle() {
+      document.getElementById('bundle-presets').innerHTML = [['month', '이번 달'], ['prev', '지난달'], ['recent', '최근 4회'], ['all', '전체']]
+        .map(([key, label]) => {
+          const on = bundleState.preset === key;
+          return `<button type="button" aria-pressed="${on}" onclick="applyBundlePreset('${key}')" class="min-h-[44px] rounded-xl border text-xs font-bold whitespace-nowrap transition cursor-pointer ${on ? 'border-brand-500 bg-brand-50 text-brand-600' : 'border-slate-200 bg-white text-slate-700'}">${label}</button>`;
+        }).join('');
+      document.getElementById('bundle-from').value = bundleState.from;
+      document.getElementById('bundle-to').value = bundleState.to;
+
+      const notes = getBundleNotesInRange();
+      const list = document.getElementById('bundle-list');
+      list.innerHTML = notes.length ? '' : '<p class="py-8 px-4 text-center text-xs text-slate-500">이 기간에 작성한 레슨 노트가 없어요.<br>다른 기간을 골라 주세요.</p>';
+      notes.forEach(n => {
+        const row = document.createElement('label');
+        row.className = 'flex items-center gap-3 px-3 py-2.5 min-h-[44px] cursor-pointer hover:bg-slate-50';
+        row.innerHTML = `
+          <input type="checkbox" class="w-5 h-5 shrink-0 accent-brand-500" ${bundleState.checked.has(n.id) ? 'checked' : ''}>
+          <span class="min-w-0">
+            <span class="block text-xs font-bold text-slate-900">${bundleDateLabel(n.date)} <span class="font-medium text-slate-500">· ${anEsc(n.sessionNum || 1)}회차</span></span>
+            <span class="block text-xs text-slate-500 truncate">${anEsc(n.piece || '레슨곡 없음')}</span>
+          </span>`;
+        row.querySelector('input').onchange = e => toggleBundleNote(n.id, e.target.checked);
+        list.appendChild(row);
+      });
+      updateBundleCount();
+    }
+
+    function updateBundleCount() {
+      const notes = getBundleNotesInRange();
+      const count = notes.filter(n => bundleState.checked.has(n.id)).length;
+      document.getElementById('bundle-count').innerText = `${count}개`;
+      const toggle = document.getElementById('bundle-toggle-all');
+      toggle.innerText = notes.length && count === notes.length ? '모두 해제' : '모두 선택';
+      toggle.classList.toggle('hidden', !notes.length);
+      document.querySelectorAll('#bundle-actions button').forEach(btn => { btn.disabled = !count; });
+    }
+
+    function buildBundle() {
+      const notes = getBundleNotesInRange().filter(n => bundleState.checked.has(n.id)); // 최근 수업부터
+      const student = getStudents().find(s => s.id === bundleState.studentId);
+      if (!notes.length || !student) return null;
+      const contentKind = document.querySelector('input[name="bundle-kind"]:checked')?.value === 'report' ? 'report' : 'note';
+      const isNote = contentKind === 'note';
+      const snapshots = notes.map(n => (isNote ? buildNoteSnapshot(n.id) : buildReportSnapshot(n.id)));
+      const from = notes[notes.length - 1].date || '';
+      const to = notes[0].date || '';
+      const latest = snapshots[0];
+      const payload = {
+        kind: 'bundle',
+        contentKind,
+        from,
+        to,
+        notes: snapshots.map(snap => snap.note),
+        // 리포트: 남은 횟수는 고른 수업 시점이 아니라 보내는 날 기준 (지난달 묶음에 옛 잔여 횟수가 나가지 않게)
+        student: isNote ? latest.student : { ...latest.student, totalPass: student.totalPass || 8, usedPass: student.usedPass || 0 },
+        teacher: latest.teacher
+      };
+      if (!isNote) payload.asOf = todayStr;
+
+      const id = toShareBundleId(student.id, contentKind, notes.map(n => n.id));
+      const who = student.type === 'adult' ? `${student.name}님` : `${student.name} 학생`;
+      const short = d => String(d).slice(5).replace('-', '.');
+      const pieces = [...new Set(notes.map(n => n.piece).filter(Boolean))];
+      return {
+        id, payload, kind: contentKind, studentId: student.id,
+        url: `https://lessonfairy.kr/share.html?id=${encodeURIComponent(id)}`,
+        title: isNote ? `📒 ${who} • 수업 노트 모아보기` : `🧚‍♀️ ${who} • 레슨 리포트 모아보기`,
+        text: [
+          `${from === to ? short(from) : `${short(from)} ~ ${short(to)}`} · 수업 ${notes.length}회`,
+          pieces.length && `🎵 ${pieces.slice(0, 2).join(', ')}${pieces.length > 2 ? ` 외 ${pieces.length - 2}곡` : ''}`
+        ].filter(Boolean).join('\n')
+      };
+    }
+
+    // 링크 내용 저장. 공유 창·팝업이 막히지 않도록 기다리지 않고 부르고, 실패하면 알려 준다.
+    function saveBundle(bundle) {
+      rememberShareKind(bundle.studentId, bundle.kind);
+      saveSharedSnapshot(bundle.id, bundle.payload).then(ok => {
+        if (!ok) appAlert('링크 내용을 저장하지 못했어요. 이 링크는 아직 열리지 않아요.\n\n인터넷 연결과 로그인을 확인한 뒤 다시 보내 주세요.', { title: '다시 보내 주세요' });
+      });
+    }
+
+    function sendBundleKakaoCard() {
+      const bundle = buildBundle();
+      if (!bundle) return;
+      saveBundle(bundle);
+      openLessonKakaoCard(bundle, bundle.kind === 'note' ? '수업 노트 모아보기' : '레슨 리포트 모아보기', 'bundle');
+    }
+
+    function copyBundleLink() {
+      const bundle = buildBundle();
+      if (!bundle) return;
+      saveBundle(bundle);
+      if (copyTextWithFallback(bundle.url)) {
+        showToast(`📋 수업 ${bundle.payload.notes.length}개를 묶은 링크를 복사했어요`);
+        trackEvent('share_link_copy', { kind: 'bundle' });
+      } else {
+        appAlert(bundle.url, { title: '링크 (길게 눌러 복사)', icon: '🔗' });
+      }
+    }
+
+    function previewBundle() {
+      const bundle = buildBundle();
+      if (!bundle) return;
+      saveBundle(bundle);
+      window.open(withTeacherPreviewFlag(bundle.url), '_blank');
+    }
+
+    async function shareBundleNative() {
+      const bundle = buildBundle();
+      if (!bundle) return;
+      saveBundle(bundle);
+      await openNativeShareSheet({ title: '레슨요정 모아보기', text: `${bundle.title}\n${bundle.text}`, url: bundle.url });
     }
 
     // ================= 학생별 고정 학부모 링크 관리 (학부모 연결 1단계) =================

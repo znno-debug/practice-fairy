@@ -33,7 +33,7 @@
     body .text-slate-400 { color: #64748b; }
   </style>
   <!-- Tailwind CSS: 미리 만든 파일 (원본 tailwind.input.css + tailwind.config.js → npm run build:css). 직접 만든 <style>보다 뒤에 둬서 예전 CDN과 같은 우선순위 -->
-  <link rel="stylesheet" href="tailwind.css?v=14">
+  <link rel="stylesheet" href="tailwind.css?v=15">
 </head>
 <body class="min-h-screen text-slate-900 pb-28 flex justify-center">
 
@@ -484,15 +484,119 @@
       addLessonExportActions(note, name, student?.type === 'adult', true);
     }
 
+    // ================= 여러 수업 모아보기 (?id=b_…) =================
+    function renderBundle(payload) {
+      const content = document.getElementById('report-content');
+      const isNote = payload?.contentKind !== 'report';
+      const lessons = Array.isArray(payload?.notes) ? payload.notes : [];
+      isLessonNote = isNote;
+      document.title = `레슨요정 | ${isNote ? '수업 노트' : '레슨 리포트'} 모아보기`;
+      document.getElementById('report-banner-badge').textContent = isNote ? '📒 수업 노트 모아보기' : '🧚‍♀️ 레슨 리포트 모아보기';
+      if (!lessons.length) {
+        content.innerHTML = '<div class="py-20 px-4 text-center text-sm text-slate-500">링크 내용을 불러오지 못했어요.<br>잠시 후 다시 열어 보고, 계속 안 되면 선생님께 새 링크를 요청해 주세요.</div>';
+        document.getElementById('share-bottom-bar').remove();
+        document.getElementById('report-date').remove();
+        return;
+      }
+      if (isNote) document.querySelectorAll('template[data-report-only]').forEach(template => template.remove());
+      else insertReportSections();
+
+      const { student = {}, teacher = {} } = payload;
+      const isAdult = student.type === 'adult';
+      const name = student.name || '수강생';
+      const kindLabel = isNote ? '수업 노트' : '레슨 리포트';
+      const period = payload.from === payload.to ? formatKoreanDate(payload.to) : `${formatKoreanDate(payload.from)} ~ ${formatKoreanDate(payload.to)}`;
+      const subjects = [...new Set(lessons.map(n => n.subject).filter(Boolean))];
+
+      // 맨 위 요약
+      document.getElementById('report-subject').textContent = `${subjects.join(' · ') || '음악'} 레슨`;
+      document.getElementById('report-session-num').textContent = `수업 ${lessons.length}회`;
+      document.getElementById('report-title').textContent = `${name}${isAdult ? '님의' : ' 학생의'} ${kindLabel} 모아보기`;
+      document.getElementById('report-teacher-name').textContent = `${teacher.name || '담당'} 선생님`;
+      document.getElementById('report-date').textContent = `수업 ${lessons.length}회`;
+      const periodEl = document.createElement('p');
+      periodEl.className = 'text-xs font-bold text-white mt-1';
+      periodEl.textContent = period;
+      document.getElementById('report-title').after(periodEl);
+
+      // 한 수업용 카드(뱃지·곡·코멘트·영상)는 빼고 수업별 카드로 바꾼다
+      const cardOf = id => [...content.children].find(el => el.contains(document.getElementById(id)));
+      ['report-piece', 'report-feedback', 'report-iframe'].forEach(id => cardOf(id)?.remove());
+      const list = document.createElement('div');
+      list.className = 'space-y-3.5';
+      list.innerHTML = lessons.map(note => bundleLessonHtml(note, isNote, isAdult)).join('');
+      cardOf('report-badge').replaceWith(list);
+
+      if (!isNote) {
+        globalTeacher = teacher;
+        const total = student.totalPass || 8;
+        const used = student.usedPass || 0;
+        const remain = Math.max(0, total - used);
+        document.getElementById('report-pass-text').textContent = `${used}회 완료 / 총 ${total}회`;
+        document.getElementById('report-remain-pass').textContent = `${remain}회`;
+        document.getElementById('report-pass-bar').style.width = `${Math.min(100, Math.round((used / total) * 100))}%`;
+        const asOf = document.getElementById('report-attendance-badge');
+        asOf.className = 'text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full font-semibold border border-slate-200';
+        asOf.textContent = `${formatKoreanDate(payload.asOf)} 기준`;
+        renderTuitionCard(student, teacher, total, remain);
+      }
+      document.getElementById('install-description').textContent = `다음 ${kindLabel}도 편하게 열어 보세요`;
+
+      const title = `${name}${isAdult ? '님' : ' 학생'} ${kindLabel} 모아보기`;
+      const lines = [title, `${period} · 수업 ${lessons.length}회`];
+      lessons.forEach(note => lines.push([
+        `■ ${formatKoreanDate(note.date)} · ${note.sessionNum || 1}회차`,
+        ...[['곡', note.piece], ['테크닉', note.technique], ['칭찬 뱃지', note.badge], ['선생님 코멘트', note.feedback],
+          ['연습 과제', note.homework], ['수업 영상', note.youtubeUrl]].filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`)
+      ].join('\n')));
+      if (!isNote) lines.push('수강료 안내는 링크에서 확인');
+      mountExportActions(title, lines, `레슨요정_${name}_${payload.from || ''}_${payload.to || ''}_${lessons.length}회.png`, `수업 ${lessons.length}회`);
+    }
+
+    function bundleLessonHtml(note, isNote, isAdult) {
+      const box = (label, value, cls) => (value
+        ? `<div class="p-3 rounded-2xl border ${cls}"><div class="text-[11px] font-bold">${label}</div><p class="mt-0.5 text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words">${escapeHtml(value)}</p></div>`
+        : '');
+      const embedUrl = getYouTubeEmbedUrl(note.youtubeUrl);
+      const videoId = embedUrl ? embedUrl.match(/embed\/([^?]+)/)[1] : '';
+      const att = isNote ? null : getAttendanceBadgeInfo(note.attendanceStatus);
+      return `
+        <article class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-xs space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <h2 class="text-sm font-black text-slate-900">${escapeHtml(formatKoreanDate(note.date))} <span class="text-xs font-semibold text-slate-500">· ${escapeHtml(note.sessionNum || 1)}회차</span></h2>
+            ${att ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${att.cls}">${escapeHtml(att.label)}</span>` : ''}
+          </div>
+          ${note.badge ? `<div class="inline-block text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5">${escapeHtml(note.badge)}</div>` : ''}
+          ${box('🎵 배운 곡', note.piece, 'bg-slate-50 border-slate-100 text-slate-500')}
+          ${box('🎹 테크닉 / 연습곡', note.technique, 'bg-slate-50 border-slate-100 text-slate-500')}
+          ${box('💬 선생님 코멘트', note.feedback, 'bg-rose-50/50 border-rose-100 text-brand-600')}
+          ${box(isAdult || isNote ? '🎵 이렇게 연습해 보세요' : '🏠 가정 연습 가이드', note.homework, 'bg-indigo-50/60 border-indigo-100 text-indigo-900')}
+          ${isNote ? '' : box(isAdult ? '💌 선생님의 코칭 메시지' : '💌 어머님/아버님께 드리는 말씀', note.parentMsg, 'bg-amber-50/50 border-amber-100 text-amber-900')}
+          ${videoId ? `<a data-html2canvas-ignore href="https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}" target="_blank" rel="noopener" class="block rounded-xl border border-slate-200 bg-white py-3 text-center text-xs font-bold text-red-600">▶ 수업 영상 보기</a>` : ''}
+        </article>`;
+    }
+
     async function loadReport() {
       const noteId = getParam('id');
+      const isBundleId = !!noteId?.startsWith('b_');
       let embedded = getEmbeddedPayload();
       if (!embedded && noteId) {
-        if (noteId.startsWith('n_')) {
+        if (noteId.startsWith('n_') || isBundleId) {
           document.getElementById('report-content').hidden = true;
           document.getElementById('share-bottom-bar').hidden = true;
         }
         embedded = await fetchSharedReportFromSupabase(noteId);
+        // 선생님이 미리보기를 바로 열면 저장이 아직 안 끝났을 수 있어 잠깐 뒤 다시 받아 본다
+        for (let i = 0; isBundleId && !embedded && i < 2; i++) {
+          await new Promise(resolve => setTimeout(resolve, 1200));
+          embedded = await fetchSharedReportFromSupabase(noteId);
+        }
+      }
+      if (embedded?.kind === 'bundle' || isBundleId) {
+        document.getElementById('report-content').hidden = false;
+        document.getElementById('share-bottom-bar').hidden = false;
+        renderBundle(embedded?.kind === 'bundle' ? embedded : null);
+        return;
       }
       if (embedded?.kind === 'note' || noteId?.startsWith('n_')) {
         document.getElementById('report-content').hidden = false;
@@ -588,6 +692,11 @@
         }
       }
 
+      renderTuitionCard(student, teacher, total, remain);
+      if (embedded || note.id === noteId) addLessonExportActions(note, note.studentName || student.name || '수강생', isAdult, false);
+    }
+
+    function renderTuitionCard(student, teacher, total, remain) {
       // 다음 달 수강료 납부 카드 데이터 바인딩
       const billCard = document.getElementById('tuition-bill-card');
       // 선생님이 수강료를 입력하지 않았으면(0) 금액 줄을 숨긴다 — 임의 금액을 안내하지 않음
@@ -612,7 +721,6 @@
         billCard.classList.remove('border-amber-300');
         billCard.classList.add('border-slate-200', 'opacity-90');
       }
-      if (embedded || note.id === noteId) addLessonExportActions(note, note.studentName || student.name || '수강생', isAdult, false);
     }
 
     function renderLessonContent(note) {
@@ -640,10 +748,15 @@
       ];
       const lines = [title, dateAndSession, ...details.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`)];
       if (!isNote) lines.push('수강료 안내는 링크에서 확인');
-      const filename = `레슨요정_${name}_${note.date || ''}_${note.sessionNum || 1}회차.png`.replace(/[\\/:*?"<>|]/g, '_');
+      const filename = `레슨요정_${name}_${note.date || ''}_${note.sessionNum || 1}회차.png`;
+      mountExportActions(title, lines, filename, dateAndSession);
+    }
+
+    function mountExportActions(title, lines, rawFilename, dateLabel) {
+      const filename = rawFilename.replace(/[\\/:*?"<>|]/g, '_');
       const actions = document.getElementById('lesson-export-template').content.cloneNode(true);
       const saveButton = actions.querySelector('[data-save-image]');
-      saveButton.onclick = () => saveLessonImage(saveButton, filename, dateAndSession);
+      saveButton.onclick = () => saveLessonImage(saveButton, filename, dateLabel);
       actions.querySelector('[data-share-text]').onclick = () => shareLessonText(title, lines.join('\n\n'));
       document.getElementById('report-content').append(actions);
     }

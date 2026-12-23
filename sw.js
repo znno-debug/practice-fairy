@@ -1,11 +1,11 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v74.0.0 (재등록 안내 카톡 버튼을 카톡 카드로)
-const CACHE_NAME = 'fairy-cache-v74';
+// 레슨요정 (Lesson Fairy) Service Worker - v75.0.0 (여러 수업을 기간으로 묶어 보내기)
+const CACHE_NAME = 'fairy-cache-v75';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './share.html',
   './privacy.html',
-  './tailwind.css?v=14',
+  './tailwind.css?v=15',
   './manifest.json',
   './icon-512.png',
   './icons/icon-192.png',
