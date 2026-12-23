@@ -16,8 +16,8 @@
 | 배포 (GitHub Pages) | `https://lessonfairy.kr/` (2026-11-30부터, 옛 `https://znno-debug.github.io/practice-fairy/`는 자동 이동, HTTPS 강제) | `index.html` `buildShareReportUrl()`, `sendKakaoReportCard()` |
 | Supabase 프로젝트 | **서울** `https://hpuodvlkkbfvewzlswpo.supabase.co` (`lessonfairy`, `ap-northeast-2`, Free, 12-02 전환). 옛 뭄바이 `zpfcocrqvmrotuiwpkru`(`practice-fairy`)는 12-21 삭제 (Auth + PostgreSQL + JS SDK v2, 공개 키 `sb_publishable_`) | `index.html` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`), `share.html` |
 | Supabase 테이블 (7개 + 공유 2개) | `fairy_teacher_profile_v1`, `fairy_students_v1`, `fairy_lessons_v1`, `fairy_notes_v1`, `fairy_practice_v1`, `fairy_questions_v1`, `fairy_sessions_v1`, `fairy_shared_reports_v1`, `fairy_parent_links_v1` | `supabase_schema.sql`, `index.html:1950~` (LocalStorage 키와 같은 이름) |
-| 카카오 개발자센터 | 앱 ID `1659300`, JS SDK `2.7.2`, `KAKAO_JS_KEY`는 `index.html:1933` | `index.html:25`, `:1933` |
-| PWA | `sw.js` (현재 `fairy-cache-v68`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
+| 카카오 개발자센터 | 앱 ID `1659300`, JS SDK `2.7.2`, `KAKAO_JS_KEY`는 `index.html:2540` 부근 | `index.html` |
+| PWA | `sw.js` (현재 `fairy-cache-v76`), `manifest.json`, `icons/`, 루트 `icon-512.png` | |
 | 로컬 테스트 서버 | `python3 server.py` → `http://localhost:8080` (같은 Wi-Fi 기기용 IP 자동 표시) | `server.py` |
 | 기술 스택 | HTML5 + Vanilla JS + Tailwind CSS(v3.4.19, 미리 만든 `tailwind.css`) + Supabase + Web Audio API(체크 효과음만) + Service Worker + LocalStorage | |
 
@@ -25,12 +25,12 @@
 
 | 파일 | 역할 | 비고 |
 | :--- | :--- | :--- |
-| `index.html` (~7,100줄) | 메인 앱: 수업 캘린더, 레슨 노트, 수강생 관리, 분석(12-02), 마이 연습실(숨김), Auth 화면(`#auth-overlay`), PWA 설치 UI | 모든 로직이 이 파일 하나에 들어 있음 |
+| `index.html` (~9,900줄) | 메인 앱: 수업 캘린더, 레슨 노트, 수강생 관리, 분석(12-02), 마이 연습실(숨김), Auth 화면(`#auth-overlay`), PWA 설치 UI | 모든 로직이 이 파일 하나에 들어 있음 |
 | `share.html` | 학부모/성인 수강생용 1:1 리포트(`?id=`) 및 학생별 고정 실시간 현황(`?p=`). 로그인 없이 전용 RPC로 열람 | `?p=<token>`은 `get_parent_student_status` RPC 실시간 조회, `?id=`는 `get_shared_report` RPC 조회 |
 | `privacy.html` | 개인정보처리방침 및 서비스 이용약관 페이지 | 로그인 화면(`#auth-overlay`) 및 선생님 프로필 모달에서 연결 (스토어 심사 필수) |
 | `sw.js` | 서비스 워커. HTML은 네트워크 우선, `/icons/`는 캐시 우선 | **HTML 수정 시 버전 +1 필수** |
 | `manifest.json` | PWA 매니페스트 (상대 경로) | |
-| `tailwind.css` + `tailwind.config.js` + `tailwind.input.css` + `package.json` | 화면 스타일. HTML 3개가 `tailwind.css?v=12`를 읽음(예전 CDN 대체, 12-01) | **HTML에서 클래스를 바꾸면 `npm run build:css`로 다시 만들기**(처음 한 번 `npm install`, `node_modules/`는 커밋 안 함) |
+| `tailwind.css` + `tailwind.config.js` + `tailwind.input.css` + `package.json` | 화면 스타일. HTML 3개가 `tailwind.css?v=15`를 읽음(예전 CDN 대체, 12-01) | **HTML에서 클래스를 바꾸면 `npm run build:css`로 다시 만들기**(처음 한 번 `npm install`, `node_modules/`는 커밋 안 함) |
 | `supabase_schema.sql` | 7개 테이블 + RLS 정책 SQL | **핵심 자산, 삭제 금지**. ⚠️ 4장 참고 |
 | `build_icons.py` + `icons/` | PWA·파비콘 아이콘 생성 스크립트와 결과물. 12-03 새 디자인 '날개 요정'(`python3 build_icons.py`로 전부 다시 만듦). `icon-square.svg`(모서리 없는 원본)·`icon-1024-appstore.png`(앱스토어 제출용, 투명 없음) 추가. 시안 3개는 `docs/assets/icon_drafts/` | **핵심 자산, 삭제 금지** |
 | `icon-512.png` (루트) | 예전 카카오 카드 썸네일 (지금은 미사용, 예전 카드 표시용으로 보관) | 512×512 |
@@ -50,6 +50,7 @@
 | `docs/research/solo_dev_playbook.md` | 부기(litt.ly/boogios) 가이드 4개 요약 + 앱 출시 실무 조사(애플 4.2·4.8·5.1.1, 구글 테스터 12명·14일, ASO, 스크린샷, 리뷰 요청, 구독·사업자, 분석 도구, 커뮤니티) | 12-03 조사. [불확실] 표시는 쓰기 전 재확인 |
 | `docs/stats/stats.sh` | **이용 통계 보기**(PRD 7장 성공 기준 ①~⑥): 가입 수, 내 수강생 등록 비율, 주별 앱 연 선생님·주 3일+ 출결, 수강료 안내 사용, 링크 열람, 기능별 횟수. 운영 DB 읽기만. 키체인 비밀번호는 백업 스크립트와 공유 | `DAYS=7`, `STATS_EXCLUDE="이메일,…"`(운영자·테스트 계정 빼기) |
 | `capacitor.config.json` + `ios/` + `android/` + `assets/` + `scripts/build_app_web.mjs` | **앱(Capacitor 9) 포장**: 앱 ID `kr.lessonfairy.app`, 화면 파일을 `www/`(git 제외)에 모아 앱 안에 담음. `npm run build:app`으로 반영, `npm run open:ios`/`open:android` | 방법·확인 기록 `docs/app_build.md`. 화면을 고치면 웹 배포와 별개로 앱도 다시 빌드 |
+| `HANDOFF.md` | 다음 세션용 인수인계(2026-12-23): 현재 상태·미확인 항목·남은 일·주의점 | 세션을 넘길 때 갱신. 기준은 이 문서(`CONTEXT.md`) |
 | `docs/handover_notes.md` | 예전 인수인계 문서 (설문 원본 수치·셀링 포인트·결정 이력) | 보관용. 현재 상태는 이 문서(`CONTEXT.md`)가 기준이며, 이 파일은 갱신하지 않음 |
 
 ## 3. 핵심 결정 사항 (요약)
@@ -71,7 +72,7 @@
 1. **`supabase_schema.sql` 최신화 완료 (2026-11-23)**: 1~7번 테이블 `user_id UUID` 컬럼 및 `auth.uid() = user_id` RLS 정책, 8번 테이블(`fairy_shared_reports_v1`) 비로그인 학부모 열람(`SELECT`) + 작성자 쓰기 RLS 정책을 반영했습니다. Supabase SQL Editor에서 최신 SQL을 한 번 실행해 운영 DB와 맞춰 주세요.
 2. **Kakao 공유 일원화는 코드상으로 끝난 상태입니다.** `Kakao.Share.sendDefault` 호출은 `sendKakaoReportCard()` 안 한 곳뿐이고, onclick 호출부는 두 곳(`index.html:1877` 공유 모달, `:3865` 노트 카드 하단)이며 둘 다 이 함수를 씁니다. 남은 것은 **실기기 검증**입니다.
 3. 카카오 피드 카드는 `imageWidth: 800, imageHeight: 400`으로 선언했지만 실제 `icon-512.png`는 512×512입니다. 카드에서 이미지가 잘리거나 늘어나 보이면 800×400 썸네일을 따로 만드는 것을 검토하세요.
-4. 수강료 골든타임 공유(`executeShareKakaoTuition`)는 Kakao SDK가 아니라 `navigator.share`(텍스트 공유)를 씁니다. 의도된 방식이며 통합 대상이 아닙니다.
+4. **(옛 정보, v74에서 바뀜: 웹은 이제 카톡 카드로 보냄)** 수강료 골든타임 공유(`executeShareKakaoTuition`)는 Kakao SDK가 아니라 `navigator.share`(텍스트 공유)를 씁니다. 의도된 방식이며 통합 대상이 아닙니다.
 5. `docs/handover_notes.md`에 적힌 내용 중 예전 정보: 캐시 버전(v3/v9 → 실제 v15), 작업 폴더 경로(`클로드작업/practice-fairy` → 실제 `test_1104`), 다음 할 일 중 "호스팅 배포"(이미 GitHub Pages로 완료).
 6. **공유 리포트 전체 조회 문제 — 해결 완료 (2026-11-27)**: `fairy_shared_reports_v1` 읽기 정책이 `USING (true)`라 anon 키로 모든 리포트(학생 이름·노트·입금 계좌)를 목록 조회할 수 있었음(3건 조회 확인). 조치: anon 직접 조회 차단 + id가 정확히 일치하는 1건만 주는 `get_shared_report(p_id)` RPC(운영 DB 실행 완료, `docs/sql/2026-11-27_shared_report_lockdown.sql`), `share.html`은 RPC로만 조회, 새 링크 id는 `r_` + SHA-256(선생님 계정 전체 ID + 노트 id) 32자리(`toShareReportId`). 검증: anon 목록 조회 → `401 permission denied`, 기존 링크 2건 RPC로 열림, 없는 id는 `null`. 남은 참고: 예전 형식 링크 3건(`3752f7d5_n1`, `3752f7d5_n2`, `8dc4777d_n1`, 모두 테스트 데이터)은 앞 8자리를 아는 사람이 번호를 바꿔 볼 수 있는 형식이라, 정식 출시 전 지우는 것을 권장. → **12-01 삭제 완료**(사용자 승인, 백업 `2026-12-01_1953` 후 `docs/sql/2026-12-01_delete_legacy_report_links.sql` 실행, 3줄 삭제·남은 리포트는 새 형식 1건).
 
