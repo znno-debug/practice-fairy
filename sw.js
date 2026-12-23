@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v76.0.0 (노트 저장 때 이중 차감 수정, 리포트 출결을 캘린더와 같게)
-const CACHE_NAME = 'fairy-cache-v76';
+// 레슨요정 (Lesson Fairy) Service Worker - v77.0.0 (레슨노트·수강생·캘린더가 기호가 든 글도 그대로 보여 주게)
+const CACHE_NAME = 'fairy-cache-v77';
 const STATIC_ASSETS = [
   './',
   './index.html',

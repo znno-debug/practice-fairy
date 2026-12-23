@@ -6144,13 +6144,13 @@
           <div class="p-3 bg-white rounded-xl border border-rose-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div class="flex items-center space-x-2.5">
               <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-black text-xs shrink-0">
-                ${student.name.slice(0, 1)}
+                ${anEsc(student.name.slice(0, 1))}
               </div>
               <div>
                 <div class="flex items-center space-x-2">
-                  <span class="font-bold text-xs text-slate-900">${student.name}</span>
+                  <span class="font-bold text-xs text-slate-900">${anEsc(student.name)}</span>
                   <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 whitespace-nowrap">${anEsc(subjectShort(student.subject))}</span>
-                  <span class="text-[11px] text-rose-600 font-semibold bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200">결석일: ${l.date} (${l.time || '시간미정'})</span>
+                  <span class="text-[11px] text-rose-600 font-semibold bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200">결석일: ${anEsc(l.date)} (${anEsc(l.time || '시간미정')})</span>
                 </div>
                 <div class="text-[11px] text-slate-500 mt-0.5">
                   원래 수업 펑크 ➔ 보강 미완료 (현재 잔여 ${remain}회)
@@ -6556,9 +6556,9 @@
               <div class="inline-flex md:block items-center gap-1.5 px-2 py-1 md:p-1.5 rounded-lg border text-xs md:text-[11px] ${chipBg} leading-tight md:mb-1 shadow-2xs">
                 <div class="font-bold flex items-center space-x-1 md:truncate">
                   <span class="w-1.5 h-1.5 rounded-full ${dotColor} shrink-0"></span>
-                  <span class="whitespace-nowrap md:truncate">${student.name}</span>
+                  <span class="whitespace-nowrap md:truncate">${anEsc(student.name)}</span>
                 </div>
-                <div class="text-[11px] md:text-[10px] opacity-80 md:mt-0.5 whitespace-nowrap">${l.time || ''}</div>
+                <div class="text-[11px] md:text-[10px] opacity-80 md:mt-0.5 whitespace-nowrap">${anEsc(l.time)}</div>
               </div>
             `;
           }).join('');
@@ -6629,7 +6629,7 @@
         else if (l.status === '순연' || l.status === '스킵') statusBadge = '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-300 whitespace-nowrap shrink-0">순연 (사전 연기)</span>';
         else if (l.status && l.status.startsWith('기타')) {
           const detail = l.status.replace(/^기타(:|\s)?/, '').trim() || '직접입력';
-          statusBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap shrink-0 max-w-[140px] truncate" title="${l.status}">기타: ${detail}</span>`;
+          statusBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap shrink-0 max-w-[140px] truncate" title="${anEsc(l.status)}">기타: ${anEsc(detail)}</span>`;
         }
 
         const isEtc = l.status && l.status.startsWith('기타');
@@ -6638,16 +6638,16 @@
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center space-x-2.5 min-w-0">
               <div class="w-9 h-9 rounded-full bg-brand-50 border border-brand-100 text-brand-600 flex items-center justify-center font-bold text-xs shrink-0">
-                ${student.name.slice(0, 1)}
+                ${anEsc(student.name.slice(0, 1))}
               </div>
               <div class="min-w-0">
                 <div class="flex items-center flex-wrap gap-1.5">
-                  <span class="font-bold text-sm text-slate-900 whitespace-nowrap">${student.name}</span>
+                  <span class="font-bold text-sm text-slate-900 whitespace-nowrap">${anEsc(student.name)}</span>
                   <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 whitespace-nowrap">${anEsc(subjectShort(student.subject))}</span>
                 </div>
                 <div class="text-xs text-slate-500 mt-1 flex items-center flex-wrap gap-x-1.5 gap-y-0.5">
-                  <span class="whitespace-nowrap">⏰ ${l.time}</span>
-                  <span class="whitespace-nowrap"><span aria-hidden="true" class="text-slate-300 mr-1.5">•</span>${l.type}</span>
+                  <span class="whitespace-nowrap">⏰ ${anEsc(l.time)}</span>
+                  <span class="whitespace-nowrap"><span aria-hidden="true" class="text-slate-300 mr-1.5">•</span>${anEsc(l.type)}</span>
                   <span class="text-[11px] text-brand-600 font-semibold whitespace-nowrap"><span aria-hidden="true" class="text-slate-300 font-normal mr-1.5">•</span>${student.usedPass || 0}회 완료 / ${student.totalPass}회</span>
                 </div>
               </div>
@@ -6764,8 +6764,8 @@
       const descEl = document.getElementById('custom-att-target-desc');
       if (descEl) {
         descEl.innerHTML = isAdult
-          ? `<span id="custom-att-student-name" class="font-bold text-slate-800">${name}</span> 님의 출결 사유:`
-          : `<span id="custom-att-student-name" class="font-bold text-slate-800">${name}</span> 학생의 출결 사유:`;
+          ? `<span id="custom-att-student-name" class="font-bold text-slate-800">${anEsc(name)}</span> 님의 출결 사유:`
+          : `<span id="custom-att-student-name" class="font-bold text-slate-800">${anEsc(name)}</span> 학생의 출결 사유:`;
       }
 
       // 빠른 선택 칩 동적 주입
@@ -6812,7 +6812,7 @@
 
       // 필터 옵션 채우기
       filterSelect.innerHTML = '<option value="all">전체 수강생 보기</option>' +
-        students.map(s => `<option value="${s.id}" ${filterValue === s.id ? 'selected' : ''}>${s.name} (${s.subject})</option>`).join('');
+        students.map(s => `<option value="${s.id}" ${filterValue === s.id ? 'selected' : ''}>${anEsc(s.name)} (${anEsc(s.subject)})</option>`).join('');
 
       let filteredNotes = notes;
       if (filterValue !== 'all') {
@@ -6844,39 +6844,39 @@
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <h3 class="font-bold text-slate-900 text-base">${note.studentName}</h3>
-                  <span class="text-xs px-2 py-0.5 rounded-full bg-brand-50 text-brand-600 font-semibold">${note.subject}</span>
+                  <h3 class="font-bold text-slate-900 text-base">${anEsc(note.studentName)}</h3>
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-brand-50 text-brand-600 font-semibold">${anEsc(note.subject)}</span>
                   ${isAdult ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 font-semibold border border-purple-200">성인반</span>' : ''}
                 </div>
-                <p class="text-xs text-slate-500 mt-0.5">${note.date} • ${note.sessionNum}회차 수업</p>
+                <p class="text-xs text-slate-500 mt-0.5">${anEsc(note.date)} • ${anEsc(note.sessionNum)}회차 수업</p>
               </div>
-              <span class="shrink-0 max-w-[48%] text-xs px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-medium text-right">${note.badge}</span>
+              <span class="shrink-0 max-w-[48%] text-xs px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-medium text-right">${anEsc(note.badge)}</span>
             </div>
 
             <!-- 진도 내용 -->
             <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1.5">
               <div>
                 <span class="font-bold text-slate-700">🎵 레슨곡:</span>
-                <span class="text-slate-800 ml-1 font-medium">${note.piece}</span>
+                <span class="text-slate-800 ml-1 font-medium">${anEsc(note.piece)}</span>
               </div>
               ${note.technique ? `
               <div>
                 <span class="font-bold text-slate-700">🎹 테크닉:</span>
-                <span class="text-slate-800 ml-1 font-medium">${note.technique}</span>
+                <span class="text-slate-800 ml-1 font-medium">${anEsc(note.technique)}</span>
               </div>` : ''}
             </div>
 
             <!-- 선생님 피드백 요약 -->
             <div class="mt-3">
               <div class="text-xs font-bold text-slate-700 mb-1">선생님 코멘트</div>
-              <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed bg-white">${note.feedback}</p>
+              <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed bg-white">${anEsc(note.feedback)}</p>
             </div>
 
             <!-- 과제 -->
             ${note.homework ? `
             <div class="mt-2.5 text-xs text-indigo-700 bg-indigo-50/70 p-2 rounded-lg border border-indigo-100 flex items-start space-x-1.5">
               <span class="font-bold shrink-0 whitespace-nowrap">${isAdult ? '루틴:' : '연습:'}</span>
-              <span class="line-clamp-1">${note.homework}</span>
+              <span class="line-clamp-1">${anEsc(note.homework)}</span>
             </div>` : ''}
           </div>
 
@@ -6990,18 +6990,18 @@
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center space-x-3 min-w-0">
               <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-500 to-rose-400 text-white font-bold flex items-center justify-center text-sm shadow-sm shadow-brand-500/20">
-                ${s.name.slice(0, 1)}
+                ${anEsc(s.name.slice(0, 1))}
               </div>
               <div>
                 <div class="flex items-center space-x-1.5 flex-wrap gap-y-1">
-                  <h3 class="font-bold text-slate-900 text-base">${s.name}</h3>
+                  <h3 class="font-bold text-slate-900 text-base">${anEsc(s.name)}</h3>
                   ${isSampleStudent(s) ? '<span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold">예시</span>' : ''}
-                  <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium">${s.subject}</span>
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium">${anEsc(s.subject)}</span>
                   ${isAdult
             ? '<span class="text-[11px] px-2 py-0.5 rounded-md bg-purple-100 text-purple-700 font-bold">🧑‍💼 성인반</span>'
             : '<span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-100 text-sky-700 font-bold">🧒 학생</span>'}
                 </div>
-                <p class="text-xs text-slate-500 mt-0.5 break-words">${[s.grade, s.schedule].filter(Boolean).join(' • ') || '학년·요일 미입력'}</p>
+                <p class="text-xs text-slate-500 mt-0.5 break-words">${anEsc([s.grade, s.schedule].filter(Boolean).join(' • ') || '학년·요일 미입력')}</p>
               </div>
             </div>
             ${isExpiring ? '<span class="shrink-0 whitespace-nowrap text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 animate-pulse">수강료 안내 필요</span>' : '<span class="text-[11px] font-semibold text-slate-400">정상 진행 중</span>'}
@@ -7026,11 +7026,11 @@
             </div>
             <div class="flex justify-between items-center">
               <span class="font-semibold text-slate-700">🎵 연습곡:</span>
-              <span class="text-slate-800 truncate max-w-[170px]">${s.currentPiece || '등록 필요'}</span>
+              <span class="text-slate-800 truncate max-w-[170px]">${anEsc(s.currentPiece || '등록 필요')}</span>
             </div>
             <div class="flex justify-between items-center">
               <span class="font-semibold text-slate-700">${isAdult ? '📞 수강생:' : '📞 학부모:'}</span>
-              <span class="text-slate-600 font-mono">${s.phone || '-'}</span>
+              <span class="text-slate-600 font-mono">${anEsc(s.phone || '-')}</span>
             </div>
           </div>
 
@@ -7070,8 +7070,8 @@
               <span>+ 수강권 충전 (4/8/12회)</span>
             </button>
             <div class="flex items-center gap-3">
-              <button onclick="openEditStudentModal('${s.id}')" class="font-semibold text-slate-500 hover:text-slate-900" aria-label="${s.name} 수강생 정보 수정">수정</button>
-              <button onclick="deleteStudent('${s.id}')" class="font-semibold text-slate-500 hover:text-rose-600" aria-label="${s.name} 수강생 삭제">삭제</button>
+              <button onclick="openEditStudentModal('${s.id}')" class="font-semibold text-slate-500 hover:text-slate-900" aria-label="${anEsc(s.name)} 수강생 정보 수정">수정</button>
+              <button onclick="deleteStudent('${s.id}')" class="font-semibold text-slate-500 hover:text-rose-600" aria-label="${anEsc(s.name)} 수강생 삭제">삭제</button>
               <button onclick="openNoteForStudent('${s.id}')" class="font-bold text-slate-700 hover:text-slate-900">
                 ${isAdult ? '새 리포트 쓰기 →' : '새 노트 쓰기 →'}
               </button>
@@ -7273,7 +7273,7 @@
       noteFormLessonId = '';
       const students = getStudents();
       const select = document.getElementById('form-note-student');
-      select.innerHTML = students.map(s => `<option value="${s.id}">${s.name} (${s.subject}) - 잔여 ${s.totalPass - s.usedPass}회</option>`).join('');
+      select.innerHTML = students.map(s => `<option value="${s.id}">${anEsc(s.name)} (${anEsc(s.subject)}) - 잔여 ${s.totalPass - s.usedPass}회</option>`).join('');
       document.getElementById('form-note-date').value = selectedDateStr || todayStr;
       handleNoteStudentChange();
       openModal('modal-new-note');
@@ -7335,7 +7335,7 @@
     function openScheduleModal() {
       const students = getStudents();
       const select = document.getElementById('form-sched-student');
-      select.innerHTML = students.map(s => `<option value="${s.id}">${s.name} (${s.subject})</option>`).join('');
+      select.innerHTML = students.map(s => `<option value="${s.id}">${anEsc(s.name)} (${anEsc(s.subject)})</option>`).join('');
       document.getElementById('form-sched-date').value = selectedDateStr;
       openModal('modal-schedule');
     }
