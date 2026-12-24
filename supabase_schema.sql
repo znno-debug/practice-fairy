@@ -76,10 +76,12 @@ CREATE TABLE IF NOT EXISTS public.fairy_notes_v1 (
   homework TEXT,
   "parentMsg" TEXT,
   "youtubeUrl" TEXT,
+  "privateMemo" TEXT, -- 2026-12-24 선생님만 보는 메모. 공유 payload·get_parent_student_status에 넣지 말 것
   "createdAt" TEXT,
   updated_at TIMESTAMPTZ DEFAULT now()
 );
 ALTER TABLE public.fairy_notes_v1 ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE public.fairy_notes_v1 ADD COLUMN IF NOT EXISTS "privateMemo" TEXT;
 
 -- 5. 수강생별 연습 체크리스트 (fairy_practice_v1)
 CREATE TABLE IF NOT EXISTS public.fairy_practice_v1 (

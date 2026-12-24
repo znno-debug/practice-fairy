@@ -5,7 +5,7 @@
 
 ## 1. 지금 상태
 
-- 실사이트 `https://lessonfairy.kr/`는 `main`과 같은 v78(`fairy-cache-v78`)이다. 배포를 기다리는 코드는 없다. 노트 저장·수정·삭제와 카톡 전송은 12-24 실사이트에서 확인함. **남은 확인**: 휴대폰 실기기, 쓰는 기기마다 앱을 닫았다 다시 열기. 앱 파일(`www/`)은 아직 v73. (`CONTEXT.md` 12-24 이력)
+- 실사이트 `https://lessonfairy.kr/`는 `main`과 같은 v78(`fairy-cache-v78`)이다. **배포를 기다리는 코드**: v79 나만 보는 메모(브랜치 `feat/private-memo`). DB 백업과 `docs/sql/2026-12-24_private_memo.sql` 실행은 12-24에 끝남, 배포만 남음(`CONTEXT.md` 5장 ⑰). 노트 저장·수정·삭제와 카톡 전송은 12-24 실사이트에서 확인함. **남은 확인**: 휴대폰 실기기, 쓰는 기기마다 앱을 닫았다 다시 열기. 앱 파일(`www/`)은 아직 v73. (`CONTEXT.md` 12-24 이력)
 - 앱(Capacitor)용 화면 파일 `www/`는 12-11 빌드(v73 기능까지)다. **v74~v77은 앱에 아직 없다.** 앱을 확인하기 전에 `npm run build:app`이 필요하다.
 - 마지막 DB 백업은 12-21이다. 주 1회 권장이라 다음은 12-28쯤(`bash docs/backup/backup_db.sh`).
 

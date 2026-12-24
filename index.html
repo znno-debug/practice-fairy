@@ -1579,6 +1579,17 @@
             class="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
         </div>
 
+        <!-- 선생님만 보는 메모: 공유 데이터(buildReportSnapshot·buildNoteSnapshot)와 학부모 조회 RPC에 절대 넣지 않는다 -->
+        <div class="p-3.5 rounded-xl bg-slate-100 border-2 border-dashed border-slate-300 space-y-1.5">
+          <div class="flex items-end justify-between gap-2">
+            <label class="text-xs font-bold text-slate-800" for="form-note-private-memo">🔒 나만 보는 메모</label>
+            <span data-count-for="form-note-private-memo" class="shrink-0 text-[11px] text-slate-500"></span>
+          </div>
+          <p id="note-private-memo-hint" class="text-[11px] text-slate-600 leading-snug">학부모·수강생 화면과 링크, 카톡에는 나가지 않아요. 건강 같은 민감한 정보는 적지 않는 걸 권해요.</p>
+          <textarea id="form-note-private-memo" rows="2" maxlength="1000" data-recommend="500" aria-describedby="note-private-memo-hint" placeholder="예: 다음 시간에 손목 자세 다시 확인하기"
+            class="w-full text-xs border border-slate-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+        </div>
+
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
           <button type="button" onclick="closeModal('modal-new-note')"
             class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">취소</button>
@@ -1788,6 +1799,7 @@
               <button type="button" onclick="exportDataToCsv('notes')"
                 class="min-h-[44px] px-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-[11px] font-bold text-slate-700 transition">레슨 노트</button>
             </div>
+            <p class="text-[11px] text-slate-500 leading-snug">나만 보는 메모는 엑셀 파일에 넣지 않아요. 위의 백업 파일에는 들어가니 다른 사람에게 보내지 마세요.</p>
           </div>
         </div>
 
@@ -4748,7 +4760,7 @@
       [STORAGE_KEY_TEACHER]: ['id', 'user_id', 'name', 'subject', 'phone', 'bio', 'bankName', 'accountNumber', 'accountHolder', 'accounts', 'avatarUrl', 'updated_at'],
       [STORAGE_KEY_STUDENTS]: ['id', 'user_id', 'type', 'name', 'subject', 'grade', 'totalPass', 'usedPass', 'fee', 'phone', 'schedule', 'currentPiece', 'updated_at'],
       [STORAGE_KEY_LESSONS]: ['id', 'user_id', 'studentId', 'date', 'time', 'type', 'status', 'sessionNum', 'makeupResolved', 'updated_at'],
-      [STORAGE_KEY_NOTES]: ['id', 'user_id', 'lessonId', 'studentId', 'studentName', 'subject', 'date', 'sessionNum', 'totalPass', 'piece', 'technique', 'badge', 'feedback', 'homework', 'parentMsg', 'youtubeUrl', 'createdAt', 'updated_at'],
+      [STORAGE_KEY_NOTES]: ['id', 'user_id', 'lessonId', 'studentId', 'studentName', 'subject', 'date', 'sessionNum', 'totalPass', 'piece', 'technique', 'badge', 'feedback', 'homework', 'parentMsg', 'youtubeUrl', 'privateMemo', 'createdAt', 'updated_at'],
       [STORAGE_KEY_QUESTIONS]: ['id', 'user_id', 'studentId', 'text', 'category', 'date', 'answered', 'updated_at']
     };
 
@@ -5050,9 +5062,16 @@
       const common = { user_id: uid, updated_at: new Date().toISOString() };
       if (key !== STORAGE_KEY_TEACHER) {
         const column = SYNC_MAP_COLUMN[key];
-        await cloudCall(supabaseClient.from(key).upsert(dedupeRowsByKey(entries.map(([id, value]) => (column
+        const rows = dedupeRowsByKey(entries.map(([id, value]) => (column
           ? { studentId: toCloudId(id), [column]: Array.isArray(value) ? value : [], ...common }
-          : pickTableColumns(key, { ...value, id: toCloudId(id), ...common }))), syncIdField(key))));
+          : pickTableColumns(key, { ...value, id: toCloudId(id), ...common }))), syncIdField(key));
+        // 칸 구성이 다른 줄을 한 번에 올리면 빠진 칸이 빈 값으로 덮인다(예: 메모 칸을 아직 못 받은 노트). 같은 구성끼리 묶어 올린다.
+        const groups = new Map();
+        rows.forEach(row => {
+          const shape = Object.keys(row).join();
+          groups.set(shape, [...(groups.get(shape) || []), row]);
+        });
+        for (const group of groups.values()) await cloudCall(supabaseClient.from(key).upsert(group));
         return;
       }
       const row = pickTableColumns(key, { ...stripLegacyDemoProfile(entries[0][1]), id: uid, ...common });
@@ -5764,7 +5783,7 @@
               l.status === '결석' ? (l.makeupResolved ? '완료' : '대기') : ''];
           });
         } else {
-          label = '레슨노트';
+          label = '레슨노트'; // 나만 보는 메모(privateMemo)는 넣지 않는다: 이 파일은 다른 사람에게 보낼 수 있음
           header = ['날짜', '수강생', '과목', '회차', '총 회차', '연습곡', '테크닉', '칭찬 뱃지', '선생님 코멘트', '연습 과제', '학부모 인사말', '영상 링크'];
           rows = [...getNotes()].sort((a, b) => String(a.date).localeCompare(String(b.date))).map(n => [
             n.date, n.studentName || (byId[n.studentId] || {}).name || '', n.subject, n.sessionNum, n.totalPass, n.piece, n.technique,
@@ -7103,7 +7122,10 @@
         box('💬 선생님 코멘트', note.feedback),
         box(isAdult ? '📝 연습 가이드 / 루틴' : '📝 연습 과제', note.homework),
         box(isAdult ? '💌 코칭 한마디' : '💌 학부모님께 드리는 인사말', note.parentMsg),
-        box('▶ 영상 링크', note.youtubeUrl)
+        box('▶ 영상 링크', note.youtubeUrl),
+        note.privateMemo
+          ? `<div class="p-3 rounded-xl bg-slate-100 border-2 border-dashed border-slate-300"><div class="text-[11px] font-bold text-slate-700">🔒 나만 보는 메모 · 공유되지 않아요</div><p class="mt-1 text-sm text-slate-800 leading-relaxed whitespace-pre-line break-words">${anEsc(note.privateMemo)}</p></div>`
+          : ''
       ].join('');
       openModal('modal-note-detail');
       document.getElementById('modal-note-detail').scrollTop = 0;
@@ -7527,7 +7549,7 @@
 
     let editingNoteId = null;      // 수정 중인 노트 id (새로 쓰면 null)
     let newNoteDraft = null;       // 새 노트를 쓰다가 다른 노트를 수정하러 갔을 때 쓰던 글
-    const NOTE_TEXT_FIELDS = ['piece', 'technique', 'feedback', 'homework', 'youtube', 'parent-msg'];
+    const NOTE_TEXT_FIELDS = ['piece', 'technique', 'feedback', 'homework', 'youtube', 'parent-msg', 'private-memo'];
     const noteField = name => document.getElementById(`form-note-${name}`);
 
     // 글자 수 표시 + 내용에 맞춰 칸 높이 늘리기
@@ -7569,12 +7591,12 @@
       const values = Object.fromEntries(NOTE_TEXT_FIELDS.map(name => [name, noteField(name).value.trim()]));
       return {
         piece: values.piece, technique: values.technique, feedback: values.feedback, homework: values.homework,
-        parentMsg: values['parent-msg'], youtubeUrl: values.youtube,
+        parentMsg: values['parent-msg'], youtubeUrl: values.youtube, privateMemo: values['private-memo'],
         badge: badgeChoice === '__custom' ? noteField('badge-custom').value.trim() : badgeChoice
       };
     }
     function fillNoteText(data) {
-      const values = { ...data, 'parent-msg': data.parentMsg, youtube: data.youtubeUrl };
+      const values = { ...data, 'parent-msg': data.parentMsg, youtube: data.youtubeUrl, 'private-memo': data.privateMemo };
       NOTE_TEXT_FIELDS.forEach(name => {
         const el = noteField(name);
         const limit = Number(el.dataset.limit || (el.dataset.limit = el.maxLength));
@@ -7629,7 +7651,11 @@
         return;
       }
       const oldHomework = note.homework;
-      Object.assign(note, readNoteText());
+      const text = readNoteText();
+      if (!text.privateMemo && !note.privateMemo) delete text.privateMemo; // 메모를 안 건드렸으면 그대로 둔다
+      const sharedChanged = Object.keys(text).some(k => k !== 'privateMemo' && text[k] !== (note[k] || ''))
+        || (!!noteField('subject').value && noteField('subject').value !== note.subject);
+      Object.assign(note, text);
       if (noteField('subject').value) note.subject = noteField('subject').value;
 
       // 이 노트가 그 수강생의 가장 최근 노트면 '현재 연습곡'과 연습실의 선생님 과제도 맞춘다
@@ -7658,7 +7684,8 @@
       rerenderAllViews();
       showToast('노트를 수정했어요. 출결과 횟수는 그대로예요.');
       appHaptic('success');
-      if (!(await refreshSentNoteLinks(note.id))) {
+      // 나만 보는 메모만 고쳤으면 보낸 링크는 건드리지 않는다
+      if (sharedChanged && !(await refreshSentNoteLinks(note.id))) {
         showToast('노트는 고쳤지만 이미 보낸 링크에는 반영하지 못했어요. 연결을 확인하고 다시 공유해 주세요.');
       }
     }
@@ -7884,7 +7911,7 @@
       const studentId = document.getElementById('form-note-student').value;
       const student = students.find(s => s.id === studentId);
       const date = document.getElementById('form-note-date').value;
-      const { piece, technique, feedback, homework, parentMsg, youtubeUrl, badge } = readNoteText();
+      const { piece, technique, feedback, homework, parentMsg, youtubeUrl, badge, privateMemo } = readNoteText();
 
       // 그날 수업에 노트를 연결한다. 이미 출결을 표시한 수업이면 횟수는 그대로, '예정'이거나 수업이 없으면 1회 차감
       const stamp = Date.now();
@@ -7923,6 +7950,7 @@
         homework,
         parentMsg,
         youtubeUrl,
+        privateMemo,
         createdAt: getKoreaNowStamp()
       };
 
