@@ -105,7 +105,7 @@
     }
   </style>
   <!-- Tailwind CSS: 미리 만든 파일 (원본 tailwind.input.css + tailwind.config.js → npm run build:css). 직접 만든 <style>보다 뒤에 둬서 예전 CDN과 같은 우선순위 -->
-  <link rel="stylesheet" href="tailwind.css?v=15">
+  <link rel="stylesheet" href="tailwind.css?v=16">
 </head>
 
 <body class="bg-slate-50 text-slate-900 min-h-screen pb-32 md:pb-12">
@@ -1411,8 +1411,8 @@
       <div
         class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-brand-50 to-white">
         <div>
-          <h3 class="font-bold text-slate-900 text-lg">🎵 음악 레슨 노트 작성</h3>
-          <p class="text-xs text-slate-500">진도와 피드백을 기록하고 1:1 맞춤 레슨 리포트를 발행합니다.</p>
+          <h3 id="note-form-title" class="font-bold text-slate-900 text-lg">🎵 음악 레슨 노트 작성</h3>
+          <p id="note-form-desc" class="text-xs text-slate-500">진도와 피드백을 기록하고 1:1 맞춤 레슨 리포트를 발행합니다.</p>
         </div>
         <button onclick="closeModal('modal-new-note')" class="text-slate-400 hover:text-slate-600 p-1">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1438,6 +1438,8 @@
               class="h-[42px] block w-full min-w-0 max-w-full appearance-none text-left text-sm border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
           </div>
         </div>
+
+        <p id="note-form-edit-hint" class="hidden text-xs text-slate-500 leading-relaxed">수강생과 날짜는 수업 횟수와 이어져 있어 바꿀 수 없어요. 고쳐도 출결과 횟수는 그대로예요.</p>
 
         <!-- 과목이 여러 개인 수강생: 오늘 수업 과목 고르기 -->
         <div id="note-subject-row" class="hidden">
@@ -1472,12 +1474,12 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label class="text-[11px] text-slate-500">메인 레퍼토리 곡</label>
-              <input type="text" id="form-note-piece" placeholder="예: 모차르트 소나타 K.545 1악장 (32마디까지)" required
+              <input type="text" id="form-note-piece" maxlength="100" placeholder="예: 모차르트 소나타 K.545 1악장 (32마디까지)" required
                 class="mt-0.5 w-full text-xs border border-slate-200 rounded-lg p-2 bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
             </div>
             <div>
               <label class="text-[11px] text-slate-500">테크닉 / 에튀드</label>
-              <input type="text" id="form-note-technique" placeholder="예: 체르니 30번 No.14, 하농 No.5"
+              <input type="text" id="form-note-technique" maxlength="100" placeholder="예: 체르니 30번 No.14, 하농 No.5"
                 class="mt-0.5 w-full text-xs border border-slate-200 rounded-lg p-2 bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
             </div>
           </div>
@@ -1511,21 +1513,39 @@
                 class="inline-block text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:text-brand-600 transition">💪
                 포기하지 않은 끈기</span>
             </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="badge" value="__custom" class="peer sr-only">
+              <span
+                class="inline-block text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:text-brand-600 transition">✏️ 직접 입력</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="badge" value="" class="peer sr-only">
+              <span
+                class="inline-block text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:text-brand-600 transition">없음</span>
+            </label>
           </div>
+          <input type="text" id="form-note-badge-custom" maxlength="20" placeholder="예: 🌱 스스로 연습해 온 날" aria-label="칭찬 뱃지 직접 입력"
+            class="hidden mt-2 w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
         </div>
 
         <!-- 선생님 상세 코멘트 & 지도 포인트 -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">선생님 레슨 코멘트 *</label>
-          <textarea id="form-note-feedback" rows="3" required placeholder="오늘 수업에서 돋보였던 점, 레슨 중 교정한 자세나 페달링 등을 적어주세요."
+          <div class="flex items-end justify-between gap-2 mb-1">
+            <label class="text-xs font-bold text-slate-700" for="form-note-feedback">선생님 레슨 코멘트 *</label>
+            <span data-count-for="form-note-feedback" class="shrink-0 text-[11px] text-slate-500"></span>
+          </div>
+          <textarea id="form-note-feedback" rows="4" maxlength="1000" data-recommend="500" required placeholder="오늘 수업에서 돋보였던 점, 레슨 중 교정한 자세나 페달링 등을 적어주세요."
             class="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
         </div>
 
         <!-- 다음 시간 연습 과제 -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1" id="label-note-homework">다음 레슨까지 연습 과제 / 루틴</label>
-          <input type="text" id="form-note-homework" placeholder="예: 메트로놈 ♩=80으로 16분 음표 구간 하루 15분씩 반복 연습하기"
-            class="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+          <div class="flex items-end justify-between gap-2 mb-1">
+            <label class="text-xs font-bold text-slate-700" id="label-note-homework" for="form-note-homework">다음 레슨까지 연습 과제 / 루틴</label>
+            <span data-count-for="form-note-homework" class="shrink-0 text-[11px] text-slate-500"></span>
+          </div>
+          <textarea id="form-note-homework" rows="2" maxlength="300" data-recommend="150" placeholder="예: 메트로놈 ♩=80으로 16분 음표 구간 하루 15분씩 반복 연습하기"
+            class="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
         </div>
 
         <!-- 영상 유튜브 링크 첨부 (서버 비용 0원 & 일부공개 지원) -->
@@ -1551,9 +1571,12 @@
 
         <!-- 학부모 전달 한마디 -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1" id="label-note-parent-msg">학부모님께 드리는 인사말</label>
-          <input type="text" id="form-note-parent-msg" placeholder="예: 오늘 지우가 힘든 부분도 끝까지 해냈습니다. 가정에서도 많은 칭찬 부탁드립니다!"
-            class="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+          <div class="flex items-end justify-between gap-2 mb-1">
+            <label class="text-xs font-bold text-slate-700" id="label-note-parent-msg" for="form-note-parent-msg">학부모님께 드리는 인사말</label>
+            <span data-count-for="form-note-parent-msg" class="shrink-0 text-[11px] text-slate-500"></span>
+          </div>
+          <textarea id="form-note-parent-msg" rows="2" maxlength="200" data-recommend="100" placeholder="예: 오늘 지우가 힘든 부분도 끝까지 해냈습니다. 가정에서도 많은 칭찬 부탁드립니다!"
+            class="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
         </div>
 
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
@@ -1561,10 +1584,33 @@
             class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">취소</button>
           <button type="submit"
             class="px-5 py-2 text-xs font-bold bg-brand-500 hover:bg-brand-600 text-white rounded-lg shadow-sm transition flex items-center space-x-1">
-            <span>노트 저장 & 리포트 생성</span>
+            <span id="note-form-submit-label">노트 저장 & 리포트 생성</span>
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ================= 레슨 노트 전체 보기 (수정·삭제) ================= -->
+  <div id="modal-note-detail" role="dialog" aria-modal="true" aria-labelledby="note-detail-title"
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4">
+    <div class="my-auto min-w-0 bg-white w-full max-w-lg rounded-2xl shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="note-detail-title" class="font-bold text-slate-900 text-base break-words"></h3>
+          <p id="note-detail-sub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeModal('modal-note-detail')" class="shrink-0 text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <div id="note-detail-body" class="p-5 space-y-3"></div>
+      <div class="px-5 pb-5 grid grid-cols-3 gap-2">
+        <button type="button" onclick="deleteNote(detailNoteId)"
+          class="min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-rose-600 text-sm font-bold">삭제</button>
+        <button type="button" onclick="openEditNoteModal(detailNoteId)"
+          class="min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">수정</button>
+        <button type="button" onclick="closeModal('modal-note-detail'); openShareLinkModal(detailNoteId)"
+          class="min-h-[44px] rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold">공유</button>
+      </div>
     </div>
   </div>
 
@@ -2864,6 +2910,7 @@
       localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(defaultSessions));
       localStorage.removeItem(STORAGE_KEY_PARENT_LINKS);
       localStorage.removeItem(STORAGE_KEY_SHARE_KINDS);
+      localStorage.removeItem(STORAGE_KEY_SYNC_STATE);
       localStorage.setItem(STORAGE_KEY_FRESH_SEED, '1');
       localDemoSeedStatusKnown = true;
       localDemoSeedIsFresh = true;
@@ -3699,9 +3746,11 @@
       saveLessons(lessons.filter(l => !isFutureAuto(l)));
       if (supabaseClient && currentAuthUser) {
         try {
-          const { error } = await supabaseClient.from(STORAGE_KEY_LESSONS).delete()
-            .eq('user_id', currentAuthUser.id).in('id', removing.map(l => toCloudId(l.id)));
-          if (error) throw error;
+          const ids = removing.map(l => String(l.id));
+          await enqueueCloud(async uid => {
+            await deleteCloudRows(STORAGE_KEY_LESSONS, uid, 'id', ids.map(toCloudId));
+            dropLocalRows(STORAGE_KEY_LESSONS, l => ids.includes(String(l.id)));
+          });
         } catch (e) { console.warn('[바뀐 요일의 옛 수업 지우기 실패]', e); }
       }
     }
@@ -4516,6 +4565,17 @@
     }
 
     async function handleLogout() {
+      // 아직 못 올린 내용이 있으면 먼저 올려 보고, 그래도 남으면 알려 준다
+      if (supabaseClient && currentAuthUser && pendingCount()) {
+        showToast('아직 올리지 못한 내용을 저장하고 있어요…');
+        await Promise.race([requestCloudFlush().catch(() => false), new Promise(done => setTimeout(done, 8000))]);
+        const left = pendingCount();
+        if (left && !(await appConfirm(
+          `아직 클라우드에 올리지 못한 내용이 ${left}건 있어요.\n\n` +
+          '• 이 기기에는 남아 있어서, 같은 계정으로 다시 로그인하면 올라가요.\n' +
+          '• 이 기기에서 다른 계정으로 로그인하면 사라져요.',
+          { title: '그래도 로그아웃할까요?', confirmText: '로그아웃', danger: true }))) return;
+      }
       try {
         if (supabaseClient) {
           await supabaseClient.auth.signOut();
@@ -4652,7 +4712,8 @@
         STORAGE_KEY_QUESTIONS,
         STORAGE_KEY_SESSIONS,
         STORAGE_KEY_PARENT_LINKS,
-        STORAGE_KEY_SHARE_KINDS
+        STORAGE_KEY_SHARE_KINDS,
+        STORAGE_KEY_SYNC_STATE
       ].forEach(k => localStorage.removeItem(k));
       localStorage.removeItem(STORAGE_KEY_LAST_UID);
 
@@ -4832,93 +4893,265 @@
       }
     }
 
-    async function syncTableToSupabase(storageKey, data, silentBadge = false) {
-      if (!supabaseClient || !currentAuthUser) return false;
-      const uid = currentAuthUser.id;
-      if (!silentBadge) setCloudSyncBadge('syncing');
-      const nowIso = new Date().toISOString();
+    // ---- 바뀐 것만 올리기 (v78) ----
+    // 저장할 때마다 '아직 못 올린 항목' 목록에 바뀐 항목만 적어 두고, 올라가면 지운다. 목록은 기기에 남으므로
+    // 오프라인에서 저장하고 앱을 닫아도 다음에 이어서 올라간다. 바뀌지 않은 항목은 올리지 않아 다른 기기에서 고친 내용을 덮지 않는다.
+    // { uid, pulled: 이 계정 자료를 한 번이라도 받았는지, tables: { 표: [항목 id] } }
+    const STORAGE_KEY_SYNC_STATE = 'fairy_sync_state_v1';
+    const SYNC_TABLES = [STORAGE_KEY_TEACHER, STORAGE_KEY_STUDENTS, STORAGE_KEY_LESSONS, STORAGE_KEY_NOTES,
+      STORAGE_KEY_PRACTICE, STORAGE_KEY_QUESTIONS, STORAGE_KEY_SESSIONS];
+    const SYNC_MAP_COLUMN = { [STORAGE_KEY_PRACTICE]: 'items', [STORAGE_KEY_SESSIONS]: 'sessions' }; // 학생별로 한 줄인 표
+    const syncIdField = key => (SYNC_MAP_COLUMN[key] ? 'studentId' : 'id');
+    const CLOUD_TIMEOUT_MS = 30000;
+    const CLOUD_PAGE = 1000;   // 한 번에 받아 오는 줄 수 (서버 한도가 더 작아도 받은 만큼씩 이어서 받음)
+    const CLOUD_CHUNK = 500;   // 한 번에 올리는 줄 수
+
+    function getSyncState() {
+      const uid = currentAuthUser?.id || localStorage.getItem(STORAGE_KEY_LAST_UID) || '';
+      let state = null;
+      try { state = JSON.parse(localStorage.getItem(STORAGE_KEY_SYNC_STATE) || 'null'); } catch (e) { }
+      return state && state.uid === uid && state.tables ? state : { uid, pulled: false, tables: {} };
+    }
+    function setSyncState(state) {
+      localStorage.setItem(STORAGE_KEY_SYNC_STATE, JSON.stringify(state));
+    }
+    function markPending(key, ids) {
+      if (!ids.length) return;
+      const state = getSyncState();
+      state.tables[key] = [...new Set([...(state.tables[key] || []), ...ids])];
+      setSyncState(state);
+    }
+    function clearPending(key, ids) {
+      const state = getSyncState();
+      const done = new Set(ids);
+      state.tables[key] = (state.tables[key] || []).filter(id => !done.has(id));
+      setSyncState(state);
+    }
+    function pendingCount(keys = SYNC_TABLES) {
+      const { tables } = getSyncState();
+      return keys.reduce((sum, key) => sum + (tables[key] || []).length, 0);
+    }
+
+    // 화면을 그리다 자동으로 채운 내용은, 이 계정 자료를 받은 뒤에만 저장한다 (새 기기의 예시 자료가 실제 자료를 덮지 않게)
+    function canAutoSave() {
+      return !currentAuthUser || getSyncState().pulled;
+    }
+
+    // 표 자료를 [항목 id, 내용] 목록으로
+    function syncRows(key, data) {
+      if (!data) return [];
+      if (key === STORAGE_KEY_TEACHER) return [['me', data]];
+      if (SYNC_MAP_COLUMN[key]) return Object.entries(data);
+      return Array.isArray(data) ? data.filter(x => x && x.id).map(x => [String(x.id), x]) : [];
+    }
+    function readSyncRows(key) {
+      return syncRows(key, JSON.parse(localStorage.getItem(key) || 'null'));
+    }
+    // 바뀌었는지 비교할 글자 (클라우드에 저장하는 칸만)
+    function syncRowText(key, value) {
+      if (SYNC_MAP_COLUMN[key]) return JSON.stringify(value || []);
+      const { id, user_id, updated_at, ...rest } = pickTableColumns(key, value);
+      return JSON.stringify(rest, (k, v) => (v === null ? undefined : v));
+    }
+
+    // 기기에 저장하고, 바뀐 항목만 클라우드에 올린다. 화면에서 자료를 바꾸는 저장은 모두 이 함수를 거친다.
+    function saveSynced(key, data) {
+      const before = new Map(readSyncRows(key).map(([id, v]) => [id, syncRowText(key, v)]));
+      markPending(key, syncRows(key, data).filter(([id, v]) => before.get(id) !== syncRowText(key, v)).map(([id]) => id));
+      localStorage.setItem(key, JSON.stringify(data));
+      return requestCloudFlush();
+    }
+
+    // 올리기·받기·지우기는 한 줄로 세워 하나씩 한다 (늦게 도착한 옛 요청이 새 내용을 덮지 않게).
+    // 이 줄 안에서 도는 코드는 enqueueCloud·requestCloudFlush를 기다리면(await) 안 된다. 서로 기다리다 멈춘다.
+    let cloudQueue = Promise.resolve();
+    let flushQueued = null;
+    function enqueueCloud(job) {
+      const uid = currentAuthUser?.id;
+      const run = cloudQueue.then(() => (uid && currentAuthUser?.id === uid ? job(uid) : false));
+      cloudQueue = run.catch(() => { });
+      return run;
+    }
+    async function cloudCall(request) {
+      const ctl = new AbortController();
+      let timer;
+      const timeout = new Promise((_, fail) => {
+        timer = setTimeout(() => { ctl.abort(); fail(new Error('응답이 너무 늦어요. 인터넷 연결을 확인해 주세요.')); }, CLOUD_TIMEOUT_MS);
+      });
       try {
-        if (storageKey === STORAGE_KEY_TEACHER) {
-          const row = pickTableColumns(STORAGE_KEY_TEACHER, {
-            id: uid,
-            user_id: uid,
-            ...data,
-            updated_at: nowIso
-          });
-          if (teacherAccountsColumnMissing) delete row.accounts;
-          let { error } = await supabaseClient.from(STORAGE_KEY_TEACHER).upsert(row);
-          // 운영 DB에 'accounts' 칸이 아직 없으면(docs/sql/2026-12-03_teacher_accounts.sql 실행 전) 그 칸만 빼고 다시 저장.
-          // 대표 계좌는 예전 칸(bankName·accountNumber·accountHolder)에 들어가므로 학부모 안내는 그대로 동작한다.
-          if (error && row.accounts !== undefined && /accounts/i.test(`${error.message || ''} ${error.details || ''}`)) {
-            teacherAccountsColumnMissing = true;
-            console.warn('accounts 칸이 없어 대표 계좌만 클라우드에 저장합니다:', error.message);
-            delete row.accounts;
-            ({ error } = await supabaseClient.from(STORAGE_KEY_TEACHER).upsert(row));
-          }
-          if (error) throw error;
-        } else if (storageKey === STORAGE_KEY_PRACTICE) {
-          const rows = dedupeRowsByKey(Object.entries(data || {}).map(([studentId, items]) => ({
-            studentId: toCloudId(studentId),
-            user_id: uid,
-            items: Array.isArray(items) ? items : [],
-            updated_at: nowIso
-          })), 'studentId');
-          if (rows.length > 0) {
-            const { error } = await supabaseClient.from(STORAGE_KEY_PRACTICE).upsert(rows);
-            if (error) throw error;
-          }
-        } else if (storageKey === STORAGE_KEY_SESSIONS) {
-          const rows = dedupeRowsByKey(Object.entries(data || {}).map(([studentId, sessions]) => ({
-            studentId: toCloudId(studentId),
-            user_id: uid,
-            sessions: Array.isArray(sessions) ? sessions : [],
-            updated_at: nowIso
-          })), 'studentId');
-          if (rows.length > 0) {
-            const { error } = await supabaseClient.from(STORAGE_KEY_SESSIONS).upsert(rows);
-            if (error) throw error;
-          }
-        } else if (Array.isArray(data)) {
-          const rows = dedupeRowsByKey(data.map(item => pickTableColumns(storageKey, {
-            ...item,
-            id: toCloudId(item.id),
-            user_id: uid,
-            updated_at: nowIso
-          })), 'id');
-          if (rows.length > 0) {
-            const { error } = await supabaseClient.from(storageKey).upsert(rows);
-            if (error) throw error;
-          }
+        // 로그인이 풀린 채 물어보면 서버가 오류 없이 '0건'을 줄 수 있다. 빈 클라우드로 착각해 옛 자료를 올리지 않게 먼저 확인한다.
+        const { data } = await Promise.race([supabaseClient.auth.getSession(), timeout]);
+        if (!currentAuthUser || data?.session?.user?.id !== currentAuthUser.id) {
+          throw new Error('로그인 상태를 확인하지 못했어요. 인터넷 연결을 확인하거나 다시 로그인해 주세요.');
         }
-        lastCloudErrorMsg = '';
-        if (!silentBadge) setCloudSyncBadge('synced');
+        const res = await Promise.race([request.abortSignal(ctl.signal), timeout]);
+        if (res.error) throw res.error;
+        return res;
+      } finally { clearTimeout(timer); }
+    }
+    async function deleteCloudRows(table, uid, column, ids) {
+      for (let i = 0; i < ids.length; i += 100) {
+        await cloudCall(supabaseClient.from(table).delete().eq('user_id', uid).in(column, ids.slice(i, i + 100)));
+      }
+    }
+
+    function requestCloudFlush() {
+      if (!supabaseClient || !currentAuthUser) return Promise.resolve(false);
+      setCloudSyncBadge('syncing');
+      if (!flushQueued) {
+        const mine = enqueueCloud(uid => {
+          flushQueued = null; // 지금부터 저장하는 것은 다음 차례에 올린다
+          return flushPendingNow(uid);
+        });
+        flushQueued = mine;
+        // 차례가 오기 전에 로그아웃해 건너뛴 경우에도 자리를 비운다
+        mine.catch(() => { }).then(() => { if (flushQueued === mine) flushQueued = null; });
+      }
+      return flushQueued;
+    }
+
+    function showSyncResult() {
+      if (flushQueued) setCloudSyncBadge('syncing');
+      else setCloudSyncBadge(pendingCount() ? 'error' : 'synced');
+    }
+
+    async function flushPendingNow(uid) {
+      if (!getSyncState().pulled) return pullAllNow(uid); // 아직 이 계정 자료를 못 받았으면 받기부터 (받은 뒤 이어서 올림)
+      lastCloudErrorMsg = '';
+      const results = await Promise.all(SYNC_TABLES.map(key => flushTable(key, uid)));
+      if (currentAuthUser?.id === uid) showSyncResult();
+      return results.every(Boolean);
+    }
+
+    async function flushTable(key, uid) {
+      try {
+        const waiting = new Set(getSyncState().tables[key] || []);
+        if (!waiting.size) return true;
+        const rows = [...new Map(readSyncRows(key).filter(([id]) => waiting.has(id)))];
+        const here = new Set(rows.map(([id]) => id));
+        clearPending(key, [...waiting].filter(id => !here.has(id))); // 그사이 기기에서 지운 항목
+        for (let i = 0; i < rows.length; i += CLOUD_CHUNK) {
+          const sent = rows.slice(i, i + CLOUD_CHUNK).map(([id, value]) => [id, value, syncRowText(key, value)]);
+          await uploadRows(key, uid, sent);
+          if (currentAuthUser?.id !== uid) return false;
+          // 올리는 동안 또 바뀐 항목은 목록에 남긴다
+          const now = new Map(readSyncRows(key).map(([id, v]) => [id, syncRowText(key, v)]));
+          clearPending(key, sent.filter(([id, , text]) => !now.has(id) || now.get(id) === text).map(([id]) => id));
+        }
         return true;
       } catch (err) {
-        console.error(`Supabase 동기화 실패 (${storageKey}):`, err);
+        console.error(`Supabase 동기화 실패 (${key}):`, err);
         lastCloudErrorMsg = err?.message || err?.hint || String(err);
-        if (!silentBadge) setCloudSyncBadge('error');
         return false;
       }
     }
 
-    async function pushAllLocalToSupabase() {
-      if (!supabaseClient || !currentAuthUser) return;
-      setCloudSyncBadge('syncing', '☁️ 업로드중');
-      const results = await Promise.all([
-        syncTableToSupabase(STORAGE_KEY_TEACHER, getTeacherProfile(), true),
-        syncTableToSupabase(STORAGE_KEY_STUDENTS, getStudents(), true),
-        syncTableToSupabase(STORAGE_KEY_LESSONS, getLessons(), true),
-        syncTableToSupabase(STORAGE_KEY_NOTES, getNotes(), true),
-        syncTableToSupabase(STORAGE_KEY_PRACTICE, getPracticeChecklists(), true),
-        syncTableToSupabase(STORAGE_KEY_QUESTIONS, getQuestions(), true),
-        syncTableToSupabase(STORAGE_KEY_SESSIONS, getPracticeSessions(), true)
-      ]);
-      if (results.every(Boolean)) {
-        setCloudSyncBadge('synced');
-      } else {
-        setCloudSyncBadge('error');
+    async function uploadRows(key, uid, entries) {
+      const common = { user_id: uid, updated_at: new Date().toISOString() };
+      if (key !== STORAGE_KEY_TEACHER) {
+        const column = SYNC_MAP_COLUMN[key];
+        await cloudCall(supabaseClient.from(key).upsert(dedupeRowsByKey(entries.map(([id, value]) => (column
+          ? { studentId: toCloudId(id), [column]: Array.isArray(value) ? value : [], ...common }
+          : pickTableColumns(key, { ...value, id: toCloudId(id), ...common }))), syncIdField(key))));
+        return;
+      }
+      const row = pickTableColumns(key, { ...stripLegacyDemoProfile(entries[0][1]), id: uid, ...common });
+      if (teacherAccountsColumnMissing) delete row.accounts;
+      try {
+        await cloudCall(supabaseClient.from(key).upsert(row));
+      } catch (error) {
+        // 운영 DB에 'accounts' 칸이 아직 없으면(docs/sql/2026-12-03_teacher_accounts.sql 실행 전) 그 칸만 빼고 다시 저장.
+        // 대표 계좌는 예전 칸(bankName·accountNumber·accountHolder)에 들어가므로 학부모 안내는 그대로 동작한다.
+        if (row.accounts === undefined || !/accounts/i.test(`${error.message || ''} ${error.details || ''}`)) throw error;
+        teacherAccountsColumnMissing = true;
+        console.warn('accounts 칸이 없어 대표 계좌만 클라우드에 저장합니다:', error.message);
+        delete row.accounts;
+        await cloudCall(supabaseClient.from(key).upsert(row));
       }
     }
+
+    // 클라우드에서 지운 항목을 기기에서도 뺀다 (지우는 사이 받아 온 자료에 다시 들어왔을 수 있음)
+    function dropLocalRows(key, isGone) {
+      const rows = JSON.parse(localStorage.getItem(key) || '[]');
+      clearPending(key, rows.filter(isGone).map(x => String(x.id)));
+      localStorage.setItem(key, JSON.stringify(rows.filter(x => !isGone(x))));
+    }
+
+    function markAllPending(keys = SYNC_TABLES) {
+      keys.forEach(key => markPending(key, readSyncRows(key).map(([id]) => id)));
+    }
+
+    // 표 전체 받기. 서버는 한 번에 정해진 줄 수(기본 1,000)까지만 주므로 나눠서 끝까지 받는다.
+    async function fetchAllCloudRows(key, uid) {
+      const idField = syncIdField(key);
+      const rows = [];
+      while (true) {
+        let query = supabaseClient.from(key).select('*', { count: 'exact' }).eq('user_id', uid);
+        if (rows.length) query = query.gt(idField, rows[rows.length - 1][idField]);
+        const { data, count } = await cloudCall(query.order(idField).limit(CLOUD_PAGE));
+        rows.push(...(data || []));
+        // count = 이번 조건에 남아 있던 줄 수. 받은 것과 같으면 끝
+        if (!data?.length || (typeof count === 'number' && data.length >= count)) return rows;
+      }
+    }
+
+    // 클라우드 자료를 기기에 합친다: 아직 못 올린 항목은 기기 내용, 나머지는 클라우드 내용.
+    // 클라우드에 없고 못 올린 것도 아니면 다른 기기에서 지운 항목이므로 기기에서도 뺀다.
+    function mergeCloudRows(key, cloudRows, studentIds, firstPull) {
+      const column = SYNC_MAP_COLUMN[key];
+      const cloud = new Map();
+      const oldIdRows = [];
+      dedupeCloudRowsByLocalId(cloudRows, syncIdField(key)).forEach(({ user_id, updated_at, ...row }) => {
+        const rawId = row[syncIdField(key)];
+        const id = String(fromCloudId(rawId));
+        if (rawId !== toCloudId(id)) oldIdRows.push(id); // 옛 형식 id는 새 id로 다시 올린다
+        cloud.set(id, column ? (row[column] || []) : { ...row, id });
+      });
+      const local = readSyncRows(key);
+      const studentOf = (id, value) => (column ? id : key === STORAGE_KEY_STUDENTS ? '' : String(fromCloudId(value.studentId) || ''));
+      const pending = new Set(getSyncState().tables[key] || []);
+      // 예전 버전에서 넘어온 첫 받기인데 클라우드 표가 비어 있으면, 한 번도 못 올린 자료일 수 있어 버리지 않고 올린다 (예시 자료는 빼고)
+      if (firstPull && !cloudRows.length) {
+        const seedIds = new Set([...defaultLessons, ...defaultNotes, ...defaultQuestions].map(x => x.id));
+        const samples = new Set(Object.keys(SAMPLE_STUDENT_NAMES));
+        local.forEach(([id, value]) => {
+          const isSeed = key === STORAGE_KEY_STUDENTS ? isSampleStudent(value) : (column ? samples.has(id) : seedIds.has(id));
+          if (!isSeed) pending.add(id);
+        });
+      }
+      const merged = new Map();
+      local.forEach(([id, value]) => {
+        if (pending.has(id)) {
+          const owner = studentOf(id, value);
+          // 다른 기기에서 삭제한 수강생의 기록은 되살리지 않는다
+          if (!cloud.has(id) && studentIds && owner && !studentIds.has(owner)) return;
+          merged.set(id, value);
+        } else if (cloud.has(id)) {
+          merged.set(id, cloud.get(id));
+        }
+      });
+      cloud.forEach((value, id) => { if (!merged.has(id)) merged.set(id, value); });
+      const values = [...merged.values()];
+      // 노트·질문은 앞쪽이 최신이라고 보고 쓰는 화면이 있어 최신순으로 둔다
+      if (key === STORAGE_KEY_NOTES || key === STORAGE_KEY_QUESTIONS) values.sort((a, b) => noteSortKey(b).localeCompare(noteSortKey(a)));
+      const state = getSyncState();
+      state.tables[key] = [...new Set([...pending, ...oldIdRows])].filter(id => merged.has(id));
+      setSyncState(state);
+      localStorage.setItem(key, JSON.stringify(column ? Object.fromEntries(merged) : values));
+      return merged;
+    }
+
+    let lastPullAt = 0;
+    // 다른 기기에서 바꾼 내용을 앱으로 돌아올 때 받아 온다. 창이 열려 있거나 글을 쓰는 중이면 못 올린 것만 올린다.
+    function refreshFromCloudOnReturn() {
+      if (!supabaseClient || !currentAuthUser || document.visibilityState !== 'visible') return;
+      const busy = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')
+        || [...document.querySelectorAll('[id^="modal-"]')].some(el => !el.classList.contains('hidden') && el.getClientRects().length > 0);
+      if (!busy && Date.now() - lastPullAt > 60000) pullAllFromSupabase();
+      else if (pendingCount()) requestCloudFlush();
+    }
+    document.addEventListener('visibilitychange', refreshFromCloudOnReturn);
+    window.addEventListener('online', refreshFromCloudOnReturn);
 
     async function pullAllFromSupabase(isManual = false) {
       if (!supabaseClient) {
@@ -4938,95 +5171,49 @@
           return;
         }
       }
-      const uid = currentAuthUser.id;
       setCloudSyncBadge('syncing', '☁️ 동기화중');
-      try {
-        const [
-          resTeacher,
-          resStudents,
-          resLessons,
-          resNotes,
-          resPractice,
-          resQuestions,
-          resSessions
-        ] = await Promise.all([
-          supabaseClient.from(STORAGE_KEY_TEACHER).select('*').eq('user_id', uid),
-          supabaseClient.from(STORAGE_KEY_STUDENTS).select('*').eq('user_id', uid),
-          supabaseClient.from(STORAGE_KEY_LESSONS).select('*').eq('user_id', uid),
-          supabaseClient.from(STORAGE_KEY_NOTES).select('*').eq('user_id', uid),
-          supabaseClient.from(STORAGE_KEY_PRACTICE).select('*').eq('user_id', uid),
-          supabaseClient.from(STORAGE_KEY_QUESTIONS).select('*').eq('user_id', uid),
-          supabaseClient.from(STORAGE_KEY_SESSIONS).select('*').eq('user_id', uid)
-        ]);
+      return enqueueCloud(uid => pullAllNow(uid, isManual));
+    }
 
-        const firstError = [resTeacher, resStudents, resLessons, resNotes, resPractice, resQuestions, resSessions]
-          .find(r => r.error)?.error;
-        if (firstError) throw firstError;
+    async function pullAllNow(uid, isManual = false) {
+      lastPullAt = Date.now();
+      try {
+        const tables = await Promise.all(SYNC_TABLES.map(key => fetchAllCloudRows(key, uid)));
+        if (currentAuthUser?.id !== uid) return false; // 받는 동안 로그아웃했으면 버린다
+        const cloudRows = Object.fromEntries(SYNC_TABLES.map((key, i) => [key, tables[i]]));
 
         // 해당 선생님의 클라우드 DB가 비어있는 최초 로그인 상태면 현재 로컬 데이터를 본인 user_id로 클라우드에 자동 시드 업로드
-        const isCloudEmpty =
-          (!resStudents.data || resStudents.data.length === 0) &&
-          (!resLessons.data || resLessons.data.length === 0) &&
-          (!resTeacher.data || resTeacher.data.length === 0);
-
-        if (isCloudEmpty) {
-          markDemoSeedModified();
-          await pushAllLocalToSupabase();
-          if (isManual) showToast('선생님 계정의 초기 데이터가 클라우드 DB에 저장되었습니다! ☁️');
-          return;
+        const isCloudEmpty = [STORAGE_KEY_STUDENTS, STORAGE_KEY_LESSONS, STORAGE_KEY_TEACHER].every(key => !cloudRows[key].length);
+        if (isCloudEmpty && getSyncState().pulled) {
+          // 전에 받은 적이 있는 계정이 통째로 비어 있으면 정상이 아니다(다른 기기에서 탈퇴 등). 기기 자료를 건드리지도, 올리지도 않는다.
+          throw new Error('클라우드 자료를 찾지 못했어요. 다시 로그인해 주세요.');
         }
         markDemoSeedModified();
 
-        if (resTeacher.data && resTeacher.data.length > 0) {
+        if (isCloudEmpty) {
+          markAllPending();
+          setSyncState({ ...getSyncState(), pulled: true });
+          const saved = await flushPendingNow(uid);
+          if (isManual && saved) showToast('선생님 계정의 초기 데이터가 클라우드 DB에 저장되었습니다! ☁️');
+          return saved;
+        }
+
+        const teacherPending = (getSyncState().tables[STORAGE_KEY_TEACHER] || []).length > 0;
+        if (!cloudRows[STORAGE_KEY_TEACHER].length) {
+          markPending(STORAGE_KEY_TEACHER, ['me']);
+        } else if (!teacherPending) {
           // 예전 'default' 행이 함께 남아 있을 수 있으므로, 이 계정 ID로 저장된 행을 먼저 쓰고 없으면 가장 최근 행을 쓴다.
-          // (순서 없는 data[0]을 쓰면 옛 예시 프로필이 뽑혀 다음 저장 때 실제 프로필을 덮어쓸 수 있음)
-          const teacherRow = resTeacher.data.find(r => r.id === uid) ||
-            [...resTeacher.data].sort((a, b) => (Date.parse(b.updated_at || '') || 0) - (Date.parse(a.updated_at || '') || 0))[0];
+          // (순서 없는 첫 행을 쓰면 옛 예시 프로필이 뽑혀 다음 저장 때 실제 프로필을 덮어쓸 수 있음)
+          const teacherRow = cloudRows[STORAGE_KEY_TEACHER].find(r => r.id === uid) ||
+            [...cloudRows[STORAGE_KEY_TEACHER]].sort((a, b) => (Date.parse(b.updated_at || '') || 0) - (Date.parse(a.updated_at || '') || 0))[0];
           const { id, user_id, updated_at, ...profData } = teacherRow;
           localStorage.setItem(STORAGE_KEY_TEACHER, JSON.stringify(profData));
         }
-        if (resStudents.data && resStudents.data.length > 0) {
-          const cleanStudents = dedupeCloudRowsByLocalId(resStudents.data).map(({ user_id, updated_at, ...rest }) => ({
-            ...rest,
-            id: fromCloudId(rest.id)
-          }));
-          localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(cleanStudents));
-        }
-        if (resLessons.data && resLessons.data.length > 0) {
-          const cleanLessons = dedupeCloudRowsByLocalId(resLessons.data).map(({ user_id, updated_at, ...rest }) => ({
-            ...rest,
-            id: fromCloudId(rest.id)
-          }));
-          localStorage.setItem(STORAGE_KEY_LESSONS, JSON.stringify(cleanLessons));
-        }
-        if (resNotes.data && resNotes.data.length > 0) {
-          const cleanNotes = dedupeCloudRowsByLocalId(resNotes.data).map(({ user_id, updated_at, ...rest }) => ({
-            ...rest,
-            id: fromCloudId(rest.id)
-          }));
-          localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(cleanNotes));
-        }
-        if (resPractice.data && resPractice.data.length > 0) {
-          const practiceMap = {};
-          dedupeCloudRowsByLocalId(resPractice.data, 'studentId').forEach(row => {
-            practiceMap[fromCloudId(row.studentId)] = row.items || [];
-          });
-          localStorage.setItem(STORAGE_KEY_PRACTICE, JSON.stringify(practiceMap));
-        }
-        if (resQuestions.data && resQuestions.data.length > 0) {
-          const cleanQuestions = dedupeCloudRowsByLocalId(resQuestions.data).map(({ user_id, updated_at, ...rest }) => ({
-            ...rest,
-            id: fromCloudId(rest.id)
-          }));
-          localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(cleanQuestions));
-        }
-        if (resSessions.data && resSessions.data.length > 0) {
-          const sessionsMap = {};
-          dedupeCloudRowsByLocalId(resSessions.data, 'studentId').forEach(row => {
-            sessionsMap[fromCloudId(row.studentId)] = row.sessions || [];
-          });
-          localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(sessionsMap));
-        }
+        const firstPull = !getSyncState().pulled;
+        const studentIds = new Set(mergeCloudRows(STORAGE_KEY_STUDENTS, cloudRows[STORAGE_KEY_STUDENTS], null, firstPull).keys());
+        SYNC_TABLES.filter(key => key !== STORAGE_KEY_TEACHER && key !== STORAGE_KEY_STUDENTS)
+          .forEach(key => mergeCloudRows(key, cloudRows[key], studentIds, firstPull));
+        setSyncState({ ...getSyncState(), pulled: true });
 
         // 학생별 고정 학부모 링크(fairy_parent_links_v1) 불러오기 (테이블 미적용 DB에서도 기존 동기화가 멈추지 않도록 독립 처리)
         await fetchParentLinksFromSupabase();
@@ -5052,9 +5239,11 @@
         }
         refreshAnalyticsIfVisible();
         updateBackupStatusSummary();
-        lastCloudErrorMsg = '';
-        setCloudSyncBadge('synced');
-        if (isManual) showToast('클라우드 DB와 최신 상태로 동기화되었습니다! ☁️');
+        const saved = await flushPendingNow(uid); // 아직 못 올린 것 이어서 올리기
+        if (isManual) {
+          showToast(saved ? '클라우드 DB와 최신 상태로 동기화되었습니다! ☁️' : `일부 내용을 아직 클라우드에 올리지 못했어요. 이 기기에는 저장돼 있어요. (${lastCloudErrorMsg})`);
+        }
+        return saved;
       } catch (err) {
         console.error('Supabase 데이터 불러오기 실패:', err);
         lastCloudErrorMsg = err?.message || err?.hint || String(err);
@@ -5062,6 +5251,7 @@
         if (isManual) {
           showToast(`클라우드 동기화 오류: ${lastCloudErrorMsg}`);
         }
+        return false;
       }
     }
 
@@ -5108,9 +5298,8 @@
       return `• 입금 계좌: ${teacher.bankName || ''} ${teacher.accountNumber} (예금주: ${teacher.accountHolder || teacher.name})\n\n`;
     }
     function saveTeacherProfile(data) {
-      localStorage.setItem(STORAGE_KEY_TEACHER, JSON.stringify(data));
+      saveSynced(STORAGE_KEY_TEACHER, data);
       renderTeacherProfileHeader();
-      syncTableToSupabase(STORAGE_KEY_TEACHER, data);
     }
 
     function renderTeacherProfileHeader() {
@@ -5713,9 +5902,8 @@
           }
 
           // Supabase 연결 상태라면 복원된 데이터를 클라우드에도 즉시 업로드
-          if (supabaseClient) {
-            pushAllLocalToSupabase();
-          }
+          markAllPending(ALL_BACKUP_KEYS.filter(key => rawData[key] !== undefined));
+          requestCloudFlush();
 
           // 화면 전체 즉시 재렌더링
           renderTeacherProfileHeader();
@@ -6239,8 +6427,7 @@
 
     function saveStudents(data) {
       markDemoSeedModified();
-      localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(data));
-      syncTableToSupabase(STORAGE_KEY_STUDENTS, data);
+      saveSynced(STORAGE_KEY_STUDENTS, data);
       refreshNativeReminders(); // 앱: 남은 횟수가 바뀌면 수강료 알림도 다시
     }
     function getLessons() {
@@ -6248,8 +6435,7 @@
     }
     function saveLessons(data) {
       markDemoSeedModified();
-      localStorage.setItem(STORAGE_KEY_LESSONS, JSON.stringify(data));
-      syncTableToSupabase(STORAGE_KEY_LESSONS, data);
+      saveSynced(STORAGE_KEY_LESSONS, data);
       refreshNativeReminders(); // 앱: 수업이 추가·변경·삭제되면 알림도 다시
     }
     function getNotes() {
@@ -6257,22 +6443,12 @@
       if (localStorage.getItem(STORAGE_KEY_NOTES) === null) {
         notes = defaultNotes;
         saveNotes(notes);
-      } else if (hasStudentLocally('s4') && !notes.some(n => n.studentId === 's4')) {
-        const s4Note = defaultNotes.find(n => n.studentId === 's4');
-        if (s4Note) {
-          notes.push(s4Note);
-          saveNotes(notes);
-        }
       }
       return notes;
     }
     function saveNotes(data) {
       markDemoSeedModified();
-      localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(data));
-      syncTableToSupabase(STORAGE_KEY_NOTES, data);
-      if (Array.isArray(data) && data.length > 0 && data[0] && data[0].id) {
-        syncSharedReportToSupabase(data[0].id);
-      }
+      saveSynced(STORAGE_KEY_NOTES, data);
     }
 
     // 캘린더 상태 변수
@@ -6670,7 +6846,7 @@
             <!-- 노트 작성 / 보기 링크 -->
             <div>
               ${hasNote
-            ? `<button onclick="viewExistingNote('${l.studentId}', '${l.date}')" class="text-xs font-semibold text-brand-600 hover:underline flex items-center">
+            ? `<button onclick="viewExistingNote('${l.studentId}', '${l.date}', '${l.id}')" class="text-xs font-semibold text-brand-600 hover:underline flex items-center">
                     <span>📖 노트 보기</span>
                    </button>`
             : `<button onclick="openNoteForLesson('${l.id}', '${l.studentId}', '${l.date}')" class="text-xs font-bold text-white bg-brand-500 hover:bg-brand-600 px-2.5 py-1 rounded-md transition shadow-xs flex items-center space-x-1">
@@ -6832,6 +7008,9 @@
         return;
       }
 
+      // 최근 수업이 위로 (클라우드에서 받은 순서는 일정하지 않음)
+      filteredNotes = [...filteredNotes].sort((a, b) => noteSortKey(b).localeCompare(noteSortKey(a)));
+
       filteredNotes.forEach(note => {
         const student = students.find(s => s.id === note.studentId);
         const isAdult = student && student.type === 'adult';
@@ -6850,7 +7029,7 @@
                 </div>
                 <p class="text-xs text-slate-500 mt-0.5">${anEsc(note.date)} • ${anEsc(note.sessionNum)}회차 수업</p>
               </div>
-              <span class="shrink-0 max-w-[48%] text-xs px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-medium text-right">${anEsc(note.badge)}</span>
+              ${note.badge ? `<span class="shrink-0 max-w-[48%] text-xs px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-medium text-right">${anEsc(note.badge)}</span>` : ''}
             </div>
 
             <!-- 진도 내용 -->
@@ -6878,6 +7057,7 @@
               <span class="font-bold shrink-0 whitespace-nowrap">${isAdult ? '루틴:' : '연습:'}</span>
               <span class="line-clamp-1">${anEsc(note.homework)}</span>
             </div>` : ''}
+            <button type="button" data-note-detail class="mt-2 min-h-[36px] text-xs font-bold text-slate-700 hover:text-slate-900 underline underline-offset-2 cursor-pointer">전체 보기 · 수정</button>
           </div>
 
           <div class="mt-5 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
@@ -6893,8 +7073,78 @@
           </div>
         `;
         card.querySelector('[data-share-note]').onclick = () => openShareLinkModal(note.id, 'note');
+        card.querySelector('[data-note-detail]').onclick = () => openNoteDetail(note.id);
         grid.appendChild(card);
       });
+    }
+
+    function noteSortKey(note) {
+      return `${note.date || ''} ${note.createdAt || ''}`;
+    }
+
+    // ================= 레슨 노트 전체 보기 · 수정 · 삭제 =================
+    let detailNoteId = '';
+
+    function openNoteDetail(noteId) {
+      const note = getNotes().find(n => n.id === noteId);
+      if (!note) return;
+      detailNoteId = note.id;
+      const student = getStudents().find(s => s.id === note.studentId);
+      const isAdult = student?.type === 'adult';
+      document.getElementById('note-detail-title').textContent = `${note.studentName || student?.name || '수강생'} · ${note.subject || '레슨'}`;
+      document.getElementById('note-detail-sub').textContent = `${note.date} · ${note.sessionNum || 1}회차 수업`;
+      const box = (label, value) => (value
+        ? `<div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><div class="text-[11px] font-bold text-slate-500">${label}</div><p class="mt-1 text-sm text-slate-800 leading-relaxed whitespace-pre-line break-words">${anEsc(value)}</p></div>`
+        : '');
+      document.getElementById('note-detail-body').innerHTML = [
+        box('🌟 칭찬 뱃지', note.badge),
+        box('🎵 레슨곡', note.piece),
+        box('🎹 테크닉', note.technique),
+        box('💬 선생님 코멘트', note.feedback),
+        box(isAdult ? '📝 연습 가이드 / 루틴' : '📝 연습 과제', note.homework),
+        box(isAdult ? '💌 코칭 한마디' : '💌 학부모님께 드리는 인사말', note.parentMsg),
+        box('▶ 영상 링크', note.youtubeUrl)
+      ].join('');
+      openModal('modal-note-detail');
+      document.getElementById('modal-note-detail').scrollTop = 0;
+    }
+
+    async function deleteNote(noteId) {
+      const note = getNotes().find(n => n.id === noteId);
+      if (!note) return;
+      const ok = await appConfirm(
+        `${note.studentName} · ${note.date} 노트를 삭제할까요?\n\n` +
+        '• 삭제하면 되돌릴 수 없어요.\n' +
+        '• 이 수업만 따로 보낸 링크는 더 이상 열리지 않아요. 기간으로 묶어 보낸 링크에는 내용이 남아 있어요.\n' +
+        '• 출결과 차감한 횟수는 그대로예요. 바꾸려면 캘린더에서 출결을 고쳐 주세요.',
+        { title: '노트 삭제', confirmText: '삭제', danger: true }
+      );
+      if (!ok) return;
+      // 클라우드에서 먼저 지운다. 기기에서만 지우면 다음에 불러올 때 노트가 되살아난다.
+      if (supabaseClient && currentAuthUser) {
+        setCloudSyncBadge('syncing');
+        try {
+          const done = await enqueueCloud(async uid => {
+            await deleteCloudRows(SHARED_REPORT_TABLE, uid, 'id', [noteId, toCloudId(noteId), toShareReportId(noteId), toShareNoteId(noteId)]);
+            await deleteCloudRows(STORAGE_KEY_NOTES, uid, 'id', [noteId, toCloudId(noteId)]);
+            dropLocalRows(STORAGE_KEY_NOTES, n => n.id === noteId);
+            return true;
+          });
+          if (!done) return; // 그사이 로그아웃함
+          showSyncResult();
+        } catch (err) {
+          console.error('노트 클라우드 삭제 실패:', err);
+          setCloudSyncBadge('error');
+          await appAlert('노트를 삭제하지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.', { title: '노트 삭제' });
+          return;
+        }
+      } else {
+        dropLocalRows(STORAGE_KEY_NOTES, n => n.id === noteId);
+      }
+      markDemoSeedModified();
+      closeModal('modal-note-detail');
+      rerenderAllViews();
+      showToast('노트를 삭제했어요. 출결과 횟수는 그대로예요.');
     }
 
     function filterNotes() {
@@ -7130,27 +7380,33 @@
       rerenderAllViews();
 
       if (supabaseClient && currentAuthUser) {
-        const uid = currentAuthUser.id;
         const sidList = studentIds.flatMap(id => [id, toCloudId(id)]);
         setCloudSyncBadge('syncing');
         try {
-          const results = await Promise.all([
-            supabaseClient.from(STORAGE_KEY_STUDENTS).delete().eq('user_id', uid).in('id', sidList),
-            supabaseClient.from(STORAGE_KEY_LESSONS).delete().eq('user_id', uid).in('studentId', sidList),
-            supabaseClient.from(STORAGE_KEY_NOTES).delete().eq('user_id', uid).in('studentId', sidList),
-            supabaseClient.from(STORAGE_KEY_QUESTIONS).delete().eq('user_id', uid).in('studentId', sidList),
-            supabaseClient.from(STORAGE_KEY_PRACTICE).delete().eq('user_id', uid).in('studentId', sidList),
-            supabaseClient.from(STORAGE_KEY_SESSIONS).delete().eq('user_id', uid).in('studentId', sidList),
-            supabaseClient.from(STORAGE_KEY_PARENT_LINKS).delete().eq('user_id', uid).in('student_id', sidList)
-              .then(r => (r.error && /relation|does not exist|schema cache/i.test(r.error.message || '') ? { error: null } : r)),
-            noteIds.length
-              ? supabaseClient.from(SHARED_REPORT_TABLE).delete().eq('user_id', uid).in('id', noteIds.flatMap(id => [id, toCloudId(id), toShareReportId(id), toShareNoteId(id)]))
-              : Promise.resolve({ error: null }),
-            ...studentIds.map(id => supabaseClient.from(SHARED_REPORT_TABLE).delete().eq('user_id', uid).like('id', `${bundleIdPrefix(id)}%`))
-          ]);
-          const failed = results.find(r => r.error);
-          if (failed) throw failed.error;
-          setCloudSyncBadge('synced');
+          await enqueueCloud(async uid => {
+            const del = (table, column, ids) => deleteCloudRows(table, uid, column, ids);
+            await Promise.all([
+              del(STORAGE_KEY_STUDENTS, 'id', sidList),
+              ...[STORAGE_KEY_LESSONS, STORAGE_KEY_NOTES, STORAGE_KEY_QUESTIONS, STORAGE_KEY_PRACTICE, STORAGE_KEY_SESSIONS]
+                .map(table => del(table, 'studentId', sidList)),
+              del(STORAGE_KEY_PARENT_LINKS, 'student_id', sidList).catch(err => {
+                if (!/relation|does not exist|schema cache/i.test(err?.message || '')) throw err;
+              }),
+              del(SHARED_REPORT_TABLE, 'id', noteIds.flatMap(id => [id, toCloudId(id), toShareReportId(id), toShareNoteId(id)])),
+              ...studentIds.map(id => cloudCall(supabaseClient.from(SHARED_REPORT_TABLE).delete().eq('user_id', uid).like('id', `${bundleIdPrefix(id)}%`)))
+            ]);
+            // 지우는 사이 받아 온 자료에 다시 들어왔을 수 있어 기기에서 한 번 더 뺀다
+            dropLocalRows(STORAGE_KEY_STUDENTS, s => idSet.has(s.id));
+            [STORAGE_KEY_LESSONS, STORAGE_KEY_NOTES, STORAGE_KEY_QUESTIONS].forEach(key => dropLocalRows(key, x => idSet.has(x.studentId)));
+            [STORAGE_KEY_PRACTICE, STORAGE_KEY_SESSIONS].forEach(key => {
+              const map = JSON.parse(localStorage.getItem(key) || '{}');
+              studentIds.forEach(id => { delete map[id]; });
+              localStorage.setItem(key, JSON.stringify(map));
+              clearPending(key, studentIds);
+            });
+          });
+          rerenderAllViews();
+          showSyncResult();
         } catch (err) {
           console.error('수강생 클라우드 삭제 실패:', err);
           setCloudSyncBadge('error');
@@ -7269,14 +7525,178 @@
 
     let noteFormLessonId = ''; // 캘린더의 수업에서 [+ 노트 작성]을 눌렀을 때 그 수업
 
+    let editingNoteId = null;      // 수정 중인 노트 id (새로 쓰면 null)
+    let newNoteDraft = null;       // 새 노트를 쓰다가 다른 노트를 수정하러 갔을 때 쓰던 글
+    const NOTE_TEXT_FIELDS = ['piece', 'technique', 'feedback', 'homework', 'youtube', 'parent-msg'];
+    const noteField = name => document.getElementById(`form-note-${name}`);
+
+    // 글자 수 표시 + 내용에 맞춰 칸 높이 늘리기
+    function refreshNoteField(el) {
+      const counter = document.querySelector(`[data-count-for="${el.id}"]`);
+      if (counter) {
+        const recommended = Number(el.dataset.recommend);
+        const over = el.value.length > recommended;
+        counter.textContent = over ? `조금 길어요 · ${el.value.length} / ${el.maxLength}자` : `${el.value.length} / ${el.maxLength}자`;
+        counter.classList.toggle('text-amber-700', over);
+        counter.classList.toggle('text-slate-500', !over);
+      }
+      if (el.tagName === 'TEXTAREA' && el.offsetParent) {
+        // 높이를 다시 재는 동안 화면이 위로 튀지 않게 스크롤 자리를 지킨다
+        const scrollers = [document.getElementById('modal-new-note'), document.getElementById('note-form')];
+        const tops = scrollers.map(x => x.scrollTop);
+        el.style.height = 'auto';
+        el.style.height = `${el.scrollHeight + 2}px`;
+        scrollers.forEach((x, i) => { x.scrollTop = tops[i]; });
+      }
+    }
+    function scrollNoteFormToTop() {
+      ['modal-new-note', 'note-form'].forEach(id => { document.getElementById(id).scrollTop = 0; });
+    }
+    function refreshNoteForm() {
+      NOTE_TEXT_FIELDS.forEach(name => refreshNoteField(noteField(name)));
+      const custom = document.querySelector('input[name="badge"]:checked')?.value === '__custom';
+      noteField('badge-custom').classList.toggle('hidden', !custom);
+    }
+    document.getElementById('note-form').addEventListener('input', e => {
+      if (e.target.name === 'badge') {
+        refreshNoteForm();
+        if (e.target.value === '__custom') noteField('badge-custom').focus();
+      } else refreshNoteField(e.target);
+    });
+
+    function readNoteText() {
+      const badgeChoice = document.querySelector('input[name="badge"]:checked')?.value ?? '';
+      const values = Object.fromEntries(NOTE_TEXT_FIELDS.map(name => [name, noteField(name).value.trim()]));
+      return {
+        piece: values.piece, technique: values.technique, feedback: values.feedback, homework: values.homework,
+        parentMsg: values['parent-msg'], youtubeUrl: values.youtube,
+        badge: badgeChoice === '__custom' ? noteField('badge-custom').value.trim() : badgeChoice
+      };
+    }
+    function fillNoteText(data) {
+      const values = { ...data, 'parent-msg': data.parentMsg, youtube: data.youtubeUrl };
+      NOTE_TEXT_FIELDS.forEach(name => {
+        const el = noteField(name);
+        const limit = Number(el.dataset.limit || (el.dataset.limit = el.maxLength));
+        el.value = values[name] || '';
+        // 제한이 생기기 전에 쓴 긴 노트도 고칠 수 있게 그 길이까지는 허용
+        if (limit > 0) el.maxLength = Math.max(limit, el.value.length);
+      });
+      const radios = [...document.querySelectorAll('input[name="badge"]')];
+      const preset = data.badge === undefined ? radios[0] : radios.find(x => x.value !== '__custom' && x.value === (data.badge || ''));
+      (preset || radios.find(x => x.value === '__custom')).checked = true;
+      noteField('badge-custom').value = preset ? '' : data.badge;
+    }
+    function setNoteFormMode(noteId) {
+      editingNoteId = noteId;
+      const editing = !!noteId;
+      noteField('student').disabled = editing;
+      noteField('date').disabled = editing;
+      document.getElementById('note-form-edit-hint').classList.toggle('hidden', !editing);
+      document.getElementById('note-form-title').textContent = editing ? '✏️ 레슨 노트 수정' : '🎵 음악 레슨 노트 작성';
+      document.getElementById('note-form-desc').textContent = editing
+        ? '이 수업만 따로 보낸 링크도 고친 내용으로 바뀌어요.' : '진도와 피드백을 기록하고 1:1 맞춤 레슨 리포트를 발행합니다.';
+      document.getElementById('note-form-submit-label').textContent = editing ? '수정한 내용 저장' : '노트 저장 & 리포트 생성';
+    }
+
+    function openEditNoteModal(noteId) {
+      const note = getNotes().find(n => n.id === noteId);
+      if (!note) return;
+      if (!editingNoteId) newNoteDraft = readNoteText();
+      closeModal('modal-note-detail');
+      noteFormLessonId = '';
+      setNoteFormMode(note.id);
+      noteField('student').innerHTML = `<option value="${anEsc(note.studentId)}">${anEsc(note.studentName)}</option>`;
+      noteField('date').value = note.date || '';
+      handleNoteStudentChange();
+      document.getElementById('note-pending-question-banner').classList.add('hidden');
+      const subject = noteField('subject');
+      if (note.subject && ![...subject.options].some(o => o.value === note.subject)) subject.add(new Option(note.subject, note.subject));
+      subject.value = note.subject || '';
+      document.getElementById('note-subject-row').classList.toggle('hidden', subject.options.length < 2);
+      fillNoteText({ ...note, badge: note.badge || '' });
+      openModal('modal-new-note');
+      refreshNoteForm();
+      scrollNoteFormToTop();
+    }
+
+    // 노트 글만 바꾼다. 출결·횟수·회차·수업 연결은 건드리지 않는다.
+    async function saveEditedNote(form) {
+      const notes = getNotes();
+      const note = notes.find(n => n.id === editingNoteId);
+      if (!note) {
+        await appAlert('수정할 노트를 찾지 못했어요. 목록을 새로 고친 뒤 다시 시도해 주세요.', { title: '노트 수정' });
+        return;
+      }
+      const oldHomework = note.homework;
+      Object.assign(note, readNoteText());
+      if (noteField('subject').value) note.subject = noteField('subject').value;
+
+      // 이 노트가 그 수강생의 가장 최근 노트면 '현재 연습곡'과 연습실의 선생님 과제도 맞춘다
+      const latest = notes.filter(n => n.studentId === note.studentId).sort((a, b) => noteSortKey(b).localeCompare(noteSortKey(a)))[0];
+      const students = getStudents();
+      const student = students.find(s => s.id === note.studentId);
+      if (student && latest === note && note.piece && student.currentPiece !== note.piece) {
+        student.currentPiece = note.piece;
+        saveStudents(students);
+      }
+      const checklists = getPracticeChecklists();
+      const items = checklists[note.studentId] || [];
+      const hwItem = items.find(item => item.isTeacherHw && item.meta === oldHomework);
+      if (oldHomework && oldHomework !== note.homework && hwItem) {
+        if (note.homework) hwItem.meta = note.homework;
+        else checklists[note.studentId] = items.filter(item => item !== hwItem);
+        savePracticeChecklists(checklists);
+      }
+
+      saveNotes(notes);
+      closeModal('modal-new-note');
+      form.reset();
+      fillNoteText(newNoteDraft || {});
+      newNoteDraft = null;
+      setNoteFormMode(null);
+      rerenderAllViews();
+      showToast('노트를 수정했어요. 출결과 횟수는 그대로예요.');
+      appHaptic('success');
+      if (!(await refreshSentNoteLinks(note.id))) {
+        showToast('노트는 고쳤지만 이미 보낸 링크에는 반영하지 못했어요. 연결을 확인하고 다시 공유해 주세요.');
+      }
+    }
+
+    // 이미 만든 링크(r_ 리포트, n_ 수업 노트)만 새 내용으로 바꾼다. 없는 링크를 새로 만들지는 않는다.
+    async function refreshSentNoteLinks(noteId) {
+      if (!supabaseClient || !currentAuthUser) return true;
+      try {
+        const results = await Promise.all([
+          [toShareReportId(noteId), buildReportSnapshot(noteId)],
+          [toShareNoteId(noteId), buildNoteSnapshot(noteId)]
+        ].map(([id, payload]) => supabaseClient.from(SHARED_REPORT_TABLE)
+          .update({ payload, updated_at: new Date().toISOString() }).eq('user_id', currentAuthUser.id).eq('id', id)));
+        const failed = results.find(x => x.error);
+        if (failed) throw failed.error;
+        return true;
+      } catch (err) {
+        console.warn('보낸 링크 갱신 실패:', err);
+        return false;
+      }
+    }
+
     function openNewNoteModal() {
       noteFormLessonId = '';
+      // 수정하다 닫은 글이 새 노트에 섞이지 않게 비우고, 쓰던 새 노트가 있었으면 되돌린다
+      if (editingNoteId) {
+        fillNoteText(newNoteDraft || {});
+        newNoteDraft = null;
+        setNoteFormMode(null);
+      }
       const students = getStudents();
       const select = document.getElementById('form-note-student');
       select.innerHTML = students.map(s => `<option value="${s.id}">${anEsc(s.name)} (${anEsc(s.subject)}) - 잔여 ${s.totalPass - s.usedPass}회</option>`).join('');
       document.getElementById('form-note-date').value = selectedDateStr || todayStr;
       handleNoteStudentChange();
       openModal('modal-new-note');
+      refreshNoteForm();
+      scrollNoteFormToTop();
     }
 
     function handleNoteStudentChange() {
@@ -7434,10 +7854,13 @@
       switchTab('notes');
     }
 
-    function viewExistingNote(studentId, date) {
+    function viewExistingNote(studentId, date, lessonId) {
       switchTab('notes');
       document.getElementById('note-filter-student').value = studentId;
       filterNotes();
+      const notes = getNotes().filter(n => n.studentId === studentId);
+      const note = (lessonId && notes.find(n => n.lessonId === lessonId)) || notes.find(n => n.date === date);
+      if (note) openNoteDetail(note.id);
     }
 
     // 노트를 쓰는 날 이미 있는 수업 찾기 (2026-12-23: 새 수업을 또 만들어 횟수가 두 번 차감되던 문제 수정)
@@ -7454,21 +7877,14 @@
     // 폼 저장 핸들러들
     function handleSaveNote(e) {
       e.preventDefault();
+      if (editingNoteId) return saveEditedNote(e.target);
       const students = getStudents();
       const notes = getNotes();
 
       const studentId = document.getElementById('form-note-student').value;
       const student = students.find(s => s.id === studentId);
       const date = document.getElementById('form-note-date').value;
-      const piece = document.getElementById('form-note-piece').value;
-      const technique = document.getElementById('form-note-technique').value;
-      const feedback = document.getElementById('form-note-feedback').value;
-      const homework = document.getElementById('form-note-homework').value;
-      const parentMsg = document.getElementById('form-note-parent-msg').value;
-      const youtubeUrl = document.getElementById('form-note-youtube').value.trim();
-
-      const badgeInput = document.querySelector('input[name="badge"]:checked');
-      const badge = badgeInput ? badgeInput.value : '🎹 터치감 & 소리 최고';
+      const { piece, technique, feedback, homework, parentMsg, youtubeUrl, badge } = readNoteText();
 
       // 그날 수업에 노트를 연결한다. 이미 출결을 표시한 수업이면 횟수는 그대로, '예정'이거나 수업이 없으면 1회 차감
       const stamp = Date.now();
@@ -7516,9 +7932,11 @@
 
       // 수업 출결 캘린더에도 동기화
       saveLessons(lessons);
+      syncSharedReportToSupabase(newNote.id); // 새 노트의 리포트 링크 미리 만들기
 
       closeModal('modal-new-note');
       e.target.reset();
+      fillNoteText({});
       renderCalendar();
       renderNotesList();
       renderStudentsList();
@@ -7781,7 +8199,7 @@
           totalPass,
           piece: note.piece || '',
           technique: note.technique || '',
-          badge: note.badge || '🎹 터치감 & 소리 최고',
+          badge: note.badge ?? '🎹 터치감 & 소리 최고', // ''은 선생님이 '없음'을 고른 것
           feedback: note.feedback || '',
           homework: note.homework || '',
           parentMsg: note.parentMsg || '',
@@ -7815,7 +8233,7 @@
         note: {
           id: note.id, studentName, subject, date: note.date || todayStr,
           sessionNum: note.sessionNum || 1, piece: note.piece || '', technique: note.technique || '',
-          badge: note.badge || '🎹 오늘도 멋진 연주', feedback: note.feedback || '',
+          badge: note.badge ?? '🎹 오늘도 멋진 연주', feedback: note.feedback || '',
           homework: note.homework || '', youtubeUrl: note.youtubeUrl || ''
         },
         student: { name: studentName, subject, type: student?.type || 'child' },
@@ -7865,6 +8283,12 @@
       return `https://lessonfairy.kr/share.html?id=${encodeURIComponent(shareId)}`;
     }
 
+    // 카톡 카드는 몇 줄만 보이므로 줄바꿈을 없애고 짧게 줄인다 (전체 글은 링크에서)
+    function cardLine(text) {
+      const line = String(text).replace(/\s+/g, ' ').trim();
+      return line.length > 80 ? `${line.slice(0, 79)}…` : line;
+    }
+
     function prepareReportCardMeta(noteId) {
       const targetId = noteId || currentShareModalData.noteId || '';
       const note = getNotes().find(n => n.id === targetId) || getNotes()[0];
@@ -7877,7 +8301,7 @@
       const sessionNum = (note && note.sessionNum) || (student && student.usedPass) || 1;
       const totalPass = (student && student.totalPass) || (note && note.totalPass) || 8;
       const piece = (note && note.piece) || (student && student.currentPiece) || '오늘의 레슨곡';
-      const badge = (note && note.badge) || '🎹 오늘도 멋진 연주';
+      const badge = note?.badge ?? '🎹 오늘도 멋진 연주';
       const homework = (note && note.homework) || '';
       const feedback = (note && note.feedback) || '';
       const teacherName = (teacher && teacher.name) ? `${teacher.name} 선생님` : '선생님';
@@ -7888,8 +8312,8 @@
 
       const summaryLines = [
         `[${subject}] ${piece} (${sessionNum}/${totalPass}회)`,
-        `🌟 ${badge}`,
-        homework ? `📝 과제: ${homework}` : (feedback ? `💬 ${feedback}` : '')
+        badge && `🌟 ${badge}`,
+        homework ? `📝 과제: ${cardLine(homework)}` : (feedback ? `💬 ${cardLine(feedback)}` : '')
       ].filter(Boolean).join('\n');
 
       return {
@@ -7923,7 +8347,7 @@
         url: buildShareReportUrl(note.id, 'note'),
         title: `📒 ${name} • ${note.sessionNum}회차 수업 노트`,
         text: [`[${note.subject}] ${note.piece || '오늘의 레슨곡'} · ${note.sessionNum}회차`,
-          `🌟 ${note.badge}`, note.homework && `📝 과제: ${note.homework}`].filter(Boolean).join('\n')
+          note.badge && `🌟 ${note.badge}`, note.homework && `📝 과제: ${cardLine(note.homework)}`].filter(Boolean).join('\n')
       };
     }
 
@@ -8362,17 +8786,11 @@
     async function fetchParentLinksFromSupabase() {
       if (!supabaseClient || !currentAuthUser) return getParentLinksMap();
       try {
-        const { data, error } = await supabaseClient
+        const { data } = await cloudCall(supabaseClient
           .from(STORAGE_KEY_PARENT_LINKS)
           .select('token, student_id, is_active, revoked_at, created_at, updated_at')
           .eq('user_id', currentAuthUser.id)
-          .order('created_at', { ascending: false });
-        if (error) {
-          if (!/relation|does not exist|schema cache/i.test(error.message || '')) {
-            console.warn('학부모 링크 목록 조회 실패:', error.message || error);
-          }
-          return getParentLinksMap();
-        }
+          .order('created_at', { ascending: false }));
         const map = {};
         (data || []).forEach(row => {
           const sid = fromCloudId(row.student_id);
@@ -8470,14 +8888,9 @@
         if (supabaseClient && currentAuthUser) {
           const uid = currentAuthUser.id;
           // 최신 학생·수업·노트·프로필이 클라우드에 반영되어 있도록 먼저 동기화
-          const syncResults = await Promise.all([
-            syncTableToSupabase(STORAGE_KEY_STUDENTS, getStudents(), true),
-            syncTableToSupabase(STORAGE_KEY_LESSONS, getLessons(), true),
-            syncTableToSupabase(STORAGE_KEY_NOTES, getNotes(), true),
-            syncTableToSupabase(STORAGE_KEY_TEACHER, getTeacherProfile(), true)
-          ]);
+          await requestCloudFlush();
           // 학생 정보가 클라우드에 없으면 학부모 화면이 열리지 않으므로, 저장 실패 시 링크를 만들지 않는다.
-          if (!syncResults.every(Boolean)) {
+          if (!getSyncState().pulled || pendingCount([STORAGE_KEY_STUDENTS, STORAGE_KEY_LESSONS, STORAGE_KEY_NOTES, STORAGE_KEY_TEACHER])) {
             setCloudSyncBadge('error');
             const syncErr = new Error('cloud-sync-failed');
             syncErr.isSyncFailure = true;
@@ -9158,13 +9571,12 @@
       const data = JSON.parse(localStorage.getItem(STORAGE_KEY_PRACTICE) || JSON.stringify(defaultChecklists));
       if (hasStudentLocally('s4') && !data['s4'] && defaultChecklists['s4']) {
         data['s4'] = defaultChecklists['s4'];
-        savePracticeChecklists(data);
+        if (canAutoSave()) savePracticeChecklists(data);
       }
       return data;
     }
     function savePracticeChecklists(data) {
-      localStorage.setItem(STORAGE_KEY_PRACTICE, JSON.stringify(data));
-      syncTableToSupabase(STORAGE_KEY_PRACTICE, data);
+      saveSynced(STORAGE_KEY_PRACTICE, data);
     }
 
     function getQuestions() {
@@ -9173,15 +9585,14 @@
         const s4q = defaultQuestions.find(q => q.studentId === 's4');
         if (s4q) {
           data.push(s4q);
-          saveQuestions(data);
+          if (canAutoSave()) saveQuestions(data);
         }
       }
       return data;
     }
     function saveQuestions(data) {
       markDemoSeedModified();
-      localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(data));
-      syncTableToSupabase(STORAGE_KEY_QUESTIONS, data);
+      saveSynced(STORAGE_KEY_QUESTIONS, data);
     }
 
     function switchPracticeStudent() {
@@ -9200,7 +9611,7 @@
       // 1. 수강생 선택 셀렉트박스 채우기
       const select = document.getElementById('practice-student-select');
       select.innerHTML = students.map(s =>
-        `<option value="${s.id}" ${s.id === currentPracticeStudentId ? 'selected' : ''}>${s.name} (${s.subject})</option>`
+        `<option value="${s.id}" ${s.id === currentPracticeStudentId ? 'selected' : ''}>${anEsc(s.name)} (${anEsc(s.subject)})</option>`
       ).join('');
 
       // 2. 환영 문구 & 상단 정보 (성인/학생 맞춤 호칭)
@@ -9222,7 +9633,8 @@
       let list = allChecklists[currentPracticeStudentId] || [];
 
       // 만약 최신 레슨 노트에 homework가 있는데 체크리스트에 없으면 자동 주입
-      const notes = getNotes().filter(n => n.studentId === currentPracticeStudentId);
+      const notes = getNotes().filter(n => n.studentId === currentPracticeStudentId)
+        .sort((a, b) => noteSortKey(b).localeCompare(noteSortKey(a)));
       if (notes.length > 0 && notes[0].homework) {
         const latestHw = notes[0].homework;
         if (!list.some(item => item.meta === latestHw)) {
@@ -9234,7 +9646,7 @@
             done: false
           });
           allChecklists[currentPracticeStudentId] = list;
-          savePracticeChecklists(allChecklists);
+          if (canAutoSave()) savePracticeChecklists(allChecklists);
         }
       }
 
@@ -9318,7 +9730,7 @@
 
       // 5. 칭찬 뱃지 보관함 렌더링
       const trophiesContainer = document.getElementById('badge-trophies-list');
-      const studentNotes = getNotes().filter(n => n.studentId === currentPracticeStudentId);
+      const studentNotes = getNotes().filter(n => n.studentId === currentPracticeStudentId && n.badge);
       trophiesContainer.innerHTML = '';
       document.getElementById('badge-trophy-count').innerText = `${studentNotes.length}개 획득`;
 
@@ -9332,8 +9744,8 @@
             <div class="flex items-center space-x-2">
               <span class="text-base">🌟</span>
               <div>
-                <span class="font-bold text-amber-950">${sn.badge}</span>
-                <p class="text-[11px] text-amber-700">${sn.date} • ${sn.piece || '레슨'}</p>
+                <span class="font-bold text-amber-950">${anEsc(sn.badge)}</span>
+                <p class="text-[11px] text-amber-700">${anEsc(sn.date)} • ${anEsc(sn.piece || '레슨')}</p>
               </div>
             </div>
             <span class="text-[11px] font-bold text-amber-800 bg-amber-200/60 px-2 py-0.5 rounded-full">${sn.sessionNum}회차</span>
@@ -9353,14 +9765,13 @@
       const data = JSON.parse(localStorage.getItem(STORAGE_KEY_SESSIONS) || JSON.stringify(defaultSessions));
       if (hasStudentLocally('s4') && !data['s4'] && defaultSessions['s4']) {
         data['s4'] = defaultSessions['s4'];
-        savePracticeSessions(data);
+        if (canAutoSave()) savePracticeSessions(data);
       }
       return data;
     }
     function savePracticeSessions(data) {
       markDemoSeedModified();
-      localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(data));
-      syncTableToSupabase(STORAGE_KEY_SESSIONS, data);
+      saveSynced(STORAGE_KEY_SESSIONS, data);
     }
 
     function renderPracticeSessionsTimeline() {

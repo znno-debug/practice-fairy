@@ -33,7 +33,7 @@
     body .text-slate-400 { color: #64748b; }
   </style>
   <!-- Tailwind CSS: 미리 만든 파일 (원본 tailwind.input.css + tailwind.config.js → npm run build:css). 직접 만든 <style>보다 뒤에 둬서 예전 CDN과 같은 우선순위 -->
-  <link rel="stylesheet" href="tailwind.css?v=15">
+  <link rel="stylesheet" href="tailwind.css?v=16">
 </head>
 <body class="min-h-screen text-slate-900 pb-28 flex justify-center">
 
@@ -81,7 +81,7 @@
         </div>
 
         <!-- 1. 오늘의 칭찬 뱃지 카드 -->
-        <div class="bg-white rounded-3xl border border-amber-200/90 p-4 flex items-center space-x-3.5 shadow-xs">
+        <div id="report-badge-card" class="bg-white rounded-3xl border border-amber-200/90 p-4 flex items-center space-x-3.5 shadow-xs">
           <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-100 to-yellow-50 border border-amber-200 flex items-center justify-center text-2xl shrink-0">
             🌟
           </div>
@@ -134,7 +134,7 @@
             <svg class="w-4 h-4 mr-1.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
             선생님 레슨 코멘트 & 연습 가이드
           </h2>
-          <div class="p-3.5 bg-rose-50/50 rounded-2xl border border-rose-100 text-xs text-slate-700 leading-relaxed" id="report-feedback">
+          <div class="p-3.5 bg-rose-50/50 rounded-2xl border border-rose-100 text-xs text-slate-700 leading-relaxed break-words" id="report-feedback">
             오른손의 알베르티 베이스 반주가 왼손 멜로디를 덮지 않고 아주 맑고 경쾌하게 균형이 잡혔습니다. 28마디의 아르페지오 부분도 손목을 유연하게 사용하여 끊김 없이 잘 연결했습니다.
           </div>
 
@@ -142,7 +142,7 @@
             <div class="text-[11px] font-bold text-indigo-900 flex items-center">
               <span id="report-guide-label">🏠 가정 연습 가이드</span>
             </div>
-            <p class="text-xs text-indigo-800 leading-relaxed font-medium" id="report-homework">
+            <p class="text-xs text-indigo-800 leading-relaxed font-medium break-words" id="report-homework">
               메트로놈 ♩=84로 20~32마디 전조되는 부분 3번씩 반복 연습하기
             </p>
           </div>
@@ -150,7 +150,7 @@
           <template data-report-only>
             <div class="p-3.5 bg-amber-50/50 rounded-2xl border border-amber-100 text-xs text-slate-700 space-y-1">
               <div class="text-[11px] font-bold text-amber-900" id="report-msg-label">💌 선생님의 코칭 메시지</div>
-              <p class="text-slate-600 leading-relaxed" id="report-parent-msg">
+              <p class="text-slate-600 leading-relaxed break-words" id="report-parent-msg">
                 어머님, 지우가 오늘 집중력이 정말 대단했습니다! 특히 소리의 균형을 스스로 들어가며 연주하는 모습에 큰 칭찬을 해주었습니다 :)
               </p>
             </div>
@@ -729,7 +729,8 @@
 
     function renderLessonContent(note) {
       document.getElementById('report-subject').innerText = `${note.subject} 전문 레슨`;
-      document.getElementById('report-badge').innerText = note.badge;
+      document.getElementById('report-badge').innerText = note.badge || '';
+      document.getElementById('report-badge-card').classList.toggle('hidden', !note.badge); // 뱃지 '없음'
       document.getElementById('report-piece').innerText = note.piece;
       document.getElementById('report-feedback').innerText = note.feedback;
       document.getElementById('report-homework').innerText = note.homework || '오늘 배운 곡 천천히 복습하기';
@@ -1040,17 +1041,11 @@
                   ${n.technique ? `<div class="text-[11px] text-slate-600 mt-0.5">테크닉: ${escapeHtml(n.technique)}</div>` : ''}
                 </div>` : ''}
               ${n.feedback ? `
-                <div class="p-2.5 bg-white rounded-xl border border-rose-100 text-xs text-slate-700 leading-relaxed">
-                  ${escapeHtml(n.feedback)}
-                </div>` : ''}
+                <div class="p-2.5 bg-white rounded-xl border border-rose-100 text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words">${escapeHtml(n.feedback)}</div>` : ''}
               ${n.homework ? `
-                <div class="p-2.5 bg-indigo-50/70 rounded-xl border border-indigo-100 text-xs text-indigo-900 leading-relaxed">
-                  <span class="font-bold">${isAdult ? '🎵 개인 연습 가이드:' : '🏠 가정 연습 과제:'}</span> ${escapeHtml(n.homework)}
-                </div>` : ''}
+                <div class="p-2.5 bg-indigo-50/70 rounded-xl border border-indigo-100 text-xs text-indigo-900 leading-relaxed whitespace-pre-line break-words"><span class="font-bold">${isAdult ? '🎵 개인 연습 가이드:' : '🏠 가정 연습 과제:'}</span> ${escapeHtml(n.homework)}</div>` : ''}
               ${n.parentMsg ? `
-                <div class="p-2.5 bg-amber-50/60 rounded-xl border border-amber-100 text-xs text-slate-700 leading-relaxed">
-                  <span class="font-bold text-amber-900">💌 선생님 말씀:</span> ${escapeHtml(n.parentMsg)}
-                </div>` : ''}
+                <div class="p-2.5 bg-amber-50/60 rounded-xl border border-amber-100 text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words"><span class="font-bold text-amber-900">💌 선생님 말씀:</span> ${escapeHtml(n.parentMsg)}</div>` : ''}
               ${(embedUrl || safeYoutube) ? `
                 <a href="${escapeHtml(safeYoutube || embedUrl)}" target="_blank" rel="noopener noreferrer"
                   class="inline-flex items-center space-x-1.5 text-[11px] font-bold text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-xl border border-red-200 transition">

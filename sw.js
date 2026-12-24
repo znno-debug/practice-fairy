@@ -1,11 +1,11 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v77.0.0 (레슨노트·수강생·캘린더가 기호가 든 글도 그대로 보여 주게)
-const CACHE_NAME = 'fairy-cache-v77';
+// 레슨요정 (Lesson Fairy) Service Worker - v78.0.0 (레슨노트 전체 보기·수정·삭제, 여러 줄 입력·글자 수 기준, 바뀐 것만 동기화)
+const CACHE_NAME = 'fairy-cache-v78';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './share.html',
   './privacy.html',
-  './tailwind.css?v=15',
+  './tailwind.css?v=16',
   './manifest.json',
   './icon-512.png',
   './icons/icon-192.png',
