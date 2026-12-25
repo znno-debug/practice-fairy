@@ -1,5 +1,5 @@
-// 레슨요정 (Lesson Fairy) Service Worker - v80.0.0 (앱에서 약관·개인정보처리방침 링크 열기)
-const CACHE_NAME = 'fairy-cache-v80';
+// 레슨요정 (Lesson Fairy) Service Worker - v81.0.0 (개인정보처리방침 개정일)
+const CACHE_NAME = 'fairy-cache-v81';
 const STATIC_ASSETS = [
   './',
   './index.html',
