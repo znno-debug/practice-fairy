@@ -181,5 +181,14 @@
       </a>
     </div>
   </main>
+  <script>
+    // 앱 안 창으로 열렸을 때(?from=app): '돌아가기'가 앱이 아니라 웹사이트를 열게 되므로 숨긴다. 창의 닫기 버튼으로 돌아간다.
+    if (new URLSearchParams(location.search).get('from') === 'app') {
+      document.querySelectorAll('a[href="index.html"]').forEach(a => {
+        if (a.querySelector('img')) a.removeAttribute('href');
+        else a.style.display = 'none';
+      });
+    }
+  </script>
 </body>
 </html>

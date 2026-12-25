@@ -3543,6 +3543,20 @@
       return (window.IS_NATIVE_APP && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[name]) || null;
     }
 
+    // 앱: 앱 안의 파일을 새 창(target=_blank)으로 여는 링크는 아이폰이 열지 못한다(약관·개인정보처리방침).
+    // 실사이트의 같은 페이지를 앱 안 창으로 연다. 닫으면 쓰던 화면으로 그대로 돌아온다. 웹에서는 아무 일도 하지 않는다.
+    document.addEventListener('click', (e) => {
+      if (!window.IS_NATIVE_APP) return;
+      const link = e.target.closest && e.target.closest('a[target="_blank"]');
+      if (!link || link.protocol !== window.location.protocol || link.host !== window.location.host) return;
+      e.preventDefault();
+      const url = `https://lessonfairy.kr${link.pathname}?from=app${link.hash}`;
+      const browser = getNativePlugin('Browser');
+      const fallback = () => window.open(url, '_blank'); // 휴대폰 기본 브라우저
+      if (!browser) return fallback();
+      browser.open({ url, presentationStyle: 'popover' }).catch(fallback);
+    });
+
     async function openNativeAuthBrowser(url) {
       const browser = getNativePlugin('Browser');
       if (!browser) throw new Error('로그인 창을 열지 못했어요. 앱을 최신 버전으로 업데이트해 주세요.');
